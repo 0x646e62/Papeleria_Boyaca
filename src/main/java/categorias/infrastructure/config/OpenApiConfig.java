@@ -17,9 +17,9 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("API Papelería Boyacá - Categorías y Productos")
+                        .title("API Papelería Boyacá - Microservicio de Categorías")
                         .version("1.0.0")
-                        .description("API REST para la gestión de categorías y productos de la papelería. " +
+                        .description("API REST para la gestión de categorías de productos. " +
                                 "Implementado con arquitectura hexagonal.")
                         .contact(new Contact()
                                 .name("Equipo de Desarrollo")
@@ -30,11 +30,10 @@ public class OpenApiConfig {
                 .servers(List.of(
                         new Server()
                                 .url("http://localhost:8081")
-                                .description("Servidor Local"),
+                                .description("Servidor Local - Desarrollo"),
                         new Server()
-                                .url("https://api.papeleriaboyaca.com")
+                                .url("https://api.papeleriaboyaca.com/categorias")
                                 .description("Servidor Producción")
                 ));
     }
 }
-

@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "categorias", schema = "ms_productos_cat")
+@Table(name = "categorias", schema = "ms_categorias")
 @Data
 @Builder
 @NoArgsConstructor
@@ -29,4 +29,3 @@ public class CategoriaEntity {
     @Builder.Default
     private Boolean activo = true;
 }
-

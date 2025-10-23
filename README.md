@@ -1,15 +1,32 @@
-# 🏪 API Papelería Boyacá - Categorías y Productos
+# 🏪 API Papelería Boyacá - Microservicio de Categorías
 
-Microservicios para la gestión de categorías y productos con **Arquitectura Hexagonal**.
+Microservicio independiente para la gestión de categorías de productos con **Arquitectura Hexagonal**.
 
 ## 🚀 Cómo Ejecutar el Proyecto
+
+### ⚙️ Configuración Inicial (Variables de Entorno)
+
+**Antes de ejecutar el proyecto**, debes configurar las variables de entorno:
+
+1. Copia el archivo de ejemplo:
+```bash
+cp .env.example .env
+```
+
+2. Edita `.env` y actualiza la contraseña:
+```env
+DB_PASSWORD=TU_PASSWORD_REAL_AQUI
+```
+
+> 📖 Para más detalles sobre variables de entorno, consulta [ENV_SETUP.md](ENV_SETUP.md)
 
 ### Opción 1: Desde IntelliJ IDEA (Recomendado)
 
 1. Abre el proyecto en IntelliJ
-2. Espera a que IntelliJ descargue las dependencias de Maven automáticamente
-3. Busca el archivo `CategoriasApplication.java`
-4. Click derecho → **Run 'CategoriasApplication'**
+2. Asegúrate de tener el archivo `.env` configurado
+3. Espera a que IntelliJ descargue las dependencias de Maven automáticamente
+4. Busca el archivo `CategoriasApplication.java`
+5. Click derecho → **Run 'CategoriasApplication'**
 
 ### Opción 2: Desde Terminal con Maven Wrapper
 
@@ -22,13 +39,6 @@ chmod +x mvnw
 
 # Ejecutar la aplicación
 ./mvnw spring-boot:run
-```
-
-### Opción 3: Ejecutar el JAR compilado
-
-```bash
-./mvnw clean package
-java -jar target/Categorias-0.0.1-SNAPSHOT.jar
 ```
 
 ## 📖 Acceder a la Documentación Swagger
@@ -47,8 +57,6 @@ http://localhost:8081/api-docs
 
 ## 🎯 Endpoints Disponibles
 
-### Categorías
-
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | POST | `/api/categorias` | Crear categoría |
@@ -57,19 +65,6 @@ http://localhost:8081/api-docs
 | GET | `/api/categorias/activas` | Listar activas |
 | PUT | `/api/categorias/{id}` | Actualizar |
 | DELETE | `/api/categorias/{id}` | Eliminar |
-
-### Productos
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| POST | `/api/productos` | Crear producto |
-| GET | `/api/productos` | Listar todos |
-| GET | `/api/productos/{id}` | Obtener por ID |
-| GET | `/api/productos/categoria/{idCategoria}` | Por categoría |
-| GET | `/api/productos/activos` | Listar activos |
-| PUT | `/api/productos/{id}` | Actualizar |
-| PATCH | `/api/productos/{id}/stock?cantidad=10` | Actualizar stock |
-| DELETE | `/api/productos/{id}` | Eliminar |
 
 ## 📝 Ejemplos de Uso con cURL
 
@@ -84,63 +79,71 @@ curl -X POST http://localhost:8081/api/categorias \
   }'
 ```
 
-### Crear un producto
-
-```bash
-curl -X POST http://localhost:8081/api/productos \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nombre": "Cuaderno Norma 100 Hojas",
-    "descripcion": "Cuaderno cuadriculado con espiral",
-    "precio": 5000,
-    "stock": 50,
-    "imagenUrl": "https://example.com/cuaderno.jpg",
-    "idCategoria": 1
-  }'
-```
-
 ### Listar todas las categorías
 
 ```bash
 curl http://localhost:8081/api/categorias
 ```
 
-### Obtener productos de una categoría
+### Listar solo categorías activas
 
 ```bash
-curl http://localhost:8081/api/productos/categoria/1
+curl http://localhost:8081/api/categorias/activas
 ```
 
-### Actualizar stock de un producto
+### Actualizar una categoría
 
 ```bash
-curl -X PATCH "http://localhost:8081/api/productos/1/stock?cantidad=10"
+curl -X PUT http://localhost:8081/api/categorias/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Cuadernos Premium",
+    "descripcion": "Cuadernos de alta calidad",
+    "activo": true
+  }'
+```
+
+### Eliminar una categoría
+
+```bash
+curl -X DELETE http://localhost:8081/api/categorias/1
 ```
 
 ## 🗄️ Base de Datos
 
 - **Proveedor**: Supabase (PostgreSQL)
-- **Schema**: `ms_productos_cat`
-- **Tablas**: `categorias`, `productos`
+- **Schema**: `ms_categorias`
+- **Tabla**: `categorias`
+
+### Estructura de la Tabla:
+- `id_categoria` (int4, PK)
+- `nombre` (varchar(100))
+- `descripcion` (text)
+- `activo` (boolean)
 
 ## 🏗️ Arquitectura Hexagonal
 
 ```
-proyecto/
-├── domain/              # Lógica de negocio (núcleo)
-│   ├── model/          # Entidades del dominio
-│   ├── repository/     # Puertos de salida
-│   └── service/        # Servicios de dominio
+categorias/
+├── CategoriasApplication.java   # Aplicación principal
+├── domain/                      # Capa de Dominio (Reglas de negocio)
+│   ├── model/
+│   │   └── Categoria.java      # Entidad del dominio
+│   ├── repository/
+│   │   └── CategoriaRepository.java  # Puerto de salida
+│   └── service/
+│       └── CategoriaService.java     # Lógica de negocio
 │
-├── application/         # Casos de uso
-│   └── usecase/
-│
-└── infrastructure/      # Adaptadores
-    ├── persistence/     # Implementación BD
-    │   ├── entity/     # Entidades JPA
-    │   └── ...
-    ├── rest/           # Controladores REST
-    └── config/         # Configuraciones
+└── infrastructure/              # Capa de Infraestructura (Adaptadores)
+    ├── config/
+    │   └── OpenApiConfig.java  # Configuración de Swagger
+    ├── persistence/
+    │   ├── entity/
+    │   │   └── CategoriaEntity.java      # Entidad JPA
+    │   ├── CategoriaJpaRepository.java   # Repositorio Spring Data
+    │   └── CategoriaRepositoryImpl.java  # Implementación del puerto
+    └── rest/
+        └── CategoriaController.java      # Controlador REST
 ```
 
 ## 🛠️ Tecnologías
@@ -153,21 +156,29 @@ proyecto/
 - 🔧 Lombok
 - 🎯 Maven
 
-## 📌 Configuración
+## 🔐 Seguridad
 
-Revisa `application.properties` para:
-- Puerto del servidor
-- Conexión a Supabase
-- Configuración de JPA
-- Configuración de Swagger
+- ✅ Las credenciales están en variables de entorno (archivo `.env`)
+- ✅ El archivo `.env` está en `.gitignore` (no se sube a Git)
+- ✅ Solo se sube `.env.example` con valores de ejemplo
+
+## 📦 Variables de Entorno
+
+| Variable | Descripción | Requerido |
+|----------|-------------|-----------|
+| `DB_HOST` | Host de Supabase | ✅ |
+| `DB_USERNAME` | Usuario de la BD | ✅ |
+| `DB_PASSWORD` | Contraseña de la BD | ✅ |
+| `SERVER_PORT` | Puerto del servidor | ❌ (default: 8081) |
+
+Ver [ENV_SETUP.md](ENV_SETUP.md) para la lista completa.
 
 ## ✅ Verificar que funciona
 
-1. Ejecuta el proyecto
+1. Ejecuta el proyecto con `./mvnw spring-boot:run`
 2. Abre tu navegador en `http://localhost:8081/swagger-ui.html`
-3. Verás la interfaz de Swagger con todos los endpoints documentados
+3. Verás la interfaz de Swagger con todos los endpoints de Categorías
 4. Puedes probar cada endpoint directamente desde Swagger
-5. Swagger muestra ejemplos de JSON para cada operación
 
 ## 🔍 Solución de Problemas
 
@@ -177,50 +188,19 @@ Revisa `application.properties` para:
 ### Error: "Permission denied"
 **Solución**: Ejecuta `chmod +x mvnw`
 
-### IntelliJ no encuentra las clases de Swagger
+### IntelliJ no encuentra las clases
 **Solución**: 
 1. Click derecho en el proyecto → Maven → Reload Project
-2. O ejecuta: `./mvnw clean install` desde terminal
+2. O ejecuta: `./mvnw clean install`
 
 ### Error de conexión a la base de datos
-**Solución**: Verifica que las credenciales en `application.properties` sean correctas
+**Solución**: Verifica que las credenciales en `.env` sean correctas
 
-## 📦 Subir a GitHub
+## 🔗 Microservicios Relacionados
 
-```bash
-# Ms-Categorias
-git checkout -b Ms-Categorias
-git add .
-git commit -m "feat: Implementar Ms-Categorias con arquitectura hexagonal y Swagger"
-git push origin Ms-Categorias
-
-# Ms-Productos  
-git checkout -b Ms-Productos
-git add .
-git commit -m "feat: Implementar Ms-Productos con arquitectura hexagonal y Swagger"
-git push origin Ms-Productos
-```
-
-## 🎨 Estructura del Schema de Supabase
-
-### Tabla: categorias
-- `id_categoria` (int4, PK)
-- `nombre` (varchar)
-- `descripcion` (text)
-- `activo` (bool)
-
-### Tabla: productos
-- `id_producto` (int4, PK)
-- `nombre` (varchar)
-- `descripcion` (text)
-- `precio` (numeric)
-- `stock` (int4)
-- `imagen_url` (varchar)
-- `id_categoria` (int4, FK → categorias)
-- `activo` (bool)
-- `fecha_creacion` (timestamp)
+- **Ms-Productos**: Ver repositorio/rama separada para el microservicio de productos
+- **Otros microservicios**: Ver ramas `QA-*` en el repositorio
 
 ---
 
 **Desarrollado con ❤️ para Papelería Boyacá**
-
