@@ -1,0 +1,89 @@
+########################################
+# 🧩 PROYECTO PAPELERIA BOYACA - SPRING BOOT / MAVEN
+########################################
+
+# === ARCHIVOS DE ENTORNO Y CONFIGURACIÓN ===
+.env
+*.env
+.env.*
+*.local
+*.secret
+*.properties.local
+**/application-*.yml
+**/application-*.yaml
+**/application-*.properties
+
+# === LOGS ===
+*.log
+logs/
+log/
+**/logs/**
+**/*.log
+hs_err_pid*
+
+# === MAVEN / BUILD ===
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# === WRAPPER ===
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# === IDEs ===
+## Spring Tool Suite (STS)
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+## IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+## NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+## Visual Studio Code
+.vscode/
+
+# === SISTEMA OPERATIVO ===
+.DS_Store
+Thumbs.db
+
+# === DOCKER ===
+*.pid
+docker-compose.override.yml
+**/docker-data/**
+**/volumes/**
+**/tmp/**
+
+# === TESTS ===
+/test-output/
+/out/
+/coverage/
+/jacoco.exec
+**/*.class
+
+# === BACKUP / TEMPORALES ===
+*.bak
+*.tmp
+*.swp
+*~
+~$*
+
+########################################
+# ✅ FIN DEL .gitignore
+########################################
