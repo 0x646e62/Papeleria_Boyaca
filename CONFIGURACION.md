@@ -1,100 +1,49 @@
-# Resumen de Configuración - Microservicios
+# Microservicio Pedidos
 
-## ✅ Estructura Completada
+## Configuración
 
-### 📁 Proyecto Categorías
-**Ubicación:** `/home/dnb/projects/Practicas/Categorias`
+- **Puerto:** 8083
+- **Schema PostgreSQL:** ms_pedidos
+- **Base de datos:** Supabase PostgreSQL
 
-**Configuración:**
-- **Puerto:** 8081
-- **Schema:** `ms_categorias`
-- **Tabla:** `categorias`
-- **Conexión:** Supabase PostgreSQL
+## Arquitectura Hexagonal
 
-**Entidad:**
-```java
-@Table(name = "categorias", schema = "ms_categorias")
-```
+### Domain Layer
+- `Pedido`: Modelo de dominio para pedidos
+- `DetallePedido`: Modelo de dominio para detalles de pedido
+- `PedidoRepository`: Puerto del repositorio de pedidos
+- `DetallePedidoRepository`: Puerto del repositorio de detalles
+- `PedidoService`: Lógica de negocio
 
----
+### Infrastructure Layer
+- `PedidoEntity`: Entidad JPA para pedidos
+- `DetallePedidoEntity`: Entidad JPA para detalles de pedido
+- `PedidoJpaRepository`: Repositorio Spring Data JPA
+- `DetallePedidoJpaRepository`: Repositorio Spring Data JPA
+- `PedidoRepositoryImpl`: Adaptador del repositorio
+- `DetallePedidoRepositoryImpl`: Adaptador del repositorio
+- `PedidoController`: API REST
 
-### 📁 Proyecto Productos
-**Ubicación:** `/home/dnb/projects/Practicas/productos`
+## Estados del Pedido
 
-**Configuración:**
-- **Puerto:** 8082
-- **Schema:** `ms_productos`
-- **Tabla:** `productos`
-- **Conexión:** Supabase PostgreSQL
+- PENDIENTE
+- PROCESANDO
+- ENVIADO
+- ENTREGADO
+- CANCELADO
 
-**Entidad:**
-```java
-@Table(name = "productos", schema = "ms_productos")
-```
+## Endpoints
 
----
+- `GET /api/pedidos` - Listar todos los pedidos
+- `GET /api/pedidos/{id}` - Obtener pedido por ID
+- `POST /api/pedidos` - Crear nuevo pedido
+- `PUT /api/pedidos/{id}` - Actualizar pedido
+- `DELETE /api/pedidos/{id}` - Eliminar pedido
+- `GET /api/pedidos/cliente/{clienteId}` - Buscar pedidos por cliente
+- `GET /api/pedidos/estado/{estado}` - Buscar pedidos por estado
+- `PUT /api/pedidos/{id}/estado` - Cambiar estado del pedido
+- `GET /api/pedidos/{id}/detalles` - Obtener detalles de un pedido
 
-## 🔧 Archivos .env
+## Swagger UI
 
-Ambos proyectos comparten la misma configuración de base de datos:
-
-```env
-DB_HOST=aws-1-us-east-2.pooler.supabase.com
-DB_PORT=5432
-DB_NAME=postgres
-DB_USERNAME=postgres.ueyirclluaselmffkwut
-DB_PASSWORD=AtlantisUsta@123
-JPA_DDL_AUTO=none
-JPA_SHOW_SQL=true
-```
-
----
-
-## 🚀 Comandos para Ejecutar
-
-### Categorías (Puerto 8081)
-```bash
-cd /home/dnb/projects/Practicas/Categorias
-./mvnw spring-boot:run
-```
-
-### Productos (Puerto 8082)
-```bash
-cd /home/dnb/projects/Practicas/productos
-./mvnw spring-boot:run
-```
-
----
-
-## 📊 Endpoints Disponibles
-
-### Categorías
-- API: `http://localhost:8081/api/categorias`
-- Swagger: `http://localhost:8081/swagger-ui.html`
-
-### Productos
-- API: `http://localhost:8082/api/productos`
-- Swagger: `http://localhost:8082/swagger-ui.html`
-
----
-
-## ✨ Arquitectura Hexagonal
-
-Ambos microservicios siguen la misma estructura:
-
-```
-src/main/java/{nombre}/
-├── Application.java
-├── domain/
-│   ├── model/          # Modelos de dominio
-│   ├── repository/     # Puertos (interfaces)
-│   └── service/        # Lógica de negocio
-└── infrastructure/
-    ├── config/         # Configuraciones
-    ├── persistence/    # Adaptador de BD
-    │   ├── entity/
-    │   ├── JpaRepository.java
-    │   └── RepositoryImpl.java
-    └── rest/           # Adaptador REST
-        └── Controller.java
-```
+http://localhost:8083/swagger-ui.html
