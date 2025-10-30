@@ -1,100 +1,36 @@
-# Resumen de Configuración - Microservicios
+# Microservicio Productos
 
-## ✅ Estructura Completada
+## Configuración
 
-### 📁 Proyecto Categorías
-**Ubicación:** `/home/dnb/projects/Practicas/Categorias`
-
-**Configuración:**
-- **Puerto:** 8081
-- **Schema:** `ms_categorias`
-- **Tabla:** `categorias`
-- **Conexión:** Supabase PostgreSQL
-
-**Entidad:**
-```java
-@Table(name = "categorias", schema = "ms_categorias")
-```
-
----
-
-### 📁 Proyecto Productos
-**Ubicación:** `/home/dnb/projects/Practicas/productos`
-
-**Configuración:**
 - **Puerto:** 8082
-- **Schema:** `ms_productos`
-- **Tabla:** `productos`
-- **Conexión:** Supabase PostgreSQL
+- **Schema PostgreSQL:** ms_productos
+- **Base de datos:** Supabase PostgreSQL
 
-**Entidad:**
-```java
-@Table(name = "productos", schema = "ms_productos")
-```
+## Arquitectura Hexagonal
 
----
+### Domain Layer
+- `Producto`: Modelo de dominio
+- `ProductoRepository`: Puerto del repositorio
+- `ProductoService`: Lógica de negocio
 
-## 🔧 Archivos .env
+### Infrastructure Layer
+- `ProductoEntity`: Entidad JPA
+- `ProductoJpaRepository`: Repositorio Spring Data JPA
+- `ProductoRepositoryImpl`: Adaptador del repositorio
+- `ProductoController`: API REST
 
-Ambos proyectos comparten la misma configuración de base de datos:
+## Endpoints
 
-```env
-DB_HOST=aws-1-us-east-2.pooler.supabase.com
-DB_PORT=5432
-DB_NAME=postgres
-DB_USERNAME=postgres.ueyirclluaselmffkwut
-DB_PASSWORD=AtlantisUsta@123
-JPA_DDL_AUTO=none
-JPA_SHOW_SQL=true
-```
+- `GET /api/productos` - Listar todos los productos
+- `GET /api/productos/{id}` - Obtener producto por ID
+- `POST /api/productos` - Crear nuevo producto
+- `PUT /api/productos/{id}` - Actualizar producto
+- `DELETE /api/productos/{id}` - Eliminar producto
+- `GET /api/productos/codigo/{codigo}` - Buscar por código
+- `GET /api/productos/categoria/{categoriaId}` - Buscar por categoría
+- `GET /api/productos/activos` - Listar productos activos
+- `PUT /api/productos/{id}/stock` - Actualizar stock
 
----
+## Swagger UI
 
-## 🚀 Comandos para Ejecutar
-
-### Categorías (Puerto 8081)
-```bash
-cd /home/dnb/projects/Practicas/Categorias
-./mvnw spring-boot:run
-```
-
-### Productos (Puerto 8082)
-```bash
-cd /home/dnb/projects/Practicas/productos
-./mvnw spring-boot:run
-```
-
----
-
-## 📊 Endpoints Disponibles
-
-### Categorías
-- API: `http://localhost:8081/api/categorias`
-- Swagger: `http://localhost:8081/swagger-ui.html`
-
-### Productos
-- API: `http://localhost:8082/api/productos`
-- Swagger: `http://localhost:8082/swagger-ui.html`
-
----
-
-## ✨ Arquitectura Hexagonal
-
-Ambos microservicios siguen la misma estructura:
-
-```
-src/main/java/{nombre}/
-├── Application.java
-├── domain/
-│   ├── model/          # Modelos de dominio
-│   ├── repository/     # Puertos (interfaces)
-│   └── service/        # Lógica de negocio
-└── infrastructure/
-    ├── config/         # Configuraciones
-    ├── persistence/    # Adaptador de BD
-    │   ├── entity/
-    │   ├── JpaRepository.java
-    │   └── RepositoryImpl.java
-    └── rest/           # Adaptador REST
-        └── Controller.java
-```
+http://localhost:8082/swagger-ui.html
