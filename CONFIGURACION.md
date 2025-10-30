@@ -1,100 +1,34 @@
-# Resumen de Configuración - Microservicios
+# Microservicio Categorías
 
-## ✅ Estructura Completada
+## Configuración
 
-### 📁 Proyecto Categorías
-**Ubicación:** `/home/dnb/projects/Practicas/Categorias`
-
-**Configuración:**
 - **Puerto:** 8081
-- **Schema:** `ms_categorias`
-- **Tabla:** `categorias`
-- **Conexión:** Supabase PostgreSQL
+- **Schema PostgreSQL:** ms_categorias
+- **Base de datos:** Supabase PostgreSQL
 
-**Entidad:**
-```java
-@Table(name = "categorias", schema = "ms_categorias")
-```
+## Arquitectura Hexagonal
 
----
+### Domain Layer
+- `Categoria`: Modelo de dominio
+- `CategoriaRepository`: Puerto del repositorio
+- `CategoriaService`: Lógica de negocio
 
-### 📁 Proyecto Productos
-**Ubicación:** `/home/dnb/projects/Practicas/productos`
+### Infrastructure Layer
+- `CategoriaEntity`: Entidad JPA
+- `CategoriaJpaRepository`: Repositorio Spring Data JPA
+- `CategoriaRepositoryImpl`: Adaptador del repositorio
+- `CategoriaController`: API REST
 
-**Configuración:**
-- **Puerto:** 8082
-- **Schema:** `ms_productos`
-- **Tabla:** `productos`
-- **Conexión:** Supabase PostgreSQL
+## Endpoints
 
-**Entidad:**
-```java
-@Table(name = "productos", schema = "ms_productos")
-```
+- `GET /api/categorias` - Listar todas las categorías
+- `GET /api/categorias/{id}` - Obtener categoría por ID
+- `POST /api/categorias` - Crear nueva categoría
+- `PUT /api/categorias/{id}` - Actualizar categoría
+- `DELETE /api/categorias/{id}` - Eliminar categoría
+- `GET /api/categorias/codigo/{codigo}` - Buscar por código
+- `GET /api/categorias/activas` - Listar categorías activas
 
----
+## Swagger UI
 
-## 🔧 Archivos .env
-
-Ambos proyectos comparten la misma configuración de base de datos:
-
-```env
-DB_HOST=aws-1-us-east-2.pooler.supabase.com
-DB_PORT=5432
-DB_NAME=postgres
-DB_USERNAME=postgres.ueyirclluaselmffkwut
-DB_PASSWORD=AtlantisUsta@123
-JPA_DDL_AUTO=none
-JPA_SHOW_SQL=true
-```
-
----
-
-## 🚀 Comandos para Ejecutar
-
-### Categorías (Puerto 8081)
-```bash
-cd /home/dnb/projects/Practicas/Categorias
-./mvnw spring-boot:run
-```
-
-### Productos (Puerto 8082)
-```bash
-cd /home/dnb/projects/Practicas/productos
-./mvnw spring-boot:run
-```
-
----
-
-## 📊 Endpoints Disponibles
-
-### Categorías
-- API: `http://localhost:8081/api/categorias`
-- Swagger: `http://localhost:8081/swagger-ui.html`
-
-### Productos
-- API: `http://localhost:8082/api/productos`
-- Swagger: `http://localhost:8082/swagger-ui.html`
-
----
-
-## ✨ Arquitectura Hexagonal
-
-Ambos microservicios siguen la misma estructura:
-
-```
-src/main/java/{nombre}/
-├── Application.java
-├── domain/
-│   ├── model/          # Modelos de dominio
-│   ├── repository/     # Puertos (interfaces)
-│   └── service/        # Lógica de negocio
-└── infrastructure/
-    ├── config/         # Configuraciones
-    ├── persistence/    # Adaptador de BD
-    │   ├── entity/
-    │   ├── JpaRepository.java
-    │   └── RepositoryImpl.java
-    └── rest/           # Adaptador REST
-        └── Controller.java
-```
+http://localhost:8081/swagger-ui.html
