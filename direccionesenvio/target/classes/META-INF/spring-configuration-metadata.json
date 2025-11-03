@@ -1,0 +1,27 @@
+{
+  "groups": [
+    {
+      "name": "security.jwt",
+      "type": "direccionesenvio.infrastructure.security.JwtConfig",
+      "sourceType": "direccionesenvio.infrastructure.security.JwtConfig"
+    }
+  ],
+  "properties": [
+    {
+      "name": "security.jwt.expiration",
+      "type": "java.lang.Long",
+      "sourceType": "direccionesenvio.infrastructure.security.JwtConfig",
+      "defaultValue": 86400000
+    },
+    {
+      "name": "security.jwt.secret-key",
+      "type": "java.lang.String",
+      "sourceType": "direccionesenvio.infrastructure.security.JwtConfig",
+      "defaultValue": "SecretKeyToGenJWTsForMSDireccionesEnvioSecretKeyToGenJWTsForMSDireccionesEnvio"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

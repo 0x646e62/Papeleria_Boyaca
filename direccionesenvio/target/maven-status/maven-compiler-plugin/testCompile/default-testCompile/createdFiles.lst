@@ -1,0 +1,5 @@
+direccionesenvio\infrastructure\persistence\DireccionEnvioJpaRepositoryTest.class
+direccionesenvio\DireccionesEnvioApplicationTests.class
+direccionesenvio\infrastructure\rest\DireccionEnvioControllerTest.class
+direccionesenvio\infrastructure\rest\DireccionEnvioIntegrationTest.class
+direccionesenvio\domain\service\DireccionEnvioServiceTest.class

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: direccionesenvio.infrastructure.rest.DireccionEnvioIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.823 s -- in direccionesenvio.infrastructure.rest.DireccionEnvioIntegrationTest

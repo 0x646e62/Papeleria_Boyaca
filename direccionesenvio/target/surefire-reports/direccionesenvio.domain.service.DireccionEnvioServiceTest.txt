@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: direccionesenvio.domain.service.DireccionEnvioServiceTest
+-------------------------------------------------------------------------------
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.526 s -- in direccionesenvio.domain.service.DireccionEnvioServiceTest
