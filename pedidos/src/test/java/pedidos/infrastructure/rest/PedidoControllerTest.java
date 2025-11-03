@@ -7,11 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import pedidos.domain.model.DetallePedido;
 import pedidos.domain.model.Pedido;
 import pedidos.domain.service.PedidoService;
+import pedidos.infrastructure.config.JwtConfig;
+import pedidos.infrastructure.security.JwtTokenValidator;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,6 +35,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Verifica los endpoints REST sin levantar el servidor completo
  */
 @WebMvcTest(PedidoController.class)
+@Import({JwtConfig.class, JwtTokenValidator.class, pedidos.infrastructure.security.JwtAuthenticationFilter.class, pedidos.infrastructure.config.SecurityConfig.class})
+@ActiveProfiles("test")
+@WithMockUser(username = "test-user", roles = {"USER"})
 @DisplayName("Tests Unitarios - PedidoController")
 class PedidoControllerTest {
 
