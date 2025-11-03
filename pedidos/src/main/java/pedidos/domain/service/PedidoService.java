@@ -23,7 +23,9 @@ public class PedidoService {
     public Pedido crear(Pedido pedido) {
         // Configurar valores por defecto
         pedido.setActivo(true);
-        pedido.setEstado("PENDIENTE");
+        if (pedido.getEstado() == null || pedido.getEstado().isEmpty()) {
+            pedido.setEstado("PENDIENTE");
+        }
         pedido.setFechaCreacion(LocalDateTime.now());
         
         // Calcular total desde los detalles
