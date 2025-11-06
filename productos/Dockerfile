@@ -3,22 +3,20 @@ FROM eclipse-temurin:17-jdk-alpine AS build
 
 WORKDIR /app
 
+# Instalar Maven
+RUN apk add --no-cache maven
+
 # Copiar archivos de Maven
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
-
-# Dar permisos de ejecución a mvnw
-RUN chmod +x mvnw
 
 # Descargar dependencias
-RUN ./mvnw dependency:go-offline -B
+RUN mvn dependency:go-offline -B
 
 # Copiar código fuente
 COPY src ./src
 
 # Compilar aplicación
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 # Etapa de producción
 FROM eclipse-temurin:17-jre-alpine
