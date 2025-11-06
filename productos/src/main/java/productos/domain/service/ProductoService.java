@@ -15,7 +15,16 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
 
     public Producto crear(Producto producto) {
-        producto.setActivo(true);
+        // Valores por defecto
+        if (producto.getActivo() == null) {
+            producto.setActivo(true);
+        }
+        if (producto.getPrecio() == null) {
+            producto.setPrecio(java.math.BigDecimal.ZERO);
+        }
+        if (producto.getStock() == null) {
+            producto.setStock(-1); // Sin control de stock
+        }
         producto.setFechaCreacion(LocalDateTime.now());
         return productoRepository.save(producto);
     }
@@ -54,6 +63,12 @@ public class ProductoService {
             throw new RuntimeException("Producto no encontrado con ID: " + id);
         }
         productoRepository.deleteById(id);
+    }
+
+    public Producto actualizarPrecio(Integer id, java.math.BigDecimal nuevoPrecio) {
+        Producto producto = obtenerPorId(id);
+        producto.setPrecio(nuevoPrecio);
+        return productoRepository.save(producto);
     }
 
     public Producto actualizarStock(Integer id, Integer nuevoStock) {

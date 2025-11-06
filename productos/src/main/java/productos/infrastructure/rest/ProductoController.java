@@ -96,6 +96,20 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.obtenerActivosPorCategoria(idCategoria));
     }
 
+    @Operation(summary = "Actualizar precio del producto", description = "Actualiza el precio de un producto")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Precio actualizado exitosamente"),
+        @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
+    @PatchMapping("/{id}/precio")
+    public ResponseEntity<Producto> actualizarPrecio(
+            @Parameter(description = "ID del producto", required = true)
+            @PathVariable Integer id,
+            @Parameter(description = "Nuevo precio del producto", required = true)
+            @RequestParam java.math.BigDecimal precio) {
+        return ResponseEntity.ok(productoService.actualizarPrecio(id, precio));
+    }
+
     @Operation(summary = "Actualizar stock del producto", description = "Actualiza la cantidad en stock de un producto")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Stock actualizado exitosamente"),
@@ -108,6 +122,32 @@ public class ProductoController {
             @Parameter(description = "Nueva cantidad en stock", required = true)
             @RequestParam Integer stock) {
         return ResponseEntity.ok(productoService.actualizarStock(id, stock));
+    }
+
+    @Operation(summary = "Verificar disponibilidad", description = "Verifica si hay stock disponible para una cantidad específica")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Verificación realizada exitosamente"),
+        @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
+    @GetMapping("/{id}/disponibilidad")
+    public ResponseEntity<java.util.Map<String, Object>> verificarDisponibilidad(
+            @Parameter(description = "ID del producto", required = true)
+            @PathVariable Integer id,
+            @Parameter(description = "Cantidad requerida", required = true)
+            @RequestParam Integer cantidad) {
+        Producto producto = productoService.obtenerPorId(id);
+        
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        response.put("idProducto", producto.getIdProducto());
+        response.put("nombre", producto.getNombre());
+        response.put("precio", producto.getPrecio());
+        response.put("stockActual", producto.getStock());
+        response.put("cantidadSolicitada", cantidad);
+        response.put("disponible", producto.tieneStockDisponible(cantidad));
+        response.put("controlaStock", producto.controlaStock());
+        response.put("tienePrecio", producto.tienePrecioDefinido());
+        
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "Eliminar producto", description = "Elimina un producto por su ID")

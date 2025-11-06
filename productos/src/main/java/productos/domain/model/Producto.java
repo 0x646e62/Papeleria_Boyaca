@@ -25,11 +25,13 @@ public class Producto {
     @Schema(description = "Descripción detallada del producto", example = "Cuaderno universitario con espiral de 100 hojas rayadas")
     private String descripcion;
 
-    @Schema(description = "Precio del producto", example = "15000.00", required = true)
-    private BigDecimal precio;
+    @Schema(description = "Precio del producto (0.00 = precio por definir)", example = "15000.00")
+    @Builder.Default
+    private BigDecimal precio = BigDecimal.ZERO;
 
-    @Schema(description = "Cantidad en stock disponible", example = "50", required = true)
-    private Integer stock;
+    @Schema(description = "Cantidad en stock disponible (-1 = ilimitado, sin control de stock)", example = "50")
+    @Builder.Default
+    private Integer stock = -1;
 
     @Schema(description = "URL de la imagen del producto", example = "https://example.com/imagen.jpg")
     private String imagenUrl;
@@ -38,8 +40,23 @@ public class Producto {
     private Integer idCategoria;
 
     @Schema(description = "Indica si el producto está activo", example = "true", defaultValue = "true")
-    private Boolean activo;
+    @Builder.Default
+    private Boolean activo = true;
 
     @Schema(description = "Fecha de creación del producto", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fechaCreacion;
+
+    // Métodos de utilidad
+    public boolean tienePrecioDefinido() {
+        return precio != null && precio.compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    public boolean controlaStock() {
+        return stock != null && stock >= 0;
+    }
+
+    public boolean tieneStockDisponible(Integer cantidad) {
+        if (!controlaStock()) return true; // Sin control = siempre disponible
+        return stock >= cantidad;
+    }
 }

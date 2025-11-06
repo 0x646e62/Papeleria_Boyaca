@@ -28,11 +28,13 @@ public class ProductoEntity {
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal precio;
+    @Column(precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal precio = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Integer stock;
+    @Column
+    @Builder.Default
+    private Integer stock = -1;
 
     @Column(name = "imagen_url", length = 255)
     private String imagenUrl;
@@ -54,6 +56,12 @@ public class ProductoEntity {
         }
         if (activo == null) {
             activo = true;
+        }
+        if (precio == null) {
+            precio = BigDecimal.ZERO;
+        }
+        if (stock == null) {
+            stock = -1;
         }
     }
 }
