@@ -51,6 +51,11 @@ public class FallbackController {
         return createFallbackResponse("usuarios");
     }
 
+    @GetMapping("/roles")
+    public ResponseEntity<Map<String, Object>> rolesFallback() {
+        return createFallbackResponse("roles");
+    }
+
     @GetMapping("/{service}")
     public ResponseEntity<Map<String, Object>> genericFallback(@PathVariable String service) {
         return createFallbackResponse(service);

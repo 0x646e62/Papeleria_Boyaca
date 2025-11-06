@@ -47,6 +47,7 @@ public class GatewayController {
         routes.put("/api/direcciones/**", "Direcciones Service (8084)");
         routes.put("/api/auth/**", "Autenticacion Service (8085)");
         routes.put("/api/usuarios/**", "Usuarios Service (8086)");
+        routes.put("/api/roles/**", "Roles Service (8087)");
         
         response.put("routes", routes);
         response.put("features", new String[]{
