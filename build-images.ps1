@@ -38,10 +38,12 @@ foreach ($ms in $microservices) {
     # Determinar el contexto de build
     if ($ms.Dir -eq "src") {
         # Para microservicios que tienen src en la raíz
-        docker build -t $imageName -f Dockerfile .
+        docker build -t $imageName .
     } else {
         # Para microservicios con carpeta específica
-        docker build -t $imageName -f "$($ms.Dir)/Dockerfile" $($ms.Dir)
+        Push-Location $($ms.Dir)
+        docker build -t $imageName .
+        Pop-Location
     }
     
     if ($LASTEXITCODE -eq 0) {
