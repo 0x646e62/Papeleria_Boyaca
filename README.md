@@ -1,144 +1,183 @@
-# 🧩 Papelería Boyacá – Microservicio `QA-Roles`
+# 🧩 Módulo QA-Roles – Papelería Boyacá
 
-## 📘 Descripción general
-Este microservicio gestiona la **creación, consulta, actualización y eliminación de roles** dentro del ecosistema **Papelería Boyacá**.  
-Sigue la **arquitectura hexagonal (Ports & Adapters)**, está implementado con **Spring Boot 3 + PostgreSQL (Supabase)** y preparado para integrar **seguridad JWT** en fases posteriores.
+**Versión:** `v1.0-QA-Roles`
+**Estado:** ✅ Listo para despliegue
+**Framework:** Spring Boot 3.5.7
+**Java:** 17
+**Arquitectura:** Hexagonal / Ports & Adapters
+**Base de datos:** PostgreSQL (Esquema `roles_service`)
 
 ---
 
-## 🧱 Arquitectura del proyecto
+## 🧠 Descripción
+
+El microservicio **QA-Roles** administra los **roles y permisos** del ecosistema **Papelería Boyacá**.
+Forma parte del backend junto con:
+
+* **QA-Usuarios:** gestión de usuarios y autenticación.
+* **QA-Autenticación:** login y emisión de tokens JWT.
+
+---
+
+## ⚙️ Tecnologías principales
+
+| Componente       | Versión / Herramienta            |
+| ---------------- | -------------------------------- |
+| ☕ Java           | 17                               |
+| 🌱 Spring Boot   | 3.5.7                            |
+| 🐘 PostgreSQL    | 17 (Supabase)                    |
+| 🧱 Arquitectura  | Hexagonal (Ports & Adapters)     |
+| 🧩 Seguridad     | Spring Security + INTERNAL_TOKEN |
+| 🧰 Configuración | Dotenv + .env                    |
+| 🧪 Testing       | JUnit 5 / SpringBootTest         |
+
+---
+
+## 🧱 Arquitectura
 
 ```
 src/
-├── main/
-│   ├── java/com/papeleria/roles/
-│   │   ├── domain/
-│   │   │   ├── model/Role.java
-│   │   │   └── ports/RoleRepository.java
-│   │   ├── application/
-│   │   │   └── RoleService.java, RoleUseCases.java
-│   │   ├── infrastructure/
-│   │   │   ├── adapter/RoleRepositoryAdapter.java
-│   │   │   ├── repository/JpaRoleRepository.java, RoleEntity.java
-│   │   │   └── config/DatabaseConfig.java
-│   │   └── web/
-│   │       ├── RoleController.java
-│   │       └── dto/RoleRequest.java, RoleResponse.java
-│   └── resources/
-│       ├── application.properties
-│       └── .env
-└── test/
-    └── java/com/papeleria/roles/RoleIntegrationTest.java
+├── domain/           # Modelos y puertos (Role, RoleRepository)
+├── application/      # Casos de uso (Create, Update, List, Delete)
+├── infrastructure/
+│   ├── adapter/      # Adaptadores JPA (RoleRepositoryAdapter)
+│   ├── repository/   # Entidad JPA y repositorio Spring
+│   ├── config/       # DatabaseConfig con .env
+│   └── security/     # Seguridad interna (INTERNAL_TOKEN)
+└── web/              # Controladores REST y DTOs
 ```
 
 ---
 
-## ⚙️ Dependencias principales
-- **Spring Boot Starter Web**
-- **Spring Boot Starter Data JPA**
-- **Spring Boot Starter Security** *(activo, configuración JWT pendiente)*
-- **PostgreSQL Driver**
-- **Dotenv-Java** (para variables de entorno)
-- **Lombok**
-- **Spring Boot DevTools**
+## 🌐 Endpoints REST
+
+| Método   | Ruta              | Descripción                            |
+| -------- | ----------------- | -------------------------------------- |
+| `POST`   | `/api/roles`      | Crea un nuevo rol                      |
+| `GET`    | `/api/roles`      | Lista todos los roles                  |
+| `GET`    | `/api/roles/{id}` | Consulta un rol por ID                 |
+| `PUT`    | `/api/roles/{id}` | Actualiza nombre, descripción o estado |
+| `DELETE` | `/api/roles/{id}` | Elimina un rol                         |
+
+### 🔐 Seguridad interna
+
+Todas las peticiones deben incluir:
+
+```
+Authorization: Bearer papeleria-internal-token-12345
+```
 
 ---
 
-## 🔗 Configuración de conexión (.env)
+## 🗄️ Configuración de Base de Datos (Supabase / PostgreSQL)
+
+El esquema `roles_service` y la tabla `roles` se crean automáticamente gracias a Hibernate (`ddl-auto=update`).
+Configuración desde `application.properties`:
+
+```properties
+spring.application.name=roles
+server.port=${SERVER_PORT:8081}
+spring.profiles.active=${SPRING_PROFILES_ACTIVE:default}
+
+spring.datasource.url=${DATABASE_URL}
+spring.datasource.username=${DATABASE_USERNAME}
+spring.datasource.password=${DATABASE_PASSWORD}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.default_schema=roles_service
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+internal.api.token=${INTERNAL_TOKEN:papeleria-internal-token-12345}
+
+spring.devtools.restart.enabled=true
+spring.main.banner-mode=console
+logging.level.org.springframework=${LOGGING_LEVEL}
+```
+
+Roles iniciales esperados en la base de datos:
+
+| ID | Nombre  | Descripción            | Activo |
+| -- | ------- | ---------------------- | ------ |
+| 1  | ADMIN   | Rol con acceso total   | ✅      |
+| 2  | CLIENTE | Rol de cliente general | ✅      |
+
+---
+
+## ⚙️ Archivo `.env`
 
 ```env
-SPRING_DATASOURCE_URL=jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
-SPRING_DATASOURCE_USERNAME=postgres.ueyirclluaselmffkwut
-SPRING_DATASOURCE_PASSWORD=AtlantisUsta@123
-
-SPRING_JPA_HIBERNATE_DDL_AUTO=update
-SPRING_JPA_SHOW_SQL=true
-SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA=roles_service
-
 SERVER_PORT=8081
+SPRING_PROFILES_ACTIVE=dev
+
+DATABASE_URL=jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+DATABASE_USERNAME=postgres.ueyirclluaselmffkwut
+DATABASE_PASSWORD=Contraseña 
+
+INTERNAL_TOKEN=papeleria-internal-token-12345
+LOGGING_LEVEL=INFO
 ```
 
-El archivo `DatabaseConfig.java` carga automáticamente estas variables y configura la conexión con Supabase.
-
 ---
 
-## 🧪 Pruebas e integración
-El test `RoleIntegrationTest` verifica el flujo:
-- Creación de un rol.
-- Consulta de roles almacenados.
-- Eliminación de roles de prueba.
-
-Todos los tests se ejecutaron exitosamente:
+## 🚀 Ejecución local
 
 ```bash
-./mvnw test
-# Resultado:
-# BUILD SUCCESS
-# Tests run: 2, Failures: 0, Errors: 0
+./mvnw clean package
+java -jar target/roles-0.0.1-SNAPSHOT.jar
 ```
 
-📋 *Nota:* Las pruebas de endpoints REST (Postman) **no se ejecutaron** aún, debido a la protección activa de Spring Security.
+🌍 La aplicación estará disponible en:
+**[http://localhost:8081/api/roles](http://localhost:8081/api/roles)**
 
 ---
 
-## 🔐 Estado de seguridad
-Actualmente, Spring Security está activo con configuración predeterminada.  
-Por ello, los endpoints responden con `401 Unauthorized` hasta que se implemente autenticación JWT.
+## 🧪 Pruebas (Postman)
+
+Ejemplo `POST /api/roles`
+
+```json
+{
+  "name": "ADMIN",
+  "description": "Rol con acceso total"
+}
+```
+
+Header requerido:
+
+```
+Authorization: Bearer papeleria-internal-token-12345
+```
 
 ---
 
-## 🚀 Próximos pasos (Fase 2 – Seguridad JWT)
-1. Crear `User` y `AuthController` para login.
-2. Implementar `JwtService` (generar/validar tokens).
-3. Configurar `SecurityConfig` y `JwtAuthenticationFilter`.
-4. Proteger `/api/roles/**` mediante `Bearer Token`.
-5. Probar autenticación completa desde Postman.
+## 🧩 Test de integración
 
----
+`RoleIntegrationTest.java` verifica el flujo completo:
 
-## 🧠 Endpoints REST disponibles
-| Método | Ruta | Descripción |
-|--------|------|--------------|
-| `POST` | `/api/roles` | Crea un nuevo rol |
-| `GET` | `/api/roles` | Lista todos los roles |
-| `GET` | `/api/roles/{id}` | Obtiene un rol por ID |
-| `PUT` | `/api/roles/{id}` | Actualiza un rol |
-| `DELETE` | `/api/roles/{id}` | Elimina un rol |
-
-📌 *Requieren JWT una vez implementada la seguridad.*
-
----
-
-## 🧩 Estado general
-
-| Módulo | Estado | Notas |
-|---------|---------|-------|
-| Dominio | ✅ | Entidad `Role` completa |
-| Aplicación | ✅ | `RoleService` implementado |
-| Infraestructura | ✅ | Conexión a Supabase funcional |
-| Web / REST | ✅ | Endpoints funcionales |
-| Seguridad | ⚙️ Pendiente | Se agregará JWT en la siguiente fase |
-| Test | ✅ | Flujo CRUD validado |
-
----
-
-## 💾 Comandos útiles
+1. Creación de rol.
+2. Consulta por ID.
+3. Listado general.
+4. Eliminación.
 
 ```bash
-# Compilar proyecto
-./mvnw clean compile
+./mvnw test -Dtest=RoleIntegrationTest
+```
 
-# Ejecutar localmente
-./mvnw spring-boot:run
+Salida esperada:
 
-# Ejecutar pruebas automáticas
-./mvnw test
+```
+✅ Test completado: flujo de creación, consulta y eliminación verificado correctamente.
 ```
 
 ---
 
 ## 🧭 Autoría y rama
 
-**Rama:** `QA-Roles`  
-**Responsable:** Laura López 
-**Estado actual:** ✅ Completa (pendiente seguridad JWT)
+| Campo              | Detalle                        |
+| ------------------ | ------------------------------ |
+| **Rama:**          | `QA-Roles`                     |
+| **Responsable:**   | **Laura Yulieth López Albino** |
+| **Estado actual:** | ✅ Listo para despliegue        |
+| **Versión:**       | `v1.0-QA-Roles`                |

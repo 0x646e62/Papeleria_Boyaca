@@ -3,8 +3,8 @@
 ########################################
 
 # === ARCHIVOS DE ENTORNO Y CONFIGURACIÓN ===
-.env
-*.env
+#.env
+#*.env
 .env.*
 *.local
 *.secret
