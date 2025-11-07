@@ -23,10 +23,14 @@ public class SecurityConfig {
             // Desactiva CSRF (necesario para probar desde Postman o front-end no autenticado)
             .csrf(csrf -> csrf.disable())
 
-            // Permite acceso libre a los endpoints de autenticación
+            // Permite acceso libre a los endpoints de autenticación y Swagger
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()  // ✅ login y register son públicos
-                .anyRequest().authenticated()                 // 🔒 el resto requiere token
+                .requestMatchers("/api/auth/**").permitAll()     // ✅ login y register son públicos
+                .requestMatchers("/swagger-ui/**").permitAll()   // ✅ Swagger UI
+                .requestMatchers("/swagger-ui.html").permitAll() // ✅ Swagger HTML
+                .requestMatchers("/v3/api-docs/**").permitAll()  // ✅ OpenAPI docs
+                .requestMatchers("/actuator/**").permitAll()     // ✅ Health checks
+                .anyRequest().authenticated()                    // 🔒 el resto requiere token
             )
 
             // Desactiva login básico y formularios HTML
