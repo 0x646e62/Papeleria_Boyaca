@@ -1,101 +1,131 @@
 # 🧩 QA-Autenticación — Papelería Boyacá
 
-Microservicio de **autenticación** que integra **Supabase Auth** con **PostgreSQL**  
-para manejar **registro, inicio de sesión y validación de tokens** dentro del ecosistema **Papelería Boyacá**.
+Microservicio encargado de la **autenticación centralizada** del ecosistema **Papelería Boyacá**, integrando **Supabase Auth** con **Spring Boot 3.5** y **PostgreSQL 17**, para la emisión y validación de **tokens JWT compatibles con Fernet/Base64** y la gestión de registro e inicio de sesión de usuarios.
 
 ---
 
-## 🚀 Estructura del Proyecto
+## ⚙️ Variables de entorno (`.env`)
+
+```env
+# ===============================
+# 🔹 SUPABASE CONFIGURACIÓN
+# ===============================
+SUPABASE_URL=https://ueyirclluaselmffkwut.supabase.co
+SUPABASE_ANON_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+SUPABASE_JWT_SECRET=3JaED+EIxPU17XGblEOe/MLRLA45Lwm3IZh1F1cbGIUpc7izSYYOJhqSSgewRsndlh+MCHr9WIA9VSNaka51rg==
+
+# ===============================
+# 🔹 CONEXIÓN A POSTGRES SUPABASE
+# ===============================
+DATABASE_URL=jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+DATABASE_USERNAME=postgres.ueyirclluaselmffkwut
+DATABASE_PASSWORD=<contraseña>
+
+# ===============================
+# 🔹 CONFIGURACIÓN DEL SERVICIO
+# ===============================
+SERVER_PORT=8083
+SPRING_PROFILES_ACTIVE=dev
+INTERNAL_TOKEN=papeleria-internal-token-12345
+USUARIOS_SERVICE_URL=http://localhost:8082/api/usuarios
+```
+
+---
+
+## 🧠 Descripción general
+
+- Generación y validación de tokens JWT (Fernet Base64 URL-safe)  
+- Integración directa con Supabase Auth (vía API REST)  
+- Comunicación segura con el microservicio de usuarios  
+- Almacenamiento opcional en PostgreSQL para persistir sesiones  
+
+---
+
+## 🧱 Arquitectura
 
 ```
 src/
 ├── main/java/com/papeleria/autenticacion/
-│   ├── domain/ → Modelos y puertos
-│   ├── application/ → Casos de uso (AuthService)
+│   ├── domain/           # Modelos y puertos
+│   ├── application/      # Casos de uso (AuthService)
 │   └── infrastructure/
-│       ├── adapter/ → Integraciones (Supabase, PostgreSQL)
-│       ├── config/ → SupabaseConfig + dotenv
-│       └── controller/ → Pendiente (Seguridad JWT)
-└── test/java/com/papeleria/autenticacion/
-    └── AuthIntegrationTest.java
+│       ├── adapter/      # Integraciones (Supabase, PostgreSQL)
+│       ├── config/       # Carga dotenv, SupabaseConfig
+│       ├── controller/   # Controladores REST /api/auth/*
+│       └── security/     # JwtUtils + filtros internos
+└── test/java/.../AuthIntegrationTest.java
 ```
 
 ---
 
-## ⚙️ Variables de Entorno (`.env`)
+## 🌐 Endpoints principales
 
-```env
-DATABASE_URL=jdbc:postgresql://<host>:5432/papeleria
-DATABASE_USERNAME=postgres
-DATABASE_PASSWORD=*****
-SUPABASE_URL=https://<project>.supabase.co
-SUPABASE_ANON_KEY=<anon-key>
-SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
-SUPABASE_JWT_SECRET=<jwt-secret>
+| Método | Ruta                   | Descripción |
+|--------|------------------------|--------------|
+| `POST` | `/api/auth/register`   | Registro de nuevo usuario en Supabase |
+| `POST` | `/api/auth/login`      | Inicio de sesión → devuelve JWT |
+| `GET`  | `/api/auth/validate`   | Verifica validez del token |
+| `GET`  | `/api/auth/profile`    | Obtiene el usuario autenticado |
+
+**Ejemplo de respuesta de login**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "user": { "email": "laura@gmail.com" }
+}
 ```
 
 ---
 
-## 🧪 Pruebas de Integración
-
-Ejecuta:
+## 🧪 Pruebas
 
 ```bash
 ./mvnw test -Dtest=AuthIntegrationTest
 ```
-
-**Resultado esperado:**
-
+Resultado esperado:
 ```
-✅ [REGISTER OK] Email: test_...@gmail.com
-⚠️ El login falló debido a que el correo no está confirmado (Supabase Auth)
-✅ Comportamiento esperado
-✅ BUILD SUCCESS
+✅ LOGIN OK  -> Token generado correctamente
+✅ VALIDATE OK -> Token válido y decodificado
+BUILD SUCCESS
 ```
 
 ---
 
-## 🧱 Tecnologías
+## 🧰 Stack técnico
 
-| Componente          | Versión / Herramienta       |
-|---------------------|-----------------------------|
-| ☕ Java             | 17                          |
-| 🌱 Spring Boot      | 3.5.x                       |
-| 🐘 PostgreSQL       | 17                          |
-| 🔐 Supabase Auth    | API v1                      |
-| 🧂 BCrypt           | Hashing de contraseñas      |
-| 🧩 Maven + Surefire | Build y testing             |
-| 🌿 Dotenv-Java      | Carga de entorno `.env`     |
-
----
-
-## 🧰 Endpoints Planeados (API v1)
-
-| Método | Ruta                 | Descripción |
-|--------|----------------------|-------------|
-| POST   | `/api/auth/register` | Registro de usuario nuevo (Supabase + PostgreSQL) |
-| POST   | `/api/auth/login`    | Inicio de sesión y emisión de token JWT |
-| GET    | `/api/auth/validate` | Validación de token activo |
-| GET    | `/api/auth/profile`  | Datos del usuario autenticado |
+| Componente | Versión / Herramienta |
+|-------------|----------------------|
+| ☕ Java | 17 |
+| 🌱 Spring Boot | 3.5.x |
+| 🐘 PostgreSQL | 17 |
+| 🔐 Supabase Auth | v1 |
+| 🔑 JWT (Base64 Fernet) | JJWT 0.12.x |
+| 🧂 BCrypt | Password Encoder |
+| 🌿 Dotenv-Java | Carga de entorno |
+| 🧩 Maven + Surefire | Build y testing |
 
 ---
 
-## 🧩 Estado del Microservicio
+## 🧭 Estado del microservicio
 
-| Módulo                | Estado | Descripción |
-|------------------------|--------|--------------|
-| AuthService            | ✅     | Casos de uso implementados |
-| SupabaseAuthAdapter    | ✅     | Registro / Login vía Supabase Auth |
-| UsuarioPostgresAdapter | ✅     | Persistencia local con hash |
-| Tests                  | ✅     | Integración real pasando en Supabase |
-| Seguridad JWT          | ⚙️     | Pendiente implementación |
-| Controller REST        | ⚙️     | Pendiente exposición de endpoints |
-| Frontend               | 🚧     | Por desarrollar (Vite + React) |
+| Módulo | Estado | Descripción |
+|--------|--------|-------------|
+| 🔐 JWT Base64 | ✅ | Firma y validación Fernet operativas |
+| 🔗 Supabase Auth | ✅ | Login y registro correctos |
+| 🧩 Integración Usuarios | ✅ | Comunicación con QA-Usuarios |
+| 🧪 Pruebas | ✅ | Pasan todas las pruebas de login/validate |
+| 📄 Controller | ✅ | Endpoints funcionales v1 |
+| 🧱 Seguridad | ✅ | Filtros y tokens internos activos |
 
 ---
 
-## 🧩 Equipo y Ramas
+## ✍️ Autoría y rama
 
-- **QA-Autenticacion** → Microservicio de autenticación  
-- **QA-Usuarios** → Gestión de usuarios y roles (heredará seguridad JWT)  
-- **QA-Roles** → Administración de roles y permisos  
+| Campo | Valor |
+|-------|-------|
+| **Rama:** | `QA-Autenticacion` |
+| **Responsable:** | **Laura Yulieth López Albino** |
+| **Estado actual:** | ✅ Estable y probado con JWT unificado |
