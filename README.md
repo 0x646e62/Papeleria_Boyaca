@@ -1,23 +1,24 @@
-# 🧩 Módulo QA-Usuarios – Papelería Boyacá
+# 🌐 API Gateway – Papelería Boyacá
 
-**Versión:** `v1.0-QA-Usuarios`  
-**Estado:** ✅ Estable y probado  
+**Versión:** `v1.0-QA-ApiGateway`  
+**Estado:** ✅ Estable  
 **Framework:** Spring Boot 3.5.7  
 **Java:** 17  
-**Arquitectura:** Hexagonal / Ports & Adapters  
-**Base de datos:** PostgreSQL (esquemas `roles_service` y `usuarios_service`)
+**Puerto:** 8080  
+**Patrón:** API Gateway / Circuit Breaker
 
 ---
 
 ## 🧠 Descripción
 
-Este módulo implementa el **backend del microservicio de gestión de usuarios** para el sistema **Papelería Boyacá**, responsable de:
+Este módulo implementa el **API Gateway** centralizado para el sistema **Papelería Boyacá**, responsable de:
 
-- Creación, actualización, consulta y eliminación de usuarios.
-- Asociación de usuarios con roles del esquema `roles_service`.
-- Cifrado seguro de contraseñas (BCrypt).
-- Exposición de endpoints REST para integración con otros servicios (como Autenticación).
-- Pruebas automáticas de integración exitosas (`mvn test`).
+- Punto de entrada único para todos los microservicios
+- Enrutamiento inteligente de peticiones HTTP
+- Circuit Breaker para manejo de fallos (Resilience4j)
+- CORS configurado para integración con frontend
+- Logging centralizado de requests
+- Fallbacks para servicios no disponibles
 
 ---
 
@@ -26,29 +27,75 @@ Este módulo implementa el **backend del microservicio de gestión de usuarios**
 | Componente | Tecnología / Versión |
 |-------------|----------------------|
 | **Framework** | Spring Boot 3.5.7 |
-| **Seguridad** | Spring Security (BCryptPasswordEncoder) |
-| **ORM / JPA** | Hibernate 6.6.x |
-| **Testing** | JUnit 5 + SpringBootTest |
+| **API Gateway** | Spring Cloud Gateway |
+| **Circuit Breaker** | Resilience4j |
+| **Documentación** | SpringDoc OpenAPI 3.0 |
 | **Gestor de dependencias** | Maven Wrapper (`./mvnw`) |
-| **Base de datos** | PostgreSQL 17.4 |
 | **Lenguaje** | Java 17 |
 
 ---
 
-## 🧱 Arquitectura Hexagonal
+## 🚀 Ejecución local
 
+```bash
+# Compilar
+./mvnw clean package
+
+# Ejecutar
+./mvnw spring-boot:run
+
+# Acceder
+http://localhost:8080
 ```
 
-src/
-├── main/
-│   ├── java/com/papeleria/usuarios/
-│   │   ├── domain/
-│   │   │   ├── model/           # Entidades de dominio (Usuario)
-│   │   │   └── ports/           # Interfaces: UsuarioRepository, RoleRepository
-│   │   ├── application/         # Casos de uso (Create, Update, List, Delete)
-│   │   │   └── usecase/
-│   │   ├── infrastructure/      # Adaptadores a base de datos y seguridad
-│   │   │   ├── repository/      # JPA Entities y Repositorios
+---
+
+## 🔗 Rutas configuradas
+
+| Ruta | Microservicio | Puerto |
+|------|--------------|--------|
+| `/api/categorias/**` | Categorias | 8081 |
+| `/api/productos/**` | Productos | 8082 |
+| `/api/pedidos/**` | Pedidos | 8083 |
+| `/api/direcciones/**` | DireccionesEnvio | 8084 |
+| `/api/auth/**` | Autenticacion | 8085 |
+| `/api/usuarios/**` | Usuarios | 8086 |
+| `/api/roles/**` | Roles | 8087 |
+
+---
+
+## 📦 Estructura del proyecto
+
+```
+api-gateway/
+├── src/
+│   ├── main/
+│   │   ├── java/gateway/
+│   │   │   ├── ApiGatewayApplication.java
+│   │   │   ├── infrastructure/
+│   │   │   │   ├── config/
+│   │   │   │   │   ├── CircuitBreakerConfiguration.java
+│   │   │   │   │   ├── CorsConfig.java
+│   │   │   │   │   └── OpenApiConfig.java
+│   │   │   │   ├── filter/
+│   │   │   │   │   └── LoggingFilter.java
+│   │   │   │   └── rest/
+│   │   │   │       ├── FallbackController.java
+│   │   │   │       └── GatewayController.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+├── Dockerfile
+├── pom.xml
+└── README.md
+```
+
+---
+
+## 📝 Notas
+
+- **Docker**: Archivo `Dockerfile` incluido para containerización
+- **Health Check**: Endpoint `/gateway/health` disponible
+- **Swagger**: Documentación API en `/swagger-ui.html`
 │   │   │   └── security/        # Configuración de Spring Security
 │   │   └── web/                 # Controladores REST y DTOs
 │   └── resources/
