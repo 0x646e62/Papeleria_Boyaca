@@ -12,4 +12,7 @@ public class LoginRequest {
     
     @Schema(description = "Contraseña del usuario", example = "MiPassword123!", required = true)
     private String password;
+
+    @Schema(description = "Token de verificación reCAPTCHA", example = "03AFcWeA8...", required = true)
+    private String recaptchaToken;
 }
