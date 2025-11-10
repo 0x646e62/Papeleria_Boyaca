@@ -13,9 +13,9 @@ declare -a microservices=(
     "productos:QA-Productos:8082:productos"
     "pedidos:QA-Pedidos:8083:pedidos"
     "direccionesenvio:QA-DireccionesEnvio:8084:direccionesenvio"
-    "autenticacion:QA-Autenticacion:8085:src"
-    "usuarios:QA-Usuarios:8086:src"
-    "roles:QA-Roles:8087:src"
+    "autenticacion:QA-Autenticacion:8085:autenticacion"
+    "usuarios:QA-Usuarios:8086:usuarios"
+    "roles:QA-Roles:8087:roles"
 )
 
 # Guardar la rama actual
@@ -46,18 +46,20 @@ for ms_info in "${microservices[@]}"; do
     image_name="papeleria-boyaca/$name:latest"
     echo "   Construyendo imagen: $image_name"
     
-    # Determinar el contexto de build
-    if [ "$dir" = "src" ]; then
-        # Para microservicios que tienen src en la raíz
-        docker build -t "$image_name" . 2>&1
-    else
-        # Para microservicios con carpeta específica
-        cd "$dir" || exit
-        docker build -t "$image_name" . 2>&1
-        cd ..
+    # Verificar si existe el directorio
+    if [ ! -d "$dir" ]; then
+        echo "   ❌ Error: No existe el directorio $dir"
+        ((error_count++))
+        continue
     fi
     
-    if [ $? -eq 0 ]; then
+    # Construir desde el directorio del microservicio
+    cd "$dir" || exit
+    docker build -t "$image_name" . 2>&1
+    build_result=$?
+    cd ..
+    
+    if [ $build_result -eq 0 ]; then
         echo "   ✅ Imagen construida exitosamente: $image_name"
         ((success_count++))
     else
