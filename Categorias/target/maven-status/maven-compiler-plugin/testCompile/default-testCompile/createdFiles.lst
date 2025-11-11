@@ -1,0 +1,5 @@
+categorias\domain\service\CategoriaServiceTest.class
+categorias\integration\CategoriaIntegrationTest.class
+categorias\CategoriasApplicationTests.class
+categorias\infrastructure\persistence\CategoriaJpaRepositoryTest.class
+categorias\infrastructure\rest\CategoriaControllerTest.class

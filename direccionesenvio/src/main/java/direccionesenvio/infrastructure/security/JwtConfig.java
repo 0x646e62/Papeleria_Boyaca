@@ -1,17 +1,21 @@
 package direccionesenvio.infrastructure.security;
 
 import lombok.Getter;
-import lombok.Setter;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configuración de JWT para validación de tokens de Supabase Auth.
+ * Lee las variables de entorno necesarias para validar tokens JWT.
+ */
 @Configuration
-@ConfigurationProperties(prefix = "security.jwt")
 @Getter
-@Setter
 public class JwtConfig {
 
-    private String secretKey = "SecretKeyToGenJWTsForMSDireccionesEnvioSecretKeyToGenJWTsForMSDireccionesEnvio";
-    private long expiration = 86400000; // 24 hours in milliseconds
+    @Value("${supabase.jwt-secret}")
+    private String secretKey;
+
+    @Value("${supabase.url}")
+    private String supabaseUrl;
 
 }

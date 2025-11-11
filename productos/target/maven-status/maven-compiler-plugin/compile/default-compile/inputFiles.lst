@@ -1,0 +1,13 @@
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\domain\model\Producto.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\domain\repository\ProductoRepository.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\domain\service\ProductoService.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\config\JwtConfig.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\config\OpenApiConfig.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\config\SecurityConfig.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\persistence\entity\ProductoEntity.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\persistence\ProductoJpaRepository.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\persistence\ProductoRepositoryImpl.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\rest\ProductoController.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\security\JwtAuthenticationFilter.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\infrastructure\security\JwtTokenValidator.java
+C:\Users\dnb\Documents\Prog_U\Práctica\Proyecto\Papeleria_Boyaca\productos\src\main\java\productos\ProductosApplication.java
