@@ -6,14 +6,14 @@ Write-Host "=================================================" -ForegroundColor 
 
 # Array de microservicios con sus ramas y puertos
 $microservices = @(
-    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="api-gateway"},
-    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="Categorias"},
+    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="src"},
+    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="src"},
     @{Name="productos"; Branch="QA-Productos"; Port="8082"; Dir="productos"},
     @{Name="pedidos"; Branch="QA-Pedidos"; Port="8083"; Dir="pedidos"},
-    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="direccionesenvio"},
-    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="src"},
-    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="src"},
-    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="src"}
+    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="src"},
+    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="autenticacion"},
+    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="usuarios"},
+    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="roles"}
 )
 
 $currentBranch = git rev-parse --abbrev-ref HEAD
@@ -35,18 +35,19 @@ foreach ($ms in $microservices) {
     $imageName = "papeleria-boyaca/$($ms.Name):latest"
     Write-Host "   Construyendo imagen: $imageName" -ForegroundColor Gray
     
-    # Determinar el contexto de build
-    if ($ms.Dir -eq "src") {
-        # Para microservicios que tienen src en la raíz
-        docker build -t $imageName .
-    } else {
-        # Para microservicios con carpeta específica
-        Push-Location $($ms.Dir)
-        docker build -t $imageName .
-        Pop-Location
+    # Verificar si existe el directorio
+    if (-not (Test-Path $($ms.Dir))) {
+        Write-Host "   ❌ Error: No existe el directorio $($ms.Dir)" -ForegroundColor Red
+        continue
     }
     
-    if ($LASTEXITCODE -eq 0) {
+    # Construir desde el directorio del microservicio
+    Push-Location $($ms.Dir)
+    docker build -t $imageName .
+    $buildResult = $LASTEXITCODE
+    Pop-Location
+    
+    if ($buildResult -eq 0) {
         Write-Host "   ✅ Imagen construida exitosamente: $imageName" -ForegroundColor Green
     } else {
         Write-Host "   ❌ Error al construir la imagen para $($ms.Name)" -ForegroundColor Red
