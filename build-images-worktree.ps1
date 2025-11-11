@@ -4,26 +4,41 @@
 Write-Host "🐳 Construyendo imágenes Docker para Papelería Boyacá (con Git Worktree)" -ForegroundColor Cyan
 Write-Host "===============================================================" -ForegroundColor Cyan
 
-# Array de microservicios con sus ramas y puertos
+# Array de microservicios con sus ramas y estructura real
+# Dir: ruta desde la raíz del worktree hasta el directorio con Dockerfile
 $microservices = @(
-    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="src"},
-    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="src"},
+    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="api-gateway"},
+    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="Categorias"},
     @{Name="productos"; Branch="QA-Productos"; Port="8082"; Dir="productos"},
     @{Name="pedidos"; Branch="QA-Pedidos"; Port="8083"; Dir="pedidos"},
-    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="src"},
-    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="autenticacion"},
-    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="usuarios"},
-    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="roles"}
+    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="direccionesenvio"},
+    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="."},
+    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="."},
+    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="."}
 )
 
 $currentBranch = git rev-parse --abbrev-ref HEAD
 Write-Host "📍 Rama actual: $currentBranch" -ForegroundColor Yellow
 
+# Limpiar worktrees anteriores (tanto en git como en filesystem)
+Write-Host "🗑️  Limpiando worktrees anteriores..." -ForegroundColor Yellow
+
+# Primero, podar worktrees huérfanos
+git worktree prune 2>&1 | Out-Null
+
+# Luego, remover worktrees en .worktrees
+$existingWorktrees = git worktree list --porcelain | Select-String "^worktree " | ForEach-Object { $_.ToString().Replace("worktree ", "") }
+foreach ($wt in $existingWorktrees) {
+    if ($wt -like "*\.worktrees\*") {
+        Write-Host "   Removiendo worktree: $wt" -ForegroundColor Gray
+        git worktree remove $wt --force 2>&1 | Out-Null
+    }
+}
+
 # Crear directorio temporal para worktrees
 $worktreeDir = ".worktrees"
 if (Test-Path $worktreeDir) {
-    Write-Host "🗑️  Limpiando worktrees anteriores..." -ForegroundColor Yellow
-    Remove-Item -Recurse -Force $worktreeDir
+    Remove-Item -Recurse -Force $worktreeDir -ErrorAction SilentlyContinue
 }
 New-Item -ItemType Directory -Path $worktreeDir | Out-Null
 
@@ -71,13 +86,31 @@ foreach ($ms in $microservices) {
         $errorCount++
     }
     
-    # Limpiar worktree
-    git worktree remove $worktreePath --force | Out-Null
+    # Limpiar worktree (con reintentos si falla)
+    $retries = 3
+    for ($i = 0; $i -lt $retries; $i++) {
+        git worktree remove $worktreePath --force 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            break
+        }
+        Start-Sleep -Milliseconds 500
+    }
 }
 
-# Limpiar directorio de worktrees
+# Limpiar directorio de worktrees (con reintentos)
 if (Test-Path $worktreeDir) {
-    Remove-Item -Recurse -Force $worktreeDir
+    Write-Host "`n🗑️  Limpiando directorio de worktrees..." -ForegroundColor Yellow
+    $retries = 3
+    for ($i = 0; $i -lt $retries; $i++) {
+        try {
+            Remove-Item -Recurse -Force $worktreeDir -ErrorAction Stop
+            break
+        } catch {
+            if ($i -lt ($retries - 1)) {
+                Start-Sleep -Seconds 1
+            }
+        }
+    }
 }
 
 Write-Host "`n📋 Listando imágenes creadas:" -ForegroundColor Cyan
