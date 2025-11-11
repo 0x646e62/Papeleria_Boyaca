@@ -29,7 +29,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
                                 "/webjars/**",
-                                "/docs/**"
+                                "/docs/**",
+                                "/actuator/health"
                         ).permitAll()
                         .requestMatchers("/api/direcciones-envio/**").authenticated()
                         .anyRequest().authenticated()
