@@ -1,5 +1,8 @@
 # Papelería Boyacá — Resumen del repositorio
 
+Si necesitas que incorpore instrucciones más detalladas (por ejemplo, pasos para desarrollar localmente con worktrees), dímelo y lo añado.
+# Papelería Boyacá — Resumen del repositorio
+
 Repositorio monorepo con microservicios (cada uno en su rama `QA-*`) y una rama dedicada `FrontEnd` que contiene únicamente la aplicación React.
 
 Principales puntos
@@ -14,6 +17,19 @@ git clone https://github.com/0x646e62/Papeleria_Boyaca.git
 cd Papeleria_Boyaca
 ```
 
+Documentación extendida
+- He movido los documentos más detallados a `docs/` para mantener la raíz limpia.
+
+Explora:
+
+```text
+docs/DEPLOYMENT.md
+docs/DOCKER-DEPLOYMENT.md
+docs/DOCKERFILE-TEMPLATE.md
+docs/frontend/README.md
+```
+
+Estos contienen instrucciones y ejemplos rápidos para despliegue, Docker y el frontend.
 2. Para trabajar con el frontend (rama dedicada):
 
 ```bash
