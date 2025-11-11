@@ -84,6 +84,29 @@ docker-compose.override.yml
 *~
 ~$*
 
+# Worktrees and temporary build dirs created during development
+.worktrees/
+.temp-*/
+.temp*/
+
+# Local worktree / temp project copies
+.temp-categorias/
+.temp-*/
+
+# Microservice folders that shouldn't live on the FrontEnd branch
+Categorias/
+direccionesenvio/
+productos/
+pedidos/
+api-gateway/
+autenticacion/
+usuarios/
+roles/
+
+# Root maven artifacts sometimes left by worktrees
+pom.xml
+target/
+
 # === FRONTEND / NODE ===
 node_modules/
 **/node_modules/
