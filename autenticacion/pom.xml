@@ -12,6 +12,7 @@
     <version>3.5.7</version>
     <relativePath/>
   </parent>
+  
 
   <!-- Project metadata -->
   <groupId>com.papeleria</groupId>
@@ -28,6 +29,18 @@
 
   <!-- Dependencies -->
   <dependencies>
+
+  <dependency>
+      <groupId>org.json</groupId>
+      <artifactId>json</artifactId>
+      <version>20231013</version>
+  </dependency>
+
+  <!-- 📧 Dependencia para enviar correos con Spring Boot -->
+  <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+  </dependency>
 
     <!-- 🧩 Spring Boot Core -->
     <dependency>

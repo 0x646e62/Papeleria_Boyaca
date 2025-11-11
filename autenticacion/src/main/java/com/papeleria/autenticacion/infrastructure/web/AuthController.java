@@ -3,150 +3,145 @@ package com.papeleria.autenticacion.infrastructure.web;
 import com.papeleria.autenticacion.application.usecase.LoginUseCase;
 import com.papeleria.autenticacion.application.usecase.RegisterUseCase;
 import com.papeleria.autenticacion.domain.model.Usuario;
+import com.papeleria.autenticacion.infrastructure.adapter.UsuarioPostgresAdapter;
 import com.papeleria.autenticacion.infrastructure.config.RecaptchaValidator;
+import com.papeleria.autenticacion.infrastructure.security.JwtUtils;
 import com.papeleria.autenticacion.infrastructure.web.dto.LoginRequest;
-import com.papeleria.autenticacion.infrastructure.web.dto.LoginResponse;
 import com.papeleria.autenticacion.infrastructure.web.dto.RegisterRequest;
 import com.papeleria.autenticacion.infrastructure.web.dto.RegisterResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "🔐 Autenticación", description = "Endpoints para registro, login y validación de tokens JWT")
+@Tag(name = "🔐 Autenticación", description = "Endpoints para login, registro y validación de JWT")
 public class AuthController {
 
     private final LoginUseCase loginUseCase;
     private final RegisterUseCase registerUseCase;
     private final RecaptchaValidator recaptchaValidator;
+    private final JwtUtils jwtUtils;
+    private final UsuarioPostgresAdapter usuarioAdapter;
 
-    public AuthController(LoginUseCase loginUseCase, RegisterUseCase registerUseCase, RecaptchaValidator recaptchaValidator) {
+    public AuthController(LoginUseCase loginUseCase,
+                          RegisterUseCase registerUseCase,
+                          RecaptchaValidator recaptchaValidator,
+                          JwtUtils jwtUtils,
+                          UsuarioPostgresAdapter usuarioAdapter) {
         this.loginUseCase = loginUseCase;
         this.registerUseCase = registerUseCase;
         this.recaptchaValidator = recaptchaValidator;
+        this.jwtUtils = jwtUtils;
+        this.usuarioAdapter = usuarioAdapter;
     }
 
-    // =========================================================
-    // 🔐 LOGIN → genera y devuelve un JWT válido al cliente
-    // =========================================================
+    // ------------------- LOGIN -------------------
     @PostMapping("/login")
-    @Operation(
-        summary = "Iniciar sesión (con reCAPTCHA)",
-        description = "Autentica un usuario validando su token de captcha y devuelve un JWT válido",
-        security = {}
-    )
-    @ApiResponses(value = {
-        @ApiResponse(
-            responseCode = "200",
-            description = "Login exitoso - Token JWT generado",
-            content = @Content(
-                mediaType = "application/json",
-                schema = @Schema(implementation = LoginResponse.class),
-                examples = @ExampleObject(value = "{\"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"}")
-            )
-        ),
-        @ApiResponse(
-            responseCode = "400",
-            description = "Captcha inválido o datos incompletos",
-            content = @Content(
-                mediaType = "application/json",
-                examples = @ExampleObject(value = "{\"error\": \"Captcha inválido o expirado\"}")
-            )
-        ),
-        @ApiResponse(
-            responseCode = "401",
-            description = "Credenciales inválidas",
-            content = @Content(
-                mediaType = "application/json",
-                examples = @ExampleObject(value = "{\"error\": \"Credenciales inválidas\"}")
-            )
-        )
-    })
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        System.out.println("🔐 [AuthController] Iniciando login para " + request.getEmail());
 
-        // Validaciones básicas
-        if (request.getEmail() == null || request.getPassword() == null) {
-            return ResponseEntity.badRequest().body(new LoginResponse("Debe ingresar email y contraseña."));
+        try {
+            // 1️⃣ Validar credenciales contra Supabase
+            loginUseCase.execute(request.getEmail(), request.getPassword());
+            System.out.println("✅ [AuthController] Credenciales válidas en Supabase.");
+
+            // 2️⃣ Obtener rol desde QA-Usuarios
+            int idRol = usuarioAdapter.getRolByEmail(request.getEmail()).orElse(2);
+            String roleName = (idRol == 1) ? "ADMIN" : "CLIENTE";
+
+            // 3️⃣ Crear claims personalizados
+            Map<String, Object> claims = Map.of(
+                    "role", roleName,
+                    "email", request.getEmail()
+            );
+
+            // 4️⃣ Generar token local con claims
+            String token = jwtUtils.generateJwtToken(request.getEmail(), claims);
+            System.out.printf("✅ [AuthController] Token generado con rol: %s%n", roleName);
+
+            // 5️⃣ Respuesta al frontend
+            return ResponseEntity.ok(Map.of(
+                    "token", token,
+                    "rol", roleName,
+                    "email", request.getEmail()
+            ));
+
+        } catch (RuntimeException e) {
+            System.err.println("❌ [AuthController] Error durante login: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", e.getMessage()));
         }
+    }
 
-        // ✅ Validar el token del captcha
-        boolean captchaValido = recaptchaValidator.validateToken(request.getRecaptchaToken());
-        if (!captchaValido) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new LoginResponse("Captcha inválido o expirado."));
+    // ------------------- REGISTER -------------------
+    @PostMapping("/register")
+    public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
+        System.out.println("🟩 [AuthController] ➜ POST /register recibido");
+
+        // 1️⃣ Validar reCAPTCHA
+        if (!recaptchaValidator.validateToken(request.getRecaptchaToken())) {
+            return ResponseEntity.badRequest()
+                    .body(new RegisterResponse("Captcha inválido o expirado"));
         }
 
         try {
-            String token = loginUseCase.execute(request.getEmail(), request.getPassword());
-            return ResponseEntity.ok(new LoginResponse(token));
+            // 2️⃣ Validaciones básicas
+            if (request.getEmail() == null || request.getEmail().isBlank())
+                return ResponseEntity.badRequest()
+                        .body(new RegisterResponse("El correo electrónico es obligatorio"));
+            if (request.getPassword() == null || request.getPassword().isBlank())
+                return ResponseEntity.badRequest()
+                        .body(new RegisterResponse("La contraseña es obligatoria"));
+            if (request.getPassword().length() < 6)
+                return ResponseEntity.badRequest()
+                        .body(new RegisterResponse("La contraseña debe tener al menos 6 caracteres"));
+            if (request.getNombre() == null || request.getNombre().isBlank())
+                return ResponseEntity.badRequest()
+                        .body(new RegisterResponse("El nombre es obligatorio"));
+
+            // 3️⃣ Verificar si ya existe el correo
+            if (registerUseCase.existsByEmail(request.getEmail())) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(new RegisterResponse("Ya existe un usuario con este correo"));
+            }
+
+            // 4️⃣ Crear usuario local
+            Usuario usuario = new Usuario(
+                    request.getEmail(),
+                    request.getPassword(),
+                    request.getNombre(),
+                    "CLIENTE"
+            );
+
+            registerUseCase.execute(usuario);
+            System.out.println("✅ Usuario registrado correctamente: " + request.getEmail());
+
+            return ResponseEntity.ok(
+                    new RegisterResponse("Usuario registrado correctamente. 📧 Revisa tu correo para activarlo."));
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new LoginResponse("Credenciales inválidas"));
+            System.err.println("❌ [AuthController] Error al registrar usuario: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new RegisterResponse("Error al registrar usuario. Detalle: " + e.getMessage()));
         }
     }
 
-    // =========================================================
-    // 🧩 REGISTER → crea usuario y valida reCAPTCHA
-    // =========================================================
-    @PostMapping("/register")
-    @Operation(
-        summary = "Registrar nuevo usuario (con reCAPTCHA)",
-        description = "Crea un nuevo usuario en Supabase Auth y sincroniza con la base de datos local.",
-        security = {}
-    )
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Usuario registrado exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Captcha inválido o datos incorrectos")
-    })
-    public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
-
-        if (!recaptchaValidator.validateToken(request.getRecaptchaToken())) {
-            return ResponseEntity.badRequest().body(new RegisterResponse("Captcha inválido o expirado."));
-        }
-
-        if (request.getEmail() == null || !request.getEmail().matches("^[\\w._%+-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-            return ResponseEntity.badRequest().body(new RegisterResponse("Correo inválido"));
-        }
-
-        if (request.getPassword() == null || request.getPassword().length() < 6) {
-            return ResponseEntity.badRequest().body(new RegisterResponse("La contraseña debe tener al menos 6 caracteres"));
-        }
-
-        Usuario usuario = new Usuario(request.getEmail(), request.getPassword(), request.getNombre(), "CLIENTE");
-        registerUseCase.execute(usuario);
-        return ResponseEntity.ok(new RegisterResponse("Usuario registrado correctamente"));
-    }
-
-    // =========================================================
-    // 🔍 VALIDATE → valida la validez del token JWT
-    // =========================================================
+    // ------------------- VALIDATE JWT -------------------
     @GetMapping("/validate")
-    @Operation(
-        summary = "Validar token JWT",
-        description = "Verifica si un token JWT es válido y no ha expirado.",
-        security = @SecurityRequirement(name = "Bearer Authentication")
-    )
     public ResponseEntity<?> validate(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return ResponseEntity.badRequest().body("{\"error\":\"Falta el header Authorization\"}");
+            return ResponseEntity.badRequest().body(Map.of("error", "Falta el header Authorization"));
         }
 
-        String token = authHeader.substring(7);
-        boolean isValid = loginUseCase.validateToken(token);
-
-        if (isValid) {
-            return ResponseEntity.ok("{\"valid\": true}");
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("{\"valid\": false}");
-        }
+        boolean isValid = loginUseCase.validateToken(authHeader.substring(7));
+        return isValid
+                ? ResponseEntity.ok(Map.of("valid", true))
+                : ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("valid", false));
     }
 }

@@ -8,71 +8,100 @@ import org.springframework.stereotype.Component;
 import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Map;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 🔐 Utilidad para generar y validar tokens JWT.
- * Usa la misma clave Base64 (SUPABASE_JWT_SECRET) que Supabase.
+ * 🔐 Utilidad central para generar y validar tokens JWT.
+ * Compatible con Supabase (usa SUPABASE_JWT_SECRET en Base64).
  */
 @Component
 public class JwtUtils {
 
+    // 🔑 Clave secreta Base64 (obtenida del entorno o configuración)
     @Value("${SUPABASE_JWT_SECRET}")
     private String jwtSecret;
 
-    @Value("${jwt.expiration:3600000}") // 1 hora por defecto
+    // ⏱️ Tiempo de expiración en milisegundos (por defecto 1h)
+    @Value("${jwt.expiration:3600000}")
     private long jwtExpirationMs;
 
     /**
-     * ✅ Obtiene la clave de firma compatible con Base64 (Supabase/Fernet).
+     * 🧠 Obtiene la clave HMAC-SHA válida.
+     * Intenta decodificar Base64 (Supabase) y si falla, usa UTF-8 bytes locales.
      */
     private Key getSigningKey() {
         try {
             byte[] decodedKey = Base64.getDecoder().decode(jwtSecret);
             return Keys.hmacShaKeyFor(decodedKey);
         } catch (IllegalArgumentException e) {
-            System.out.println("⚠️ [Auth] SUPABASE_JWT_SECRET no es Base64 válido, usando UTF-8 bytes.");
+            System.out.println("⚠️ [Auth] Clave SUPABASE_JWT_SECRET no es Base64 válida. Usando UTF-8 bytes.");
             return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         }
     }
 
     /**
-     * ✅ Genera un token JWT firmado (solo para autenticación interna).
+     * ✅ Genera un token JWT firmado con HS256, incluyendo claims personalizados.
+     * @param email Email del usuario
+     * @param claims Extra información (por ejemplo rol, nombre)
      */
-    public String generateJwtToken(String email) {
+    public String generateJwtToken(String email, Map<String, Object> claims) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
+
         return Jwts.builder()
+                .setClaims(claims)
                 .setSubject(email)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
     /**
-     * ✅ Valida la firma y estructura del token.
+     * ✅ Valida la estructura, firma y expiración del token.
      */
     public boolean validateJwtToken(String token) {
         try {
             Jwts.parserBuilder()
-                .setSigningKey(getSigningKey())
-                .build()
-                .parseClaimsJws(token);
+                    .setSigningKey(getSigningKey())
+                    .build()
+                    .parseClaimsJws(token);
             return true;
-        } catch (JwtException | IllegalArgumentException e) {
-            System.out.println("❌ [Auth] Token inválido: " + e.getMessage());
-            return false;
+        } catch (ExpiredJwtException e) {
+            System.out.println("❌ [Auth] Token expirado: " + e.getMessage());
+        } catch (UnsupportedJwtException e) {
+            System.out.println("❌ [Auth] Token no soportado: " + e.getMessage());
+        } catch (MalformedJwtException e) {
+            System.out.println("❌ [Auth] Token malformado: " + e.getMessage());
+        } catch (SignatureException e) {
+            System.out.println("❌ [Auth] Firma inválida: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("❌ [Auth] Token vacío o nulo");
         }
+        return false;
     }
 
     /**
-     * ✅ Obtiene el “subject” (email o user id) del token.
+     * ✅ Obtiene el email (subject) almacenado en el JWT.
      */
-    public String getEmailFromJwtToken(String token) {
+    public String getEmailFromToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
+    }
+
+    /**
+     * ✅ Extrae los claims completos del token.
+     */
+    public Claims getAllClaimsFromToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 }

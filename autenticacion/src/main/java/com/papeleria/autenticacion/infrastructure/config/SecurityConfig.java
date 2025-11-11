@@ -1,41 +1,51 @@
 package com.papeleria.autenticacion.infrastructure.config;
 
+import com.papeleria.autenticacion.infrastructure.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
-    // 🔐 1️⃣ Bean para cifrar contraseñas (ya lo tenías)
+    private final JwtAuthenticationFilter jwtFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
+        this.jwtFilter = jwtFilter;
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 🌐 2️⃣ Configuración de seguridad HTTP
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Desactiva CSRF (necesario para probar desde Postman o front-end no autenticado)
+            // Desactivar CSRF
             .csrf(csrf -> csrf.disable())
 
-            // Permite acceso libre a los endpoints de autenticación y Swagger
+            // Sin sesiones (JWT stateless)
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            // Definir accesos
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()     // ✅ login y register son públicos
-                .requestMatchers("/swagger-ui/**").permitAll()   // ✅ Swagger UI
-                .requestMatchers("/swagger-ui.html").permitAll() // ✅ Swagger HTML
-                .requestMatchers("/v3/api-docs/**").permitAll()  // ✅ OpenAPI docs
-                .requestMatchers("/actuator/**").permitAll()     // ✅ Health checks
-                .anyRequest().authenticated()                    // 🔒 el resto requiere token
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/actuator/**").permitAll()
+                .anyRequest().authenticated()
             )
 
-            // Desactiva login básico y formularios HTML
+            // Desactivar login básico
             .httpBasic(basic -> basic.disable())
-            .formLogin(form -> form.disable());
+            .formLogin(form -> form.disable())
+
+            // Agregar filtro JWT
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

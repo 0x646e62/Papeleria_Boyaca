@@ -4,6 +4,8 @@ import com.papeleria.autenticacion.domain.ports.AuthRepository;
 import com.papeleria.autenticacion.infrastructure.security.JwtUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+
 @Service
 public class LoginUseCase {
 
@@ -22,18 +24,22 @@ public class LoginUseCase {
             throw new RuntimeException("Credenciales inválidas");
         }
 
-        // ✅ Genera token y lo devuelve al frontend
-        return jwtUtils.generateJwtToken(email);
+        // ✅ Generar claims básicos por defecto (CLIENTE)
+        Map<String, Object> claims = Map.of(
+                "role", "CLIENTE",
+                "email", email
+        );
+
+        // ✅ Genera token JWT con claims
+        return jwtUtils.generateJwtToken(email, claims);
     }
 
     public boolean validateToken(String token) {
-    try {
-        jwtUtils.validateJwtToken(token);
-        return true;
-    } catch (Exception e) {
-        return false;
+        try {
+            jwtUtils.validateJwtToken(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
-    }
-
-
 }
