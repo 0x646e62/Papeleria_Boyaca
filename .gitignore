@@ -84,6 +84,13 @@ docker-compose.override.yml
 *~
 ~$*
 
+# === FRONTEND / NODE ===
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
 ########################################
 # ✅ FIN DEL .gitignore
 ########################################
