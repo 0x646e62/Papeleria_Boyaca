@@ -17,6 +17,7 @@ declare -a microservices=(
     "autenticacion:QA-Autenticacion:8085:."
     "usuarios:QA-Usuarios:8086:."
     "roles:QA-Roles:8087:."
+    "frontend:FrontEnd:3000:frontend"
 )
 
 # Guardar la rama actual
