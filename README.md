@@ -1,3 +1,56 @@
+# Papelería Boyacá — Resumen del repositorio
+
+Repositorio monorepo con microservicios (cada uno en su rama `QA-*`) y una rama dedicada `FrontEnd` que contiene únicamente la aplicación React.
+
+Principales puntos
+- `FrontEnd` — carpeta `frontend/` con la aplicación React, Dockerfile y recursos para desplegar la UI de monitorización y pruebas de API.
+- `QA-*` — ramas independientes por microservicio (p. ej. `QA-Categorias`, `QA-Productos`, ...). Cada microservicio mantiene su propio código, Dockerfile y README dentro de su rama.
+
+Quickstart (clon limpio)
+1. Clona el repositorio:
+
+```bash
+git clone https://github.com/0x646e62/Papeleria_Boyaca.git
+cd Papeleria_Boyaca
+```
+
+2. Para trabajar con el frontend (rama dedicada):
+
+```bash
+git checkout FrontEnd
+cd frontend
+npm install
+npm run dev    # desarrollo
+```
+
+3. Para construir todas las imágenes (script que usa worktrees)
+
+```bash
+# En la raíz del repo (Linux/macOS)
+./build-images-worktree.sh
+
+# En PowerShell (Windows)
+.\build-images-worktree.ps1
+```
+
+El script crea worktrees locales para cada rama `QA-*` y construye las imágenes Docker correspondientes. En otra máquina esto funcionará si:
+
+- El repositorio fue clonado y todas las ramas remotas están accesibles.
+- Tienes `git` y `docker` instalados y con permisos.
+- Revisas y, si hace falta, creas/ajustas el `.env` o variables necesarias antes de ejecutar `docker-compose`.
+
+Después de construir las imágenes puedes ejecutar:
+
+```bash
+docker-compose up -d
+```
+
+Notas importantes
+- La rama `FrontEnd` está pensada para contener sólo la carpeta `frontend/` y artefactos relacionados con la UI. Los microservicios deben mantenerse en sus ramas específicas.
+- He eliminado algunas carpetas temporales y microservicios de la rama `FrontEnd` para dejarla limpia; si necesitas recuperar algo, existe la rama de respaldo `FrontEnd-backup-20251111-1314`.
+- El script `build-images-worktree.*` crea worktrees y construye imágenes: es la forma recomendada para reproducir imágenes a partir de sus ramas respectivas.
+
+Si quieres, puedo añadir instrucciones detalladas sobre cómo desarrollar localmente con worktrees (por ejemplo: `git worktree add ...`) o incluir un ejemplo de `.env` y un pequeño checklist para preparar una máquina antes de ejecutar los scripts.
 # 🌐 API Gateway – Papelería Boyacá
 
 **Versión:** `v1.0-QA-ApiGateway`  
