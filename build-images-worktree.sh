@@ -8,7 +8,7 @@ echo "=============================================================="
 
 # Array de microservicios: nombre:rama:puerto:directorio
 declare -a microservices=(
-    "api-gateway:QA-ApiGateway:8080:src"
+    "api-gateway:QA-ApiGateway:8080:api-gateway"
     "categorias:QA-Categorias:8081:Categorias"
     "productos:QA-Productos:8082:productos"
     "pedidos:QA-Pedidos:8083:pedidos"
@@ -16,7 +16,7 @@ declare -a microservices=(
     "autenticacion:QA-Autenticacion:8085:."
     "usuarios:QA-Usuarios:8086:."
     "roles:QA-Roles:8087:."
-    "frontend:FrontEnd:3000:frontend"
+#    "frontend:FrontEnd:3000:frontend"
 )
 
 # Guardar la rama actual
