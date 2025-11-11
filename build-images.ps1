@@ -6,11 +6,11 @@ Write-Host "=================================================" -ForegroundColor 
 
 # Array de microservicios con sus ramas y puertos
 $microservices = @(
-    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="api-gateway"},
-    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="Categorias"},
+    @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="src"},
+    @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="src"},
     @{Name="productos"; Branch="QA-Productos"; Port="8082"; Dir="productos"},
     @{Name="pedidos"; Branch="QA-Pedidos"; Port="8083"; Dir="pedidos"},
-    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="direccionesenvio"},
+    @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="src"},
     @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="autenticacion"},
     @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="usuarios"},
     @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="roles"}
