@@ -3,9 +3,9 @@
 ########################################
 
 # === ARCHIVOS DE ENTORNO Y CONFIGURACIÓN ===
-.env
-*.env
-.env.*
+# .env  # Not ignored for development/testing purposes
+# *.env  # Not ignored for development/testing purposes
+# .env.*  # Not ignored for development/testing purposes
 *.local
 *.secret
 *.properties.local
