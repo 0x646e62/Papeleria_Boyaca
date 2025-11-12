@@ -1,38 +1,53 @@
 package com.papeleria.roles.infrastructure.security;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
  * 🔒 Seguridad interna para comunicación entre microservicios.
- * Solo acepta solicitudes con el token definido en INTERNAL_TOKEN (.env).
+ * Este servicio solo acepta peticiones que incluyan el INTERNAL_TOKEN correcto.
  */
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${INTERNAL_TOKEN:papeleria-internal-token-12345}")
+    @Value("${internal.api.token:}")
     private String internalToken;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/actuator/health"
+                ).permitAll()
+                .anyRequest().authenticated()
+            )
             .addFilterBefore(new InternalTokenFilter(internalToken),
-                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
-            .authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
+    /**
+     * 🔑 Filtro personalizado que valida el token interno.
+     */
     static class InternalTokenFilter extends OncePerRequestFilter {
         private final String expectedToken;
 
