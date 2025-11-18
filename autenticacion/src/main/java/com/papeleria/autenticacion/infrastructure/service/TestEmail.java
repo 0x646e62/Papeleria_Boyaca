@@ -16,7 +16,7 @@ public class TestEmail implements CommandLineRunner {
     public void run(String... args) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setTo("lauritayuliethalbino@gmail.com");
+            msg.setTo("");
             msg.setSubject("📨 Test SMTP Papelería Boyacá");
             msg.setText("✅ Si ves este mensaje, Gmail SMTP funciona correctamente.");
             mailSender.send(msg);

@@ -32,17 +32,26 @@ public class JwtUtils {
      */
     private Key getSigningKey() {
         try {
-            byte[] decodedKey = Base64.getDecoder().decode(jwtSecret);
+            // ✨ Limpiar posibles espacios o saltos de línea
+            String cleanSecret = jwtSecret.trim();
+
+            // 🧩 Intentar decodificar Base64 estrictamente
+            byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+            System.out.println("🔐 [Auth] Clave Base64 válida (" + decodedKey.length + " bytes)");
             return Keys.hmacShaKeyFor(decodedKey);
+
         } catch (IllegalArgumentException e) {
-            System.out.println("⚠️ [Auth] Clave SUPABASE_JWT_SECRET no es Base64 válida. Usando UTF-8 bytes.");
+            // 🚨 Si falla, usar UTF-8 como fallback (solo para entornos locales)
+            System.out.println("⚠️ [Auth] Clave SUPABASE_JWT_SECRET no era Base64. Usando UTF-8 (" + jwtSecret.length()
+                    + " chars)");
             return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         }
     }
 
     /**
      * ✅ Genera un token JWT firmado con HS256, incluyendo claims personalizados.
-     * @param email Email del usuario
+     * 
+     * @param email  Email del usuario
      * @param claims Extra información (por ejemplo rol, nombre)
      */
     public String generateJwtToken(String email, Map<String, Object> claims) {
