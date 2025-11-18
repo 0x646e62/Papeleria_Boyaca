@@ -12,10 +12,10 @@ declare -a microservices=(
     "categorias:QA-Categorias:8081:Categorias"
     "productos:QA-Productos:8082:productos"
     "pedidos:QA-Pedidos:8083:pedidos"
-    "direccionesenvio:QA-DireccionesEnvio:8084:DireccionesEnvio"
-    "autenticacion:QA-Autenticacion:8085:."
-    "usuarios:QA-Usuarios:8086:."
-    "roles:QA-Roles:8087:."
+    "direccionesenvio:QA-DireccionesEnvio:8084:direccionesenvio"
+    "autenticacion:QA-Autenticacion:8085:autenticacion"
+    "usuarios:QA-Usuarios:8086:usuarios"
+    "roles:QA-Roles:8087:roles"
 #    "frontend:FrontEnd:3000:frontend"
 )
 
