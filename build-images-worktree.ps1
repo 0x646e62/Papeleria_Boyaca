@@ -12,9 +12,9 @@ $microservices = @(
     @{Name="productos"; Branch="QA-Productos"; Port="8082"; Dir="productos"},
     @{Name="pedidos"; Branch="QA-Pedidos"; Port="8083"; Dir="pedidos"},
     @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="direccionesenvio"},
-    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="."},
-    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="."},
-    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="."},
+    @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="autenticacion"},
+    @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="usuarios"},
+    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="roles"},
     @{Name="frontend"; Branch="FrontEnd"; Port="3000"; Dir="frontend"}
 )
 
