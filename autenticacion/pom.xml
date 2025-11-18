@@ -95,19 +95,6 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- 🌿 Dotenv (para leer variables desde .env) -->
-    <dependency>
-      <groupId>io.github.cdimascio</groupId>
-      <artifactId>dotenv-java</artifactId>
-      <version>3.0.2</version>
-    </dependency>
-
-    <dependency>
-      <groupId>me.paulschwarz</groupId>
-      <artifactId>spring-dotenv</artifactId>
-      <version>4.0.0</version>
-    </dependency>
-
     <!-- 🧰 Utilidades -->
     <dependency>
       <groupId>org.projectlombok</groupId>
