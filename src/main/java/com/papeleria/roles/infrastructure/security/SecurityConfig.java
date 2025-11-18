@@ -58,6 +58,17 @@ public class SecurityConfig {
         @Override
         protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
                 throws ServletException, IOException {
+
+            // Permitir endpoints públicos sin validar token
+            String path = request.getRequestURI();
+            if (path.startsWith("/actuator/health") ||
+                path.startsWith("/swagger-ui") ||
+                path.startsWith("/v3/api-docs")) {
+                chain.doFilter(request, response);
+                return;
+            }
+
+            // Validar token para el resto de endpoints
             String header = request.getHeader("Authorization");
             if (header == null || !header.equals("Bearer " + expectedToken)) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
