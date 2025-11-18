@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 /**
  * Configuración de JWT para validación de tokens de Supabase Auth.
@@ -24,7 +25,15 @@ public class JwtConfig {
     private String supabaseUrl;
 
     public SecretKey getSigningKey() {
-        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(keyBytes);
+        try {
+            // Decodificar Base64 (estándar de Supabase)
+            String cleanSecret = secretKey.trim();
+            byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+            return Keys.hmacShaKeyFor(decodedKey);
+        } catch (IllegalArgumentException e) {
+            // Fallback a UTF-8 si no es Base64
+            byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
+            return Keys.hmacShaKeyFor(keyBytes);
+        }
     }
 }
