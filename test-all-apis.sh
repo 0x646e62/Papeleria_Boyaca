@@ -242,7 +242,7 @@ test_roles() {
     # Crear rol
     print_info "Creando rol..."
 
-    rol_response=$(curl -s -X POST http://localhost:8080/roles/api/roles \
+    rol_response=$(curl -s -X POST http://localhost:8080/api/roles \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d '{
@@ -255,7 +255,7 @@ test_roles() {
     if [ -z "$ROL_ID" ] || [ "$ROL_ID" = "null" ]; then
         print_warning "No se pudo crear rol nuevo (puede ya existir)"
         # Intentar obtener el primer rol disponible
-        roles_list=$(curl -s http://localhost:8080/roles/api/roles \
+        roles_list=$(curl -s http://localhost:8080/api/roles \
             -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
         ROL_ID=$(echo "$roles_list" | jq -r '.[0].idRol' 2>/dev/null)
     else
@@ -265,7 +265,7 @@ test_roles() {
     # Listar roles
     print_info "Listando roles..."
 
-    roles_list=$(curl -s http://localhost:8080/roles/api/roles \
+    roles_list=$(curl -s http://localhost:8080/api/roles \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     roles_count=$(echo "$roles_list" | jq '. | length' 2>/dev/null)
@@ -282,7 +282,7 @@ test_categorias() {
     # Crear categoría
     print_info "Creando categoría..."
 
-    categoria_response=$(curl -s -X POST http://localhost:8080/categorias/api/categorias \
+    categoria_response=$(curl -s -X POST http://localhost:8080/api/categorias \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d '{
@@ -303,7 +303,7 @@ test_categorias() {
     # Listar categorías
     print_info "Listando categorías..."
 
-    categorias_list=$(curl -s http://localhost:8080/categorias/api/categorias \
+    categorias_list=$(curl -s http://localhost:8080/api/categorias \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     categorias_count=$(echo "$categorias_list" | jq '. | length' 2>/dev/null)
@@ -312,7 +312,7 @@ test_categorias() {
     # Obtener categoría por ID
     print_info "Obteniendo categoría por ID..."
 
-    categoria_detail=$(curl -s http://localhost:8080/categorias/api/categorias/$CATEGORIA_ID \
+    categoria_detail=$(curl -s http://localhost:8080/api/categorias/$CATEGORIA_ID \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     categoria_nombre=$(echo "$categoria_detail" | jq -r '.nombre' 2>/dev/null)
@@ -321,7 +321,7 @@ test_categorias() {
     # Actualizar categoría
     print_info "Actualizando categoría..."
 
-    curl -s -X PUT http://localhost:8080/categorias/api/categorias/$CATEGORIA_ID \
+    curl -s -X PUT http://localhost:8080/api/categorias/$CATEGORIA_ID \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d '{
@@ -343,7 +343,7 @@ test_productos() {
     # Crear producto
     print_info "Creando producto..."
 
-    producto_response=$(curl -s -X POST http://localhost:8080/productos/api/productos \
+    producto_response=$(curl -s -X POST http://localhost:8080/api/productos \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d "{
@@ -367,7 +367,7 @@ test_productos() {
     # Listar productos
     print_info "Listando productos..."
 
-    productos_list=$(curl -s http://localhost:8080/productos/api/productos \
+    productos_list=$(curl -s http://localhost:8080/api/productos \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     productos_count=$(echo "$productos_list" | jq '. | length' 2>/dev/null)
@@ -376,7 +376,7 @@ test_productos() {
     # Listar productos activos
     print_info "Listando productos activos..."
 
-    productos_activos=$(curl -s http://localhost:8080/productos/api/productos/activos \
+    productos_activos=$(curl -s http://localhost:8080/api/productos/activos \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     activos_count=$(echo "$productos_activos" | jq '. | length' 2>/dev/null)
@@ -385,7 +385,7 @@ test_productos() {
     # Listar productos por categoría
     print_info "Listando productos por categoría..."
 
-    productos_categoria=$(curl -s http://localhost:8080/productos/api/productos/categoria/$CATEGORIA_ID \
+    productos_categoria=$(curl -s http://localhost:8080/api/productos/categoria/$CATEGORIA_ID \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     categoria_count=$(echo "$productos_categoria" | jq '. | length' 2>/dev/null)
@@ -394,7 +394,7 @@ test_productos() {
     # Actualizar stock
     print_info "Actualizando stock del producto..."
 
-    curl -s -X PATCH http://localhost:8080/productos/api/productos/$PRODUCTO_ID/stock \
+    curl -s -X PATCH http://localhost:8080/api/productos/$PRODUCTO_ID/stock \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d '{
@@ -414,7 +414,7 @@ test_direcciones() {
     # Crear dirección
     print_info "Creando dirección de envío..."
 
-    direccion_response=$(curl -s -X POST http://localhost:8080/direccionesenvio/api/direcciones \
+    direccion_response=$(curl -s -X POST http://localhost:8080/api/direcciones \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d "{
@@ -439,7 +439,7 @@ test_direcciones() {
     # Listar direcciones
     print_info "Listando direcciones..."
 
-    direcciones_list=$(curl -s http://localhost:8080/direccionesenvio/api/direcciones \
+    direcciones_list=$(curl -s http://localhost:8080/api/direcciones \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     direcciones_count=$(echo "$direcciones_list" | jq '. | length' 2>/dev/null)
@@ -456,7 +456,7 @@ test_pedidos() {
     # Crear pedido
     print_info "Creando pedido..."
 
-    pedido_response=$(curl -s -X POST http://localhost:8080/pedidos/api/pedidos \
+    pedido_response=$(curl -s -X POST http://localhost:8080/api/pedidos \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d "{
@@ -484,7 +484,7 @@ test_pedidos() {
     # Listar pedidos
     print_info "Listando pedidos..."
 
-    pedidos_list=$(curl -s http://localhost:8080/pedidos/api/pedidos \
+    pedidos_list=$(curl -s http://localhost:8080/api/pedidos \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     pedidos_count=$(echo "$pedidos_list" | jq '. | length' 2>/dev/null)
@@ -493,7 +493,7 @@ test_pedidos() {
     # Listar pedidos por usuario
     print_info "Listando pedidos por usuario..."
 
-    pedidos_usuario=$(curl -s http://localhost:8080/pedidos/api/pedidos/usuario/$USER_ID \
+    pedidos_usuario=$(curl -s http://localhost:8080/api/pedidos/usuario/$USER_ID \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     usuario_count=$(echo "$pedidos_usuario" | jq '. | length' 2>/dev/null)
@@ -502,7 +502,7 @@ test_pedidos() {
     # Actualizar estado del pedido
     print_info "Actualizando estado del pedido a PROCESANDO..."
 
-    curl -s -X PUT http://localhost:8080/pedidos/api/pedidos/$PEDIDO_ID \
+    curl -s -X PUT http://localhost:8080/api/pedidos/$PEDIDO_ID \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $JWT_TOKEN" \
         -d '{
@@ -520,9 +520,9 @@ test_gateway() {
     print_header "9. Probando API Gateway (Puerto 8080)"
 
     # Probar ruta de categorías a través del gateway
-    print_info "Probando ruta /categorias/api/categorias..."
+    print_info "Probando ruta /api/categorias..."
 
-    gateway_categorias=$(curl -s http://localhost:8080/categorias/api/categorias \
+    gateway_categorias=$(curl -s http://localhost:8080/api/categorias \
         -H "Authorization: Bearer $JWT_TOKEN" 2>/dev/null)
 
     gateway_count=$(echo "$gateway_categorias" | jq '. | length' 2>/dev/null)
