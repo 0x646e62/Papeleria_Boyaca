@@ -3,7 +3,6 @@ package com.papeleria.autenticacion.infrastructure.adapter;
 import com.papeleria.autenticacion.domain.model.Usuario;
 import com.papeleria.autenticacion.domain.ports.AuthRepository;
 import com.papeleria.autenticacion.infrastructure.config.SupabaseConfig;
-import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -15,7 +14,7 @@ public class SupabaseAuthAdapter implements AuthRepository {
 
     private final WebClient client;
 
-    public SupabaseAuthAdapter(SupabaseConfig config, Dotenv dotenv) {
+    public SupabaseAuthAdapter(SupabaseConfig config) {
 
         // ==============================
         // 🔹 Configuración segura de cliente Supabase
