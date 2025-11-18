@@ -10,6 +10,7 @@ import com.papeleria.usuarios.infrastructure.config.JwtConfig;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Date;
 
 /**
@@ -18,16 +19,25 @@ import java.util.Date;
  */
 @Component
 public class JwtTokenValidator {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(JwtTokenValidator.class);
-    
+
     private final SecretKey signingKey;
-    
+
     public JwtTokenValidator(JwtConfig jwtConfig) {
-        // Supabase usa el JWT_SECRET para firmar tokens
-        this.signingKey = Keys.hmacShaKeyFor(
-            jwtConfig.getJwtSecret().getBytes(StandardCharsets.UTF_8)
-        );
+        // Supabase usa el JWT_SECRET en Base64
+        SecretKey key;
+        try {
+            String cleanSecret = jwtConfig.getJwtSecret().trim();
+            byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+            key = Keys.hmacShaKeyFor(decodedKey);
+        } catch (IllegalArgumentException e) {
+            // Fallback a UTF-8 si no es Base64
+            key = Keys.hmacShaKeyFor(
+                jwtConfig.getJwtSecret().getBytes(StandardCharsets.UTF_8)
+            );
+        }
+        this.signingKey = key;
     }
     
     /**
