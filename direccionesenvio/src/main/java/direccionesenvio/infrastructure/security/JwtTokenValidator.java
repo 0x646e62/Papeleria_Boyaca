@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -25,7 +26,16 @@ public class JwtTokenValidator {
 
     public Authentication validateToken(String token) {
         try {
-            SecretKey key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
+            // Supabase usa el JWT_SECRET en Base64
+            SecretKey key;
+            try {
+                String cleanSecret = jwtConfig.getSecretKey().trim();
+                byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+                key = Keys.hmacShaKeyFor(decodedKey);
+            } catch (IllegalArgumentException e) {
+                // Fallback a UTF-8 si no es Base64
+                key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
+            }
 
             Claims claims = Jwts.parserBuilder()
                     .setSigningKey(key)
