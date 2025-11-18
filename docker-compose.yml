@@ -154,6 +154,8 @@ services:
   autenticacion:
     image: papeleria-boyaca/autenticacion:latest
     container_name: papeleria-autenticacion
+    ports:
+      - "8085:8085"
     environment:
       - SERVER_PORT=8085
       - SPRING_PROFILES_ACTIVE=docker
@@ -165,8 +167,10 @@ services:
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET}
       - JWT_SECRET=${JWT_SECRET}
+      - RECAPTCHA_SECRET_KEY=${RECAPTCHA_SECRET_KEY}
       - INTERNAL_TOKEN=${INTERNAL_TOKEN}
       - USUARIOS_SERVICE_URL=${USUARIOS_SERVICE_URL}
+      - MANAGEMENT_HEALTH_MAIL_ENABLED=false
     networks:
       - papeleria-network
     restart: unless-stopped
@@ -231,26 +235,26 @@ services:
       start_period: 60s
 
   # ==========================================
-  # FRONTEND - Panel de Monitoreo
+  # FRONTEND - Panel de Monitoreo (TEMPORALMENTE DESHABILITADO)
   # ==========================================
-  frontend:
-    image: papeleria-boyaca/frontend:latest
-    container_name: papeleria-frontend
-    ports:
-      - "3000:80"
-    environment:
-      - VITE_API_GATEWAY_URL=http://localhost:8080
-    networks:
-      - papeleria-network
-    depends_on:
-      - api-gateway
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
+  # frontend:
+  #   image: papeleria-boyaca/frontend:latest
+  #   container_name: papeleria-frontend
+  #   ports:
+  #     - "3000:80"
+  #   environment:
+  #     - VITE_API_GATEWAY_URL=http://localhost:8080
+  #   networks:
+  #     - papeleria-network
+  #   depends_on:
+  #     - api-gateway
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 30s
 
 # ==========================================
 # RED DE COMUNICACIÓN
