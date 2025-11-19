@@ -100,20 +100,24 @@ public class UsuarioPostgresAdapter {
 
     public Optional<Integer> getRolByEmail(String email) {
         try {
+            System.out.printf("🔍 [getRolByEmail] Consultando rol para: %s%n", email);
             String response = client.get()
                     .uri("/email/{email}", email)
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
 
+            System.out.printf("✅ [getRolByEmail] Respuesta recibida: %s%n", response);
             JSONObject json = new JSONObject(response);
             int idRol = json.getInt("idRol");
+            System.out.printf("✅ [getRolByEmail] idRol extraído: %d%n", idRol);
             return Optional.of(idRol);
 
         } catch (WebClientResponseException.NotFound e) {
-            System.out.println("⚠️ Usuario no encontrado");
+            System.out.println("⚠️ [getRolByEmail] Usuario no encontrado (404)");
             return Optional.empty();
         } catch (Exception e) {
+            System.err.printf("❌ [getRolByEmail] ERROR: %s%n", e.getMessage());
             e.printStackTrace();
             return Optional.empty();
         }
