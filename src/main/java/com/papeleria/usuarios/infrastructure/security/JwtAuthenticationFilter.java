@@ -1,5 +1,6 @@
 package com.papeleria.usuarios.infrastructure.security;
 
+import com.papeleria.usuarios.infrastructure.config.JwtConfig;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtTokenValidator jwtTokenValidator;
+    private final JwtConfig jwtConfig;
 
     @Override
     protected void doFilterInternal(
@@ -41,23 +43,40 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String jwt = extractJwtFromRequest(request);
 
-            if (jwt != null && jwtTokenValidator.validateToken(jwt)) {
-                String userId = jwtTokenValidator.getUserIdFromToken(jwt);
-                String email = jwtTokenValidator.getEmailFromToken(jwt);
+            if (jwt != null) {
+                // Verificar si es el INTERNAL_TOKEN (para comunicación entre microservicios)
+                if (jwt.equals(jwtConfig.getInternalToken())) {
+                    log.debug("✅ INTERNAL_TOKEN válido - acceso de microservicio");
 
-                // Crear autenticación con el userId como principal
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                    userId,
-                    null,
-                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
-                );
+                    // Crear autenticación para microservicio interno
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        "internal-service",
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_INTERNAL_SERVICE"))
+                    );
 
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                // Establecer autenticación en el contexto de seguridad
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else if (jwtTokenValidator.validateToken(jwt)) {
+                    // Token JWT normal de Supabase
+                    String userId = jwtTokenValidator.getUserIdFromToken(jwt);
+                    String email = jwtTokenValidator.getEmailFromToken(jwt);
 
-                log.debug("✅ Usuario autenticado: {} ({})", email, userId);
+                    // Crear autenticación con el userId como principal
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userId,
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                    );
+
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                    // Establecer autenticación en el contexto de seguridad
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    log.debug("✅ Usuario autenticado: {} ({})", email, userId);
+                }
             }
 
         } catch (Exception e) {

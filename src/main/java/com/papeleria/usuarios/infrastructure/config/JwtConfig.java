@@ -15,12 +15,19 @@ public class JwtConfig {
     
     @Value("${supabase.url}")
     private String supabaseUrl;
-    
+
+    @Value("${internal.token}")
+    private String internalToken;
+
     public String getJwtSecret() {
         return jwtSecret;
     }
-    
+
     public String getSupabaseUrl() {
         return supabaseUrl;
+    }
+
+    public String getInternalToken() {
+        return internalToken;
     }
 }
