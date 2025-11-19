@@ -46,7 +46,7 @@ public class UsuarioPostgresAdapter {
                     idRol);
 
             String response = client.post()
-                    .uri("/api/usuarios")
+                    .uri("")
                     .bodyValue(body)
                     .retrieve()
                     .bodyToMono(String.class)
@@ -80,7 +80,7 @@ public class UsuarioPostgresAdapter {
             System.out.printf("🔍 [CHECK] Verificando '%s'...%n", email);
 
             client.get()
-                    .uri("/api/usuarios/email/{email}", email)
+                    .uri("/email/{email}", email)
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
@@ -101,7 +101,7 @@ public class UsuarioPostgresAdapter {
     public Optional<Integer> getRolByEmail(String email) {
         try {
             String response = client.get()
-                    .uri("/api/usuarios/email/{email}", email)
+                    .uri("/email/{email}", email)
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
