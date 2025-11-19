@@ -19,11 +19,18 @@ public class UsuarioPostgresAdapter {
             @Value("${usuarios.api.url}") String usuariosApiUrl,
             @Value("${internal.api.token}") String internalToken) {
 
+        System.out.printf("🔧 [UsuarioPostgresAdapter] Configurando WebClient%n");
+        System.out.printf("   URL: %s%n", usuariosApiUrl);
+        System.out.printf("   Token (primeros 20 chars): %s...%n",
+            internalToken != null && internalToken.length() > 20 ? internalToken.substring(0, 20) : internalToken);
+
         this.client = WebClient.builder()
                 .baseUrl(usuariosApiUrl)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + internalToken)
                 .build();
+
+        System.out.println("✅ [UsuarioPostgresAdapter] WebClient configurado correctamente");
     }
 
     public void registerUsuario(Usuario usuario) {
