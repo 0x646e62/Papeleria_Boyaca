@@ -198,12 +198,12 @@ test_autenticacion() {
     if [ -z "$JWT_TOKEN" ] || [ "$JWT_TOKEN" = "null" ]; then
         print_warning "Login con usuario nuevo falló, intentando con usuario de prueba existente..."
 
-        # Intentar con usuario de prueba predefinido
+        # Intentar con usuario de prueba predefinido (laura@gmail.com con rol ADMIN)
         login_response=$(curl -s -X POST http://localhost:8085/api/auth/login \
             -H "Content-Type: application/json" \
             -d '{
-                "email": "admin@papeleria.com",
-                "password": "Admin123!"
+                "email": "laura@gmail.com",
+                "password": "1234567"
             }' 2>/dev/null)
 
         JWT_TOKEN=$(echo "$login_response" | jq -r '.token' 2>/dev/null)
