@@ -47,20 +47,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (jwt != null && jwtTokenValidator.validateToken(jwt)) {
                 String userId = jwtTokenValidator.getUserIdFromToken(jwt);
                 String email = jwtTokenValidator.getEmailFromToken(jwt);
-                
-                // Crear autenticación con el userId como principal
+                String rol = jwtTokenValidator.getRoleFromToken(jwt);
+
+                // Crear autenticación con el rol del token
+                String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     userId,
                     null,
-                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                    List.of(new SimpleGrantedAuthority(authority))
                 );
-                
+
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                
+
                 // Establecer autenticación en el contexto de seguridad
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                
-                logger.debug("✅ Usuario autenticado: {} ({})", email, userId);
+
+                logger.debug("✅ Usuario autenticado: {} ({}) - Rol: {}", email, userId, rol);
             }
             
         } catch (Exception e) {
