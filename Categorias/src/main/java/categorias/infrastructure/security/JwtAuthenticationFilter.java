@@ -37,16 +37,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtTokenValidator.validateToken(token);
                 String username = claims.getSubject();
+                String rol = jwtTokenValidator.extractRole(token);
 
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    // Crear autenticación con el rol del token
+                    String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
                                     username,
                                     null,
-                                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"))
+                                    Collections.singletonList(new SimpleGrantedAuthority(authority))
                             );
 
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                    log.debug("✅ Usuario autenticado: {} - Rol: {}", username, rol);
                 }
             } catch (Exception e) {
                 log.error("Error validating JWT token: {}", e.getMessage());

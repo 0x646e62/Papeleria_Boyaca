@@ -22,4 +22,9 @@ public class JwtTokenValidator {
     public String extractUsername(String token) {
         return validateToken(token).getSubject();
     }
+
+    public String extractRole(String token) {
+        Claims claims = validateToken(token);
+        return claims.get("rol", String.class);
+    }
 }

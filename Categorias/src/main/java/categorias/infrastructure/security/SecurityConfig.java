@@ -23,6 +23,13 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
+                        // GET: Cualquier usuario autenticado puede consultar categorías
+                        .requestMatchers("GET", "/api/categorias/**").authenticated()
+                        // POST/PUT/DELETE: Solo ADMIN puede modificar categorías
+                        .requestMatchers("POST", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("PUT", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("DELETE", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("PATCH", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
