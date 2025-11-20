@@ -49,7 +49,7 @@ public class SecurityConfig {
                     "/v3/api-docs/**",
                     "/actuator/health"
                 ).permitAll()
-                .anyRequest().hasAuthority("ROLE_ADMIN")
+                .anyRequest().hasAnyAuthority("ROLE_ADMIN", "ROLE_INTERNAL_SERVICE")
             )
             .addFilterBefore(new CombinedAuthenticationFilter(jwtTokenValidator, internalToken),
                 UsernamePasswordAuthenticationFilter.class);
