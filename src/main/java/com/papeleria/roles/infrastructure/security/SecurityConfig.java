@@ -49,7 +49,7 @@ public class SecurityConfig {
                     "/v3/api-docs/**",
                     "/actuator/health"
                 ).permitAll()
-                .anyRequest().authenticated()
+                .anyRequest().hasAuthority("ROLE_ADMIN")
             )
             .addFilterBefore(new CombinedAuthenticationFilter(jwtTokenValidator, internalToken),
                 UsernamePasswordAuthenticationFilter.class);
@@ -114,18 +114,20 @@ public class SecurityConfig {
                     if (jwtTokenValidator.validateToken(token)) {
                         String userId = jwtTokenValidator.getUserIdFromToken(token);
                         String email = jwtTokenValidator.getEmailFromToken(token);
+                        String rol = jwtTokenValidator.getRoleFromToken(token);
 
-                        // Crear autenticación con el userId como principal
+                        // Crear autenticación con el rol del token
+                        String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                             userId,
                             null,
-                            List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                            List.of(new SimpleGrantedAuthority(authority))
                         );
 
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                        System.out.println("✅ Usuario autenticado via JWT: " + email + " (" + userId + ")");
+                        System.out.println("✅ Usuario autenticado via JWT: " + email + " (" + userId + ") - Rol: " + rol);
 
                         chain.doFilter(request, response);
                         return;
