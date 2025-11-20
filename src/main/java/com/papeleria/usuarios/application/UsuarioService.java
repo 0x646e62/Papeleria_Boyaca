@@ -12,17 +12,20 @@ public class UsuarioService implements UsuarioUseCases {
     private final CreateUsuarioUseCase createUseCase;
     private final UpdateUsuarioUseCase updateUseCase;
     private final GetUsuarioUseCase getUseCase;
+    private final GetUsuarioByEmailUseCase getByEmailUseCase;
     private final ListUsuariosUseCase listUseCase;
     private final DeleteUsuarioUseCase deleteUseCase;
 
     public UsuarioService(CreateUsuarioUseCase createUseCase,
                           UpdateUsuarioUseCase updateUseCase,
                           GetUsuarioUseCase getUseCase,
+                          GetUsuarioByEmailUseCase getByEmailUseCase,
                           ListUsuariosUseCase listUseCase,
                           DeleteUsuarioUseCase deleteUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.getUseCase = getUseCase;
+        this.getByEmailUseCase = getByEmailUseCase;
         this.listUseCase = listUseCase;
         this.deleteUseCase = deleteUseCase;
     }
@@ -44,6 +47,11 @@ public class UsuarioService implements UsuarioUseCases {
     @Override
     public Usuario get(Long id) {
         return getUseCase.execute(id);
+    }
+
+    @Override
+    public Usuario getByEmail(String email) {
+        return getByEmailUseCase.execute(email);
     }
 
     @Override

@@ -61,6 +61,11 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
     }
 
     @Override
+    public Optional<Usuario> findByEmail(String email) {
+        return jpaRepo.findByEmail(email).map(this::toDomain);
+    }
+
+    @Override
     public List<Usuario> findAll() {
         return jpaRepo.findAll().stream().map(this::toDomain).collect(Collectors.toList());
     }

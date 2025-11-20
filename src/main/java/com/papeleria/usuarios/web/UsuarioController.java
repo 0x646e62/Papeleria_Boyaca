@@ -53,6 +53,13 @@ public class UsuarioController {
         return ResponseEntity.ok(new UsuarioResponse(usuario));
     }
 
+    // Obtener un usuario por email
+    @GetMapping("/email/{email}")
+    public ResponseEntity<UsuarioResponse> getByEmail(@PathVariable String email) {
+        Usuario usuario = usuarioService.getByEmail(email);
+        return ResponseEntity.ok(new UsuarioResponse(usuario));
+    }
+
     // Actualizar usuario
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponse> update(
