@@ -1,11 +1,11 @@
 # Script para construir todas las imágenes Docker usando Git Worktree
 # Este script debe ejecutarse desde la raíz del proyecto
 
-Write-Host "🐳 Construyendo imágenes Docker para Papelería Boyacá (con Git Worktree)" -ForegroundColor Cyan
+Write-Host "Construyendo imagenes Docker para Papeleria Boyaca (con Git Worktree)" -ForegroundColor Cyan
 Write-Host "===============================================================" -ForegroundColor Cyan
 
 # Array de microservicios con sus ramas y estructura real
-# Dir: ruta desde la raíz del worktree hasta el directorio con Dockerfile
+# Dir: ruta desde la raiz del worktree hasta el directorio con Dockerfile
 $microservices = @(
     @{Name="api-gateway"; Branch="QA-ApiGateway"; Port="8080"; Dir="api-gateway"},
     @{Name="categorias"; Branch="QA-Categorias"; Port="8081"; Dir="Categorias"},
@@ -18,10 +18,10 @@ $microservices = @(
 )
 
 $currentBranch = git rev-parse --abbrev-ref HEAD
-Write-Host "📍 Rama actual: $currentBranch" -ForegroundColor Yellow
+Write-Host "Rama actual: $currentBranch" -ForegroundColor Yellow
 
 # Limpiar worktrees anteriores (tanto en git como en filesystem)
-Write-Host "🗑️  Limpiando worktrees anteriores..." -ForegroundColor Yellow
+Write-Host "Limpiando worktrees anteriores..." -ForegroundColor Yellow
 
 # Primero, podar worktrees huérfanos
 git worktree prune 2>&1 | Out-Null
@@ -46,7 +46,7 @@ $successCount = 0
 $errorCount = 0
 
 foreach ($ms in $microservices) {
-    Write-Host "`n🔨 Construyendo: $($ms.Name)" -ForegroundColor Green
+    Write-Host "`nConstruyendo: $($ms.Name)" -ForegroundColor Green
     
     # Crear worktree para esta rama
     $worktreePath = Join-Path $worktreeDir $($ms.Name)
@@ -55,15 +55,15 @@ foreach ($ms in $microservices) {
     git worktree add $worktreePath $($ms.Branch) 2>&1 | Out-Null
     
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "   ❌ Error al crear worktree para $($ms.Branch)" -ForegroundColor Red
+        Write-Host "   [ERROR] Error al crear worktree para $($ms.Branch)" -ForegroundColor Red
         $errorCount++
         continue
     }
-    
+
     # Verificar si existe el directorio del microservicio en el worktree
     $buildPath = Join-Path $worktreePath $($ms.Dir)
     if (-not (Test-Path $buildPath)) {
-        Write-Host "   ❌ Error: No existe el directorio $buildPath" -ForegroundColor Red
+        Write-Host "   [ERROR] Error: No existe el directorio $buildPath" -ForegroundColor Red
         git worktree remove $worktreePath --force | Out-Null
         $errorCount++
         continue
@@ -79,10 +79,10 @@ foreach ($ms in $microservices) {
     Pop-Location
     
     if ($buildResult -eq 0) {
-        Write-Host "   ✅ Imagen construida exitosamente: $imageName" -ForegroundColor Green
+        Write-Host "   [OK] Imagen construida exitosamente: $imageName" -ForegroundColor Green
         $successCount++
     } else {
-        Write-Host "   ❌ Error al construir la imagen para $($ms.Name)" -ForegroundColor Red
+        Write-Host "   [ERROR] Error al construir la imagen para $($ms.Name)" -ForegroundColor Red
         $errorCount++
     }
     
@@ -99,7 +99,7 @@ foreach ($ms in $microservices) {
 
 # Limpiar directorio de worktrees (con reintentos)
 if (Test-Path $worktreeDir) {
-    Write-Host "`n🗑️  Limpiando directorio de worktrees..." -ForegroundColor Yellow
+    Write-Host "`nLimpiando directorio de worktrees..." -ForegroundColor Yellow
     $retries = 3
     for ($i = 0; $i -lt $retries; $i++) {
         try {
@@ -113,9 +113,9 @@ if (Test-Path $worktreeDir) {
     }
 }
 
-Write-Host "`n📋 Listando imágenes creadas:" -ForegroundColor Cyan
+Write-Host "`nListando imagenes creadas:" -ForegroundColor Cyan
 docker images | Select-String "papeleria-boyaca"
 
-Write-Host "`n✨ Proceso completado!" -ForegroundColor Green
-Write-Host "   ✅ Exitosas: $successCount" -ForegroundColor Green
-Write-Host "   ❌ Errores: $errorCount" -ForegroundColor Red
+Write-Host "`nProceso completado!" -ForegroundColor Green
+Write-Host "   Exitosas: $successCount" -ForegroundColor Green
+Write-Host "   Errores: $errorCount" -ForegroundColor Red
