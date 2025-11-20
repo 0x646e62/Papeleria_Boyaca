@@ -53,6 +53,7 @@ try {
     Test-Endpoint "Categorias" "$baseUrl/api/categorias" $adminHeaders
     Test-Endpoint "Productos" "$baseUrl/api/productos" $adminHeaders
     Test-Endpoint "Pedidos" "$baseUrl/api/pedidos" $adminHeaders
+    Test-Endpoint "Direcciones" "$baseUrl/api/direcciones" $adminHeaders
 
 } catch {
     Write-Host "  ERROR en login ADMIN: $($_.Exception.Message)" -ForegroundColor Red
@@ -82,6 +83,7 @@ try {
     Test-Endpoint "Categorias" "$baseUrl/api/categorias" $clientHeaders
     Test-Endpoint "Productos" "$baseUrl/api/productos" $clientHeaders
     Test-Endpoint "Pedidos (solo sus pedidos)" "$baseUrl/api/pedidos" $clientHeaders
+    Test-Endpoint "Direcciones (sus direcciones)" "$baseUrl/api/direcciones" $clientHeaders
 
 } catch {
     Write-Host "  ERROR en login CLIENTE: $($_.Exception.Message)" -ForegroundColor Red

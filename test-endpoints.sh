@@ -79,6 +79,7 @@ if [ $? -eq 0 ]; then
     test_endpoint "Categorias" "$BASE_URL/api/categorias" "$admin_token"
     test_endpoint "Productos" "$BASE_URL/api/productos" "$admin_token"
     test_endpoint "Pedidos" "$BASE_URL/api/pedidos" "$admin_token"
+    test_endpoint "Direcciones" "$BASE_URL/api/direcciones" "$admin_token"
 else
     echo -e "  ${RED}ERROR en login ADMIN${NC}"
 fi
@@ -116,6 +117,7 @@ if [ $? -eq 0 ]; then
     test_endpoint "Categorias" "$BASE_URL/api/categorias" "$client_token"
     test_endpoint "Productos" "$BASE_URL/api/productos" "$client_token"
     test_endpoint "Pedidos (solo sus pedidos)" "$BASE_URL/api/pedidos" "$client_token"
+    test_endpoint "Direcciones (sus direcciones)" "$BASE_URL/api/direcciones" "$client_token"
 else
     echo -e "  ${RED}ERROR en login CLIENTE${NC}"
 fi
