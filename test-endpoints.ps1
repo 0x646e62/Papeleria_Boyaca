@@ -63,9 +63,9 @@ Write-Host "PRUEBA 2: Usuario CLIENTE" -ForegroundColor Cyan
 Write-Host "----------------------------------------" -ForegroundColor Cyan
 
 # Login como CLIENTE
-Write-Host "`nLogin como CLIENTE (juan@gmail.com)..." -ForegroundColor Yellow
+Write-Host "`nLogin como CLIENTE (vanesa@gmail.com)..." -ForegroundColor Yellow
 try {
-    $clientLogin = Invoke-RestMethod -Uri "$baseUrl/api/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"juan@gmail.com","password":"1234567"}'
+    $clientLogin = Invoke-RestMethod -Uri "$baseUrl/api/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"vanesa@gmail.com","password":"123456"}'
     Write-Host "  Token recibido" -ForegroundColor Green
     Write-Host "  Rol: $($clientLogin.rol)" -ForegroundColor $(if ($clientLogin.rol -eq "CLIENTE") { "Green" } else { "Red" })
 

@@ -90,10 +90,10 @@ echo -e "${CYAN}----------------------------------------${NC}"
 
 # Login como CLIENTE
 echo ""
-echo -e "${YELLOW}Login como CLIENTE (juan@gmail.com)...${NC}"
+echo -e "${YELLOW}Login como CLIENTE (vanesa@gmail.com)...${NC}"
 client_response=$(curl -s -X POST "$BASE_URL/api/auth/login" \
     -H "Content-Type: application/json" \
-    -d '{"email":"juan@gmail.com","password":"1234567"}')
+    -d '{"email":"vanesa@gmail.com","password":"123456"}')
 
 if [ $? -eq 0 ]; then
     client_token=$(echo "$client_response" | grep -o '"token":"[^"]*"' | sed 's/"token":"\(.*\)"/\1/')
