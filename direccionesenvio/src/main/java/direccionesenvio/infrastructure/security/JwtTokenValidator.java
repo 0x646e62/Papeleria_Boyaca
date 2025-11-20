@@ -44,13 +44,12 @@ public class JwtTokenValidator {
                     .getBody();
 
             String username = claims.getSubject();
-            List<String> authorities = claims.get("authorities", List.class);
+            String rol = claims.get("rol", String.class);
 
-            Collection<? extends GrantedAuthority> grantedAuthorities = authorities != null ?
-                    authorities.stream()
-                            .map(SimpleGrantedAuthority::new)
-                            .collect(Collectors.toList())
-                    : Collections.emptyList();
+            // Crear autenticación con el rol del token
+            String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
+            Collection<? extends GrantedAuthority> grantedAuthorities =
+                    Collections.singletonList(new SimpleGrantedAuthority(authority));
 
             return new UsernamePasswordAuthenticationToken(username, null, grantedAuthorities);
 
