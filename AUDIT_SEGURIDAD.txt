@@ -1,0 +1,247 @@
+AUDITORÍA DE SEGURIDAD - TODOS LOS SERVICIOS
+============================================
+
+Fecha: 2025-11-20
+Objetivo: Revisar configuración de autenticación/autorización antes de refactorizar
+
+## RESUMEN EJECUTIVO
+
+Problema encontrado: Configuración INCONSISTENTE entre servicios
+- Usuarios y Roles: Implementan autorización basada en roles (ROLE_ADMIN)
+- Productos, Categorias, Pedidos, DireccionesEnvio: Hardcodean ROLE_USER para todos
+
+## DETALLE POR SERVICIO
+
+### 1. QA-ApiGateway ✅
+**Función:** Gateway de enrutamiento
+**Seguridad:** No implementa autenticación (pass-through)
+**Config:** application.properties solo con rutas
+**Estado:** OK - Solo rutea, cada servicio valida
+
+**Rutas configuradas:**
+- /api/categorias/** → categorias:8081
+- /api/productos/** → productos:8082
+- /api/pedidos/** → pedidos:8083
+- /api/direcciones/** → direccionesenvio:8084
+- /api/auth/** → autenticacion:8085
+- /api/usuarios/** → usuarios:8086
+- /api/roles/** → roles:8087
+
+**Cambios necesarios:** Ninguno
+
+---
+
+### 2. QA-Autenticacion 🔄
+**Función:** Login y registro
+**Seguridad:** Consulta Supabase Auth + PostgreSQL usuarios
+**Estado:** REQUIERE REFACTORIZACIÓN
+
+**Flujo actual:**
+```
+POST /register
+  → Crear en Supabase Auth
+  → Crear en PostgreSQL usuarios
+  → Problema: Sincronización puede fallar
+
+POST /login
+  → Autenticar en Supabase Auth
+  → Query PostgreSQL para obtener rol (usuarioAdapter.getRolByEmail)
+  → Generar JWT con rol
+  → Problema: Si PostgreSQL falla, devuelve CLIENTE por defecto
+```
+
+**Cambios necesarios:**
+- Mejorar manejo de errores en sync
+- Asegurar transacción completa en register
+- Verificar que JWT incluya rol correcto
+
+---
+
+### 3. QA-Usuarios ⚠️
+**Función:** CRUD de usuarios (para ADMIN)
+**Seguridad:** ROLE_ADMIN o ROLE_INTERNAL_SERVICE
+**Estado:** PARCIALMENTE CORRECTO
+
+**SecurityConfig actual:**
+```java
+.anyRequest().hasAnyAuthority("ROLE_ADMIN", "ROLE_INTERNAL_SERVICE")
+```
+
+**JwtAuthenticationFilter actual:**
+```java
+// Extrae rol del token
+String rol = jwtTokenValidator.getRoleFromToken(token);
+String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
+```
+
+**Problema:**
+- JwtTokenValidator.getRoleFromToken() busca claim "rol"
+- Pero ¿el JWT de Autenticacion usa "rol" o "role"?
+
+**Cambios necesarios:**
+- Verificar consistencia del claim name
+- Probar que CLIENTE es bloqueado correctamente
+
+---
+
+### 4. QA-Roles ⚠️
+**Función:** CRUD de roles (para ADMIN)
+**Seguridad:** ROLE_ADMIN o ROLE_INTERNAL_SERVICE
+**Estado:** IGUAL QUE USUARIOS
+
+**Cambios necesarios:**
+- Mismos que Usuarios
+
+---
+
+### 5. QA-Productos ❌
+**Función:** CRUD de productos
+**Seguridad:** Solo .authenticated()
+**Estado:** INCORRECTO - No valida roles
+
+**SecurityConfig actual:**
+```java
+.anyRequest().authenticated()
+```
+
+**JwtAuthenticationFilter actual:**
+```java
+// HARDCODED!
+List.of(new SimpleGrantedAuthority("ROLE_USER"))
+```
+
+**Problema:**
+- Todos los usuarios autenticados son ROLE_USER
+- No extrae rol del JWT
+- No distingue entre ADMIN y CLIENTE
+
+**Cambios necesarios:**
+1. Extraer rol del JWT token
+2. Endpoints GET → permitir authenticated()
+3. Endpoints POST/PUT/DELETE → requerir ROLE_ADMIN
+
+---
+
+### 6. QA-Categorias ❌
+**Función:** CRUD de categorías
+**Estado:** PROBABLEMENTE IGUAL QUE PRODUCTOS (necesita verificación)
+
+**Cambios necesarios (estimados):**
+1. Extraer rol del JWT
+2. GET → authenticated()
+3. POST/PUT/DELETE → ROLE_ADMIN
+
+---
+
+### 7. QA-Pedidos ❌
+**Función:** CRUD de pedidos
+**Estado:** PROBABLEMENTE IGUAL QUE PRODUCTOS (necesita verificación)
+
+**Lógica esperada:**
+- GET /api/pedidos → ADMIN ve todos, CLIENTE ve solo los suyos
+- POST /api/pedidos → CLIENTE puede crear sus pedidos
+- PUT/DELETE /api/pedidos/{id} → Solo dueño o ADMIN
+
+**Cambios necesarios:**
+1. Extraer rol del JWT
+2. Implementar filtrado por userId en GET
+3. Validar propiedad en PUT/DELETE
+
+---
+
+### 8. QA-DireccionesEnvio ❌
+**Función:** CRUD de direcciones de envío
+**Estado:** PROBABLEMENTE IGUAL QUE PRODUCTOS (necesita verificación)
+
+**Lógica esperada:**
+- GET /api/direcciones → ADMIN ve todas, CLIENTE ve solo las suyas
+- POST/PUT/DELETE → Solo dueño o ADMIN
+
+**Cambios necesarios:**
+1. Extraer rol del JWT
+2. Implementar filtrado por userId
+3. Validar propiedad en operaciones
+
+---
+
+## PROBLEMA DE CONSISTENCIA DEL JWT
+
+**JWT generado por QA-Autenticacion debe incluir:**
+```json
+{
+  "sub": "user-id-uuid",
+  "email": "laura@gmail.com",
+  "rol": "ADMIN",        ← ¿Es "rol" o "role"?
+  "iat": 1234567890,
+  "exp": 1234571490
+}
+```
+
+**Todos los servicios deben leer el mismo claim:**
+- Si Autenticacion usa "role" → Todos deben leer "role"
+- Si Autenticacion usa "rol" → Todos deben leer "rol"
+
+**Actualmente:**
+- Usuarios/Roles: leen "rol"
+- Productos/etc: NO leen rol (hardcoded ROLE_USER)
+
+---
+
+## PLAN DE ACCIÓN
+
+### Fase 1: Verificación (URGENTE)
+1. ✅ Verificar qué claim usa Autenticacion ("rol" vs "role")
+2. ⏳ Leer código de Categorias, Pedidos, DireccionesEnvio
+3. ⏳ Confirmar estructura exacta de cada servicio
+
+### Fase 2: Estandarización
+1. Decidir claim name definitivo ("rol")
+2. Crear clase JwtTokenValidator reutilizable
+3. Aplicar en todos los servicios
+
+### Fase 3: Implementación por servicio
+1. Productos: Extraer rol, CRUD según rol
+2. Categorias: Extraer rol, CRUD según rol
+3. Pedidos: Extraer rol + filtrado por userId
+4. DireccionesEnvio: Extraer rol + filtrado por userId
+
+### Fase 4: Testing
+1. Crear test-endpoints.ps1 completo
+2. Probar ADMIN puede todo
+3. Probar CLIENTE solo lo permitido
+4. Probar 403 donde corresponde
+
+---
+
+## RECOMENDACIONES
+
+### Opción A: Refactorizar Autenticacion primero (LO QUE DISCUTIMOS)
+- Simplificar a Supabase Auth + PostgreSQL con sync mejorado
+- Ventaja: Resuelve problema de sincronización
+- Desventaja: No resuelve inconsistencia en otros servicios
+
+### Opción B: Estandarizar JWT primero (MÁS RÁPIDO)
+- Crear JwtTokenValidator común
+- Aplicar en Productos, Categorias, Pedidos, DireccionesEnvio
+- Ventaja: Todos los servicios funcionan con roles YA
+- Desventaja: Problema de Autenticacion sigue existiendo
+
+### Opción C: Hacer ambas (IDEAL PERO MÁS TIEMPO)
+1. Estandarizar JWT en todos los servicios (2-3 horas)
+2. Refactorizar Autenticacion (1-2 horas)
+3. Probar todo (1 hora)
+Total: 4-6 horas
+
+**Mi recomendación:** Opción B primero (estandarizar JWT)
+- Resuelve el problema inmediato (roles no funcionan)
+- Luego podemos refactorizar Autenticacion con calma
+- Los servicios ya estarán preparados para cualquier JWT que genere Autenticacion
+
+---
+
+## PRÓXIMOS PASOS INMEDIATOS
+
+1. Verificar claim name en JWT actual de Autenticacion
+2. Leer SecurityConfig de Categorias, Pedidos, DireccionesEnvio
+3. Crear documento con cambios específicos por servicio
+4. Decidir: ¿Refactorizar Autenticacion o estandarizar servicios primero?

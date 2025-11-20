@@ -43,10 +43,19 @@ public class SecurityConfig {
                     "/v3/api-docs/**",
                     "/swagger-ui.html"
                 ).permitAll()
-                
+
                 // Permitir acceso a actuator/health para health checks
                 .requestMatchers("/actuator/health").permitAll()
-                
+
+                // GET: Cualquier usuario autenticado puede consultar productos
+                .requestMatchers("GET", "/api/productos/**").authenticated()
+
+                // POST/PUT/DELETE: Solo ADMIN puede modificar productos
+                .requestMatchers("POST", "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("PUT", "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("DELETE", "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("PATCH", "/api/productos/**").hasAuthority("ROLE_ADMIN")
+
                 // Todos los demás endpoints requieren autenticación
                 .anyRequest().authenticated()
             )
