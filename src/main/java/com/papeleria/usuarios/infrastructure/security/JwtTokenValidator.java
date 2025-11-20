@@ -96,11 +96,30 @@ public class JwtTokenValidator {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-            
+
             return claims.get("email", String.class);
-            
+
         } catch (Exception e) {
             logger.error("❌ Error extrayendo email del token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Extrae el rol del token.
+     */
+    public String getRoleFromToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            return claims.get("rol", String.class);
+
+        } catch (Exception e) {
+            logger.error("❌ Error extrayendo rol del token: {}", e.getMessage());
             return null;
         }
     }
