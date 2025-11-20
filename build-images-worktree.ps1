@@ -14,8 +14,7 @@ $microservices = @(
     @{Name="direccionesenvio"; Branch="QA-DireccionesEnvio"; Port="8084"; Dir="direccionesenvio"},
     @{Name="autenticacion"; Branch="QA-Autenticacion"; Port="8085"; Dir="autenticacion"},
     @{Name="usuarios"; Branch="QA-Usuarios"; Port="8086"; Dir="."},
-    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="."},
-    @{Name="frontend"; Branch="FrontEnd"; Port="3000"; Dir="frontend"}
+    @{Name="roles"; Branch="QA-Roles"; Port="8087"; Dir="."}
 )
 
 $currentBranch = git rev-parse --abbrev-ref HEAD
