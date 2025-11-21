@@ -2,6 +2,7 @@ package productos.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -48,13 +49,13 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health").permitAll()
 
                 // GET: Cualquier usuario autenticado puede consultar productos
-                .requestMatchers("GET", "/api/productos/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/productos/**").authenticated()
 
                 // POST/PUT/DELETE: Solo ADMIN puede modificar productos
-                .requestMatchers("POST", "/api/productos/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers("PUT", "/api/productos/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers("DELETE", "/api/productos/**").hasAuthority("ROLE_ADMIN")
-                .requestMatchers("PATCH", "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/productos/**").hasAuthority("ROLE_ADMIN")
 
                 // Todos los demás endpoints requieren autenticación
                 .anyRequest().authenticated()
