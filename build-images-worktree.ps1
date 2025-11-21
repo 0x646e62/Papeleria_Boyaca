@@ -23,24 +23,25 @@ Write-Host "Rama actual: $currentBranch" -ForegroundColor Yellow
 # Limpiar worktrees anteriores (tanto en git como en filesystem)
 Write-Host "Limpiando worktrees anteriores..." -ForegroundColor Yellow
 
-# Primero, podar worktrees huérfanos
-git worktree prune 2>&1 | Out-Null
-
-# Luego, remover worktrees en .worktrees
-$existingWorktrees = git worktree list --porcelain | Select-String "^worktree " | ForEach-Object { $_.ToString().Replace("worktree ", "") }
-foreach ($wt in $existingWorktrees) {
-    if ($wt -like "*\.worktrees\*") {
-        Write-Host "   Removiendo worktree: $wt" -ForegroundColor Gray
-        git worktree remove $wt --force 2>&1 | Out-Null
+# PRIMERO: Eliminar físicamente el directorio .worktrees (más robusto)
+$worktreeDir = ".worktrees"
+if (Test-Path $worktreeDir) {
+    Write-Host "   Eliminando directorio $worktreeDir..." -ForegroundColor Gray
+    # Intentar eliminar, si falla, forzar con robocopy o cmd
+    try {
+        Remove-Item -Recurse -Force $worktreeDir -ErrorAction Stop
+    } catch {
+        # Fallback: usar cmd para eliminar de forma más agresiva
+        cmd /c "rmdir /s /q `"$worktreeDir`"" 2>&1 | Out-Null
     }
 }
 
-# Crear directorio temporal para worktrees
-$worktreeDir = ".worktrees"
-if (Test-Path $worktreeDir) {
-    Remove-Item -Recurse -Force $worktreeDir -ErrorAction SilentlyContinue
-}
-New-Item -ItemType Directory -Path $worktreeDir | Out-Null
+# SEGUNDO: Limpiar worktrees registrados en git
+Write-Host "   Limpiando registros de git..." -ForegroundColor Gray
+git worktree prune 2>&1 | Out-Null
+
+# TERCERO: Crear directorio limpio para worktrees
+New-Item -ItemType Directory -Path $worktreeDir -Force | Out-Null
 
 $successCount = 0
 $errorCount = 0

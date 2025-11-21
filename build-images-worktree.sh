@@ -50,11 +50,20 @@ find_dir_ci() {
     return 1
 }
 
-# Limpiar worktrees anteriores si existen
+# Limpiar worktrees anteriores (tanto en filesystem como en git)
+echo "🗑️  Limpiando worktrees anteriores..."
+
+# PRIMERO: Eliminar físicamente el directorio .worktrees
 if [ -d "$worktree_dir" ]; then
-    echo "🗑️  Limpiando worktrees anteriores..."
+    echo "   Eliminando directorio $worktree_dir..."
     rm -rf "$worktree_dir"
 fi
+
+# SEGUNDO: Limpiar worktrees registrados en git
+echo "   Limpiando registros de git..."
+git worktree prune 2>/dev/null
+
+# TERCERO: Crear directorio limpio para worktrees
 mkdir -p "$worktree_dir"
 
 success_count=0
