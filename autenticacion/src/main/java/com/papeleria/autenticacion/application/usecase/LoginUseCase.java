@@ -26,7 +26,7 @@ public class LoginUseCase {
 
         // ✅ Generar claims básicos por defecto (CLIENTE)
         Map<String, Object> claims = Map.of(
-                "role", "CLIENTE",
+                "rol", "CLIENTE",
                 "email", email
         );
 

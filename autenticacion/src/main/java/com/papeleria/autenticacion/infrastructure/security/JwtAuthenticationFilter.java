@@ -44,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Claims claims = jwtUtils.getAllClaimsFromToken(token);
 
                 String email = claims.getSubject();
-                String role = claims.get("role", String.class); // 👈 lo agregamos en el JWT
+                String role = claims.get("rol", String.class); // 👈 lo agregamos en el JWT
 
                 if (email != null && role != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     // Crear autoridad basada en el rol (Spring requiere el prefijo "ROLE_")

@@ -57,7 +57,7 @@ public class AuthController {
 
             // 3️⃣ Crear claims personalizados
             Map<String, Object> claims = Map.of(
-                    "role", roleName,
+                    "rol", roleName,
                     "email", request.getEmail()
             );
 
