@@ -60,7 +60,17 @@ public class JwtTokenValidator {
 
     public boolean isTokenValid(String token) {
         try {
-            SecretKey key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
+            // Supabase usa el JWT_SECRET en Base64
+            SecretKey key;
+            try {
+                String cleanSecret = jwtConfig.getSecretKey().trim();
+                byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+                key = Keys.hmacShaKeyFor(decodedKey);
+            } catch (IllegalArgumentException e) {
+                // Fallback a UTF-8 si no es Base64
+                key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
+            }
+
             Jwts.parserBuilder()
                     .setSigningKey(key)
                     .build()
