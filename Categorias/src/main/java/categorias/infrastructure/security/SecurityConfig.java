@@ -3,6 +3,7 @@ package categorias.infrastructure.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,12 +25,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
                         // GET: Cualquier usuario autenticado puede consultar categorías
-                        .requestMatchers("GET", "/api/categorias/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/categorias/**").authenticated()
                         // POST/PUT/DELETE: Solo ADMIN puede modificar categorías
-                        .requestMatchers("POST", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("PUT", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("DELETE", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("PATCH", "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/categorias/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
