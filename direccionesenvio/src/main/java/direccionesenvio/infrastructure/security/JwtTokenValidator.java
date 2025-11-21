@@ -3,81 +3,123 @@ package direccionesenvio.infrastructure.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Date;
 
+/**
+ * Validador de tokens JWT emitidos por Supabase Auth.
+ * Valida la firma, expiración y estructura del token.
+ */
 @Component
-@RequiredArgsConstructor
 public class JwtTokenValidator {
 
-    private final JwtConfig jwtConfig;
+    private static final Logger logger = LoggerFactory.getLogger(JwtTokenValidator.class);
 
-    public Authentication validateToken(String token) {
+    private final SecretKey signingKey;
+
+    public JwtTokenValidator(JwtConfig jwtConfig) {
+        // Supabase usa el JWT_SECRET en Base64
+        SecretKey key;
         try {
-            // Supabase usa el JWT_SECRET en Base64
-            SecretKey key;
-            try {
-                String cleanSecret = jwtConfig.getSecretKey().trim();
-                byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
-                key = Keys.hmacShaKeyFor(decodedKey);
-            } catch (IllegalArgumentException e) {
-                // Fallback a UTF-8 si no es Base64
-                key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
+            String cleanSecret = jwtConfig.getSecretKey().trim();
+            byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
+            key = Keys.hmacShaKeyFor(decodedKey);
+        } catch (IllegalArgumentException e) {
+            // Fallback a UTF-8 si no es Base64
+            key = Keys.hmacShaKeyFor(
+                jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8)
+            );
+        }
+        this.signingKey = key;
+    }
+
+    /**
+     * Valida un token JWT y retorna true si es válido.
+     */
+    public boolean validateToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            // Verificar que no haya expirado
+            Date expiration = claims.getExpiration();
+            if (expiration != null && expiration.before(new Date())) {
+                logger.warn("🔴 Token expirado");
+                return false;
             }
 
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-
-            String username = claims.getSubject();
-            String rol = claims.get("rol", String.class);
-
-            // Crear autenticación con el rol del token
-            String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
-            Collection<? extends GrantedAuthority> grantedAuthorities =
-                    Collections.singletonList(new SimpleGrantedAuthority(authority));
-
-            return new UsernamePasswordAuthenticationToken(username, null, grantedAuthorities);
+            logger.debug("✅ Token válido para usuario: {}", claims.getSubject());
+            return true;
 
         } catch (Exception e) {
-            throw new RuntimeException("Invalid JWT token", e);
+            logger.error("❌ Error validando token: {}", e.getMessage());
+            return false;
         }
     }
 
-    public boolean isTokenValid(String token) {
+    /**
+     * Extrae el subject (user ID) del token.
+     */
+    public String getUserIdFromToken(String token) {
         try {
-            // Supabase usa el JWT_SECRET en Base64
-            SecretKey key;
-            try {
-                String cleanSecret = jwtConfig.getSecretKey().trim();
-                byte[] decodedKey = Base64.getDecoder().decode(cleanSecret);
-                key = Keys.hmacShaKeyFor(decodedKey);
-            } catch (IllegalArgumentException e) {
-                // Fallback a UTF-8 si no es Base64
-                key = Keys.hmacShaKeyFor(jwtConfig.getSecretKey().getBytes(StandardCharsets.UTF_8));
-            }
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
 
-            Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build()
-                    .parseClaimsJws(token);
-            return true;
+            return claims.getSubject();
+
         } catch (Exception e) {
-            return false;
+            logger.error("❌ Error extrayendo userId del token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Extrae el email del token.
+     */
+    public String getEmailFromToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            return claims.get("email", String.class);
+
+        } catch (Exception e) {
+            logger.error("❌ Error extrayendo email del token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Extrae el rol del token.
+     */
+    public String getRoleFromToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            return claims.get("rol", String.class);
+
+        } catch (Exception e) {
+            logger.error("❌ Error extrayendo rol del token: {}", e.getMessage());
+            return null;
         }
     }
 }
