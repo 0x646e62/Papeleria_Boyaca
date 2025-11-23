@@ -65,9 +65,9 @@ export const AUTH_CONFIG = {
 // API Endpoints
 export const ENDPOINTS = {
   // Auth
-  LOGIN: '/autenticacion/login',
-  REGISTER: '/autenticacion/register',
-  REFRESH: '/autenticacion/refresh',
+  LOGIN: '/auth/login',
+  REGISTER: '/auth/register',
+  REFRESH: '/auth/refresh',
 
   // Categorias
   CATEGORIAS: '/categorias',
