@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================
+   📚 Tipografías importadas
+   ============================ */
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+@import "@fontsource/inter/300.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+/* ============================
+   🌐 Jerarquía base
+   ============================ */
+body {
+  @apply bg-[var(--background)] text-[var(--foreground)] font-inter;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  @apply font-poppins text-[var(--foreground)] leading-tight mb-2;
+}
+
+/* Tipografía corporativa */
+h1 { @apply font-bold text-[var(--primary)] uppercase text-4xl; }
+h2 { @apply font-semibold text-[var(--foreground)] text-3xl; }
+h3 { @apply font-medium text-[var(--foreground)] text-2xl; }
+
+/* Tarjetas */
+.card {
+  @apply bg-[var(--card)] rounded-2xl shadow-card p-6;
+}
+
+/* Inputs, botones y links usarán tokens en clases Tailwind dinámicas */

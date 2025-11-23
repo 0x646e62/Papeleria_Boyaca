@@ -14,15 +14,29 @@ export const authService = {
    * Inicia sesión con email y contraseña
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>(
-      ENDPOINTS.LOGIN,
-      credentials
-    );
-    
+    // Backend devuelve: { token, rol, email }
+    const backendResponse = await apiClient.post<{
+      token: string;
+      rol: string;
+      email: string;
+    }>(ENDPOINTS.LOGIN, credentials);
+
+    // Adaptar al formato esperado por el frontend
+    const adaptedResponse: AuthResponse = {
+      access_token: backendResponse.token,
+      token_type: 'Bearer',
+      expires_in: 3600, // 1 hora
+      user: {
+        id: backendResponse.email, // Usar email como ID
+        email: backendResponse.email,
+        role: backendResponse.rol
+      }
+    };
+
     // Guardar token y usuario en localStorage
-    this.saveAuth(response);
-    
-    return response;
+    this.saveAuth(adaptedResponse);
+
+    return adaptedResponse;
   },
 
   /**

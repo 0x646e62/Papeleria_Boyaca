@@ -1,11 +1,35 @@
 import * as React from "react";
 import {
-  Eye, EyeOff, Mail, Lock, User, CheckCircle2, XCircle, AlertTriangle,
-  Plus, Edit, Trash2, Search, Filter, Download, Upload, Save, Loader2,
-  ChevronDown, ChevronUp, ChevronLeft, ChevronRight,
-  Menu, ShoppingCart // 👈 añadimos estos dos
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  User,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Plus,
+  Edit,
+  Trash2,
+  Search,
+  Filter,
+  Download,
+  Upload,
+  Save,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  ShoppingCart,
+  LayoutGrid,
+  LogIn,
+  LogOut,
+  LayoutDashboard,
 } from "lucide-react";
 
+// 1. Diccionario de íconos
 export const Icons = {
   eye: Eye,
   eyeOff: EyeOff,
@@ -18,6 +42,8 @@ export const Icons = {
   add: Plus,
   edit: Edit,
   delete: Trash2,
+  login: LogIn,
+  logout: LogOut,
   search: Search,
   filter: Filter,
   download: Download,
@@ -28,13 +54,16 @@ export const Icons = {
   chevronUp: ChevronUp,
   chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,
-  // 👇 nuevos
   menu: Menu,
   shoppingCart: ShoppingCart,
+  dashboard: LayoutDashboard,
+  grid: LayoutGrid,
 } as const;
 
-type IconName = keyof typeof Icons;
+// 2. Tipado automático
+export type IconName = keyof typeof Icons;
 
+// 3. Componente wrapper
 export function Icon({
   name,
   className,
@@ -45,5 +74,9 @@ export function Icon({
   size?: number;
 }) {
   const Cmp = Icons[name];
+  if (!Cmp) {
+    console.error(`Icon "${name}" no existe en Icons`);
+    return null;
+  }
   return <Cmp className={className} size={size} />;
 }

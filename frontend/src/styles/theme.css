@@ -1,0 +1,78 @@
+/* ============================
+   🎨 PALETA CORPORATIVA BASE
+   ============================ */
+:root {
+  /* Paleta corporativa en HSL envuelta */
+  --color-turquoise: hsl(172 100% 37%);
+  --color-charcoal: hsl(200 22% 18%);
+  --color-whitepure: hsl(0 0% 100%);
+  --color-coral: hsl(14 100% 63%);
+  --color-lavender: hsl(230 39% 74%);
+  --color-lightgray: hsl(0 0% 96%);
+
+  /* ============================
+     🎯 TOKENS DEL SISTEMA SHADCN
+     ============================ */
+
+  /* Fondo global */
+  --background: var(--color-lightgray);
+  --foreground: var(--color-charcoal);
+
+  /* Tarjetas */
+  --card: var(--color-whitepure);
+  --card-foreground: var(--color-charcoal);
+
+  /* Bordes e inputs */
+  --border: var(--color-charcoal);
+  --input: var(--color-charcoal);
+
+  /* Botón principal → TURQUESA */
+  --primary: var(--color-turquoise);
+  --primary-foreground: var(--color-whitepure);
+
+  /* Botón secundario → LAVANDA */
+  --secondary: var(--color-lavender);
+  --secondary-foreground: var(--color-charcoal);
+
+  /* Acentos → CORAL */
+  --accent: var(--color-coral);
+  --accent-foreground: var(--color-whitepure);
+
+  /* Fondos de popovers o paneles */
+  --popover: var(--color-whitepure);
+  --popover-foreground: var(--color-charcoal);
+
+  /* Muted (grises suaves) */
+  --muted: var(--color-lightgray);
+  --muted-foreground: var(--color-charcoal);
+}
+
+/* ============================
+   🌙 MODO OSCURO PERSONALIZADO
+   ============================ */
+[data-theme="dark"],
+.dark {
+  --background: hsl(0 0% 10%);
+  --foreground: hsl(0 0% 98%);
+
+  --card: hsl(0 0% 14%);
+  --card-foreground: hsl(0 0% 98%);
+
+  --primary: hsl(172 100% 45%);
+  --primary-foreground: hsl(0 0% 10%);
+
+  --secondary: hsl(230 30% 55%);
+  --secondary-foreground: hsl(0 0% 10%);
+
+  --accent: hsl(14 100% 70%);
+  --accent-foreground: hsl(0 0% 10%);
+
+  --popover: hsl(0 0% 14%);
+  --popover-foreground: hsl(0 0% 98%);
+
+  --muted: hsl(0 0% 20%);
+  --muted-foreground: hsl(0 0% 70%);
+
+  --border: hsl(0 0% 25%);
+  --input: hsl(0 0% 25%);
+}

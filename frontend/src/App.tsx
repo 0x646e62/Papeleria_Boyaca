@@ -2,15 +2,100 @@
 // App.tsx - Papelería Boyacá
 // ========================================
 
-import { AuthProvider } from './contexts/AuthContext';
-import { ApiMonitorPage } from './pages/ApiMonitorPage';
-import './index.css';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Unauthorized from "./pages/Unauthorized";
+import DashboardHome from "./pages/admin/DashboardHome";
+import UsersList from "./pages/users/UsersList";
+import UserFormPage from "./pages/users/UserFormPage";
+import { MainLayout } from "./layouts/MainLayout";
+import { Login } from "./pages/Login";
+import { Register } from "./pages/Register";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import "./styles/globals.css";
+import { AdminLayout } from "./layouts/AdminLayout";
+import RolesList from "./pages/role/RolesList";
+import RoleFormPage from "./pages/role/RoleFormPage";
+import CategoriesList from "./pages/categories/CategoriesList";
+import CategoryFormPage from "./pages/categories/CategoryFormPage";
+import ProductsList from "./pages/products/ProductsList";
+import ProductFormPage from "./pages/products/ProductFormPage";
+
+// 👉 Importa las páginas públicas
+import CatalogPage from "./pages/catalog/CatalogPage";
+import CartPage from "./pages/CartPage";       // 🛒 Carrito
+import CheckoutPage from "./pages/CheckoutPage"; // 💳 Checkout (opcional)
 
 function App() {
   return (
-    <AuthProvider>
-      <ApiMonitorPage />
-    </AuthProvider>
+    <BrowserRouter>
+      <Routes>
+        {/* 🌐 Layout global */}
+        <Route element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="unauthorized" element={<Unauthorized />} />
+
+          {/* 📦 Catálogo público */}
+          <Route path="catalogo" element={<CatalogPage />} />
+          <Route path="catalogo/:idCategoria" element={<CatalogPage />} />
+
+          {/* 🛒 Carrito */}
+          <Route path="carrito" element={<CartPage />} />
+
+          {/* 💳 Checkout */}
+          <Route path="checkout" element={<CheckoutPage />} />
+        </Route>
+
+        {/* 🔐 Admin Dashboard */}
+        <Route
+          path="/admin/*"
+          element={
+            <ProtectedRoute requiredRole="ADMIN">
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<DashboardHome />} />
+
+          {/* Usuarios */}
+          <Route path="usuarios" element={<UsersList />} />
+          <Route path="usuarios/nuevo" element={<UserFormPage />} />
+          <Route path="usuarios/:id/editar" element={<UserFormPage />} />
+
+          {/* Roles */}
+          <Route path="roles" element={<RolesList />} />
+          <Route path="roles/nuevo" element={<RoleFormPage />} />
+          <Route path="roles/:id/editar" element={<RoleFormPage />} />
+
+          {/* Categorías */}
+          <Route path="categorias" element={<CategoriesList />} />
+          <Route path="categorias/nuevo" element={<CategoryFormPage />} />
+          <Route path="categorias/:id/editar" element={<CategoryFormPage />} />
+
+          {/* Productos */}
+          <Route path="productos" element={<ProductsList />} />
+          <Route path="productos/nuevo" element={<ProductFormPage />} />
+          <Route path="productos/:id/editar" element={<ProductFormPage />} />
+        </Route>
+
+        {/* ❌ 404 */}
+        <Route
+          path="*"
+          element={
+            <div className="flex flex-col items-center justify-center h-screen text-center">
+              <h1 className="text-3xl font-bold text-[var(--color-coral)] mb-2">
+                404 - Página no encontrada
+              </h1>
+              <p className="text-gray-500">
+                La ruta que intentas acceder no existe o no tienes permiso.
+              </p>
+            </div>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

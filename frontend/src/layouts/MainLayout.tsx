@@ -1,15 +1,19 @@
+
 import { Outlet } from "react-router-dom";
-import { Footer } from "../components/Footer";
-import { NavbarPublic } from "../components/NavbarPublic";
+import { Header } from "../components/Header/Header";
+import { Footer } from "../components/Footer/Footer";
+
 
 export function MainLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-lightgray)]">
-      <NavbarPublic />
-      <main className="flex-grow flex items-center justify-center px-4 py-10">
+    <>
+      <Header />
+
+      <main className="min-h-[85vh]">
         <Outlet />
       </main>
+
       <Footer />
-    </div>
+    </>
   );
 }

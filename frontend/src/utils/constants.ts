@@ -65,25 +65,25 @@ export const AUTH_CONFIG = {
 // API Endpoints
 export const ENDPOINTS = {
   // Auth
-  LOGIN: '/auth/login',
-  REGISTER: '/auth/register',
-  REFRESH: '/auth/refresh',
-  
+  LOGIN: '/autenticacion/login',
+  REGISTER: '/autenticacion/register',
+  REFRESH: '/autenticacion/refresh',
+
   // Categorias
   CATEGORIAS: '/categorias',
-  
+
   // Productos
   PRODUCTOS: '/productos',
-  
+
   // Pedidos
   PEDIDOS: '/pedidos',
-  
+
   // Direcciones
-  DIRECCIONES: '/direccionesenvio',
-  
+  DIRECCIONES: '/direcciones',
+
   // Usuarios
   USUARIOS: '/usuarios',
-  
+
   // Roles
   ROLES: '/roles',
 } as const;
