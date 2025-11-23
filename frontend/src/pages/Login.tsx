@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { Icon } from "@/ui/icons";
+import { authService } from "../services/authService";
 
 interface LoginForm {
   email: string;
@@ -25,26 +26,24 @@ export function Login() {
     setLoading(true);
 
     try {
-      // 🔹 Login temporal sin captcha ni bloqueo
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.email, password: form.password }),
+      // Usar authService para login
+      await authService.login({
+        email: form.email,
+        password: form.password
       });
 
-      if (!res.ok) {
-        const text = await res.text();
-        console.error("Error backend:", text);
-        throw new Error(text);
-      }
+      toast.success("🎉 Inicio de sesión exitoso");
 
-      const data = await res.json();
-      localStorage.setItem("token", data.token);
-      toast.success("🎉 Inicio de sesión exitoso (modo temporal)");
-
-      // Limpiar formulario y navegar
+      // Limpiar formulario
       setForm({ email: "", password: "" });
-      setTimeout(() => navigate("/admin/usuarios"), 1000);
+
+      // Navegar según el rol
+      const user = authService.getCurrentUser();
+      if (user?.role === 'ADMIN') {
+        setTimeout(() => navigate("/admin"), 1000);
+      } else {
+        setTimeout(() => navigate("/"), 1000);
+      }
 
     } catch (err: any) {
       console.error("Error login:", err);
