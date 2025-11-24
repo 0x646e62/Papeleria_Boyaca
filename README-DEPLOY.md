@@ -9,6 +9,16 @@ Esta rama contiene la configuración de deployment y orquestación de todos los 
 - `test-endpoints.ps1` - Script para probar todos los endpoints
 - `.env` - Variables de entorno para Docker
 
+## 🔨 Construir Imágenes
+
+```bash
+# Construir todas las imágenes desde cero
+./build-images-worktree.sh
+
+# En Windows (PowerShell)
+.\build-images-worktree.ps1
+```
+
 ## 🐳 Levantar Servicios
 
 ```bash
@@ -22,15 +32,6 @@ docker-compose ps
 docker-compose logs -f [servicio]
 ```
 
-## 🔨 Construir Imágenes
-
-```bash
-# Construir todas las imágenes desde cero
-./build-images-worktree.sh
-
-# En Windows (PowerShell)
-.\build-images-worktree.ps1
-```
 
 ## 🧪 Probar Endpoints
 
