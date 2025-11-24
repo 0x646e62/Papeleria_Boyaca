@@ -19,8 +19,6 @@ mvnw.cmd
 .project
 
 # Environment variables
-.env
-**/.env
 
 # OS
 .DS_Store
