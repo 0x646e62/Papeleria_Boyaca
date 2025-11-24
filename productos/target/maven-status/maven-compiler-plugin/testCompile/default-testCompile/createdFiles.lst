@@ -1,5 +1,0 @@
-productos\domain\service\ProductoServiceTest.class
-productos\infrastructure\persistence\ProductoJpaRepositoryTest.class
-productos\ProductosApplicationTests.class
-productos\integration\ProductoIntegrationTest.class
-productos\infrastructure\rest\ProductoControllerTest.class

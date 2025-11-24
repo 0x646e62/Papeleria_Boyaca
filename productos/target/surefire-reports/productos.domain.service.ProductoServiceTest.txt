@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: productos.domain.service.ProductoServiceTest
--------------------------------------------------------------------------------
-Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.247 s -- in productos.domain.service.ProductoServiceTest
