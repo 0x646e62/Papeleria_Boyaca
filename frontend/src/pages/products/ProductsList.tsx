@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { Icon } from "../../ui/icons";
-import { getProducts, deleteProduct } from "@/services/productService";
+import { getProducts, deleteProduct } from "../../services/productService";
 import { getCategories } from "@/services/categoryService";
 import { Producto, Categoria } from "@/types";
 
