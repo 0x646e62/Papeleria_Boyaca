@@ -3,8 +3,9 @@
 // ========================================
 
 // API Configuration
+console.log('VITE_API_GATEWAY_URL:', import.meta.env.VITE_API_GATEWAY_URL);
 export const API_CONFIG = {
-  GATEWAY_URL: import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080',
+  GATEWAY_URL: import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080/api',
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
 } as const;
