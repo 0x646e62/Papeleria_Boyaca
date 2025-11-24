@@ -1,316 +1,411 @@
-# Papelería Boyacá — Resumen del repositorio
+# 📚 Documentación de APIs - Papelería Boyacá
 
-Si necesitas que incorpore instrucciones más detalladas (por ejemplo, pasos para desarrollar localmente con worktrees), dímelo y lo añado.
-# Papelería Boyacá — Resumen del repositorio
+## 🌐 Configuración Base
 
-Repositorio monorepo con microservicios (cada uno en su rama `QA-*`) y una rama dedicada `FrontEnd` que contiene únicamente la aplicación React.
+**API Gateway:** `http://localhost:8080/api`
 
-Principales puntos
-- `FrontEnd` — carpeta `frontend/` con la aplicación React, Dockerfile y recursos para desplegar la UI de monitorización y pruebas de API.
-- `QA-*` — ramas independientes por microservicio (p. ej. `QA-Categorias`, `QA-Productos`, ...). Cada microservicio mantiene su propio código, Dockerfile y README dentro de su rama.
+Todas las peticiones pasan por el API Gateway que rutea a los microservicios correspondientes.
 
-Quickstart (clon limpio)
-1. Clona el repositorio:
+## 🔐 Autenticación
 
-```bash
-git clone https://github.com/0x646e62/Papeleria_Boyaca.git
-cd Papeleria_Boyaca
+### Login
+**Endpoint:** `POST /auth/login`
+
+**Request:**
+```json
+{
+  "email": "usuario@ejemplo.com",
+  "password": "contraseña123"
+}
 ```
 
-Documentación extendida
-- He movido los documentos más detallados a `docs/` para mantener la raíz limpia.
-
-Explora:
-
-```text
-docs/DEPLOYMENT.md
-docs/DOCKER-DEPLOYMENT.md
-docs/DOCKERFILE-TEMPLATE.md
-docs/frontend/README.md
+**Response:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "rol": "ADMIN",
+  "email": "usuario@ejemplo.com"
+}
 ```
 
-Estos contienen instrucciones y ejemplos rápidos para despliegue, Docker y el frontend.
-2. Para trabajar con el frontend (rama dedicada):
-
-```bash
-git checkout FrontEnd
-cd frontend
-npm install
-npm run dev    # desarrollo
+**Headers requeridos en peticiones autenticadas:**
 ```
-
-3. Para construir todas las imágenes (script que usa worktrees)
-
-```bash
-# En la raíz del repo (Linux/macOS)
-./build-images-worktree.sh
-
-# En PowerShell (Windows)
-.\build-images-worktree.ps1
-```
-
-El script crea worktrees locales para cada rama `QA-*` y construye las imágenes Docker correspondientes. En otra máquina esto funcionará si:
-
-- El repositorio fue clonado y todas las ramas remotas están accesibles.
-- Tienes `git` y `docker` instalados y con permisos.
-- Revisas y, si hace falta, creas/ajustas el `.env` o variables necesarias antes de ejecutar `docker-compose`.
-
-Después de construir las imágenes puedes ejecutar:
-
-```bash
-docker-compose up -d
-```
-
-Notas importantes
-- La rama `FrontEnd` está pensada para contener sólo la carpeta `frontend/` y artefactos relacionados con la UI. Los microservicios deben mantenerse en sus ramas específicas.
-- He eliminado algunas carpetas temporales y microservicios de la rama `FrontEnd` para dejarla limpia; si necesitas recuperar algo, existe la rama de respaldo `FrontEnd-backup-20251111-1314`.
-- El script `build-images-worktree.*` crea worktrees y construye imágenes: es la forma recomendada para reproducir imágenes a partir de sus ramas respectivas.
-
-Si quieres, puedo añadir instrucciones detalladas sobre cómo desarrollar localmente con worktrees (por ejemplo: `git worktree add ...`) o incluir un ejemplo de `.env` y un pequeño checklist para preparar una máquina antes de ejecutar los scripts.
-# 🌐 API Gateway – Papelería Boyacá
-
-**Versión:** `v1.0-QA-ApiGateway`  
-**Estado:** ✅ Estable  
-**Framework:** Spring Boot 3.5.7  
-**Java:** 17  
-**Puerto:** 8080  
-**Patrón:** API Gateway / Circuit Breaker
-
----
-
-## 🧠 Descripción
-
-Este módulo implementa el **API Gateway** centralizado para el sistema **Papelería Boyacá**, responsable de:
-
-- Punto de entrada único para todos los microservicios
-- Enrutamiento inteligente de peticiones HTTP
-- Circuit Breaker para manejo de fallos (Resilience4j)
-- CORS configurado para integración con frontend
-- Logging centralizado de requests
-- Fallbacks para servicios no disponibles
-
----
-
-## ⚙️ Tecnologías principales
-
-| Componente | Tecnología / Versión |
-|-------------|----------------------|
-| **Framework** | Spring Boot 3.5.7 |
-| **API Gateway** | Spring Cloud Gateway |
-| **Circuit Breaker** | Resilience4j |
-| **Documentación** | SpringDoc OpenAPI 3.0 |
-| **Gestor de dependencias** | Maven Wrapper (`./mvnw`) |
-| **Lenguaje** | Java 17 |
-
----
-
-## 🚀 Ejecución local
-
-```bash
-# Compilar
-./mvnw clean package
-
-# Ejecutar
-./mvnw spring-boot:run
-
-# Acceder
-http://localhost:8080
+Authorization: Bearer {token}
 ```
 
 ---
 
-## 🔗 Rutas configuradas
+## 👥 Usuarios
 
-| Ruta | Microservicio | Puerto |
-|------|--------------|--------|
-| `/api/categorias/**` | Categorias | 8081 |
-| `/api/productos/**` | Productos | 8082 |
-| `/api/pedidos/**` | Pedidos | 8083 |
-| `/api/direcciones/**` | DireccionesEnvio | 8084 |
-| `/api/auth/**` | Autenticacion | 8085 |
-| `/api/usuarios/**` | Usuarios | 8086 |
-| `/api/roles/**` | Roles | 8087 |
+### Listar Usuarios
+**Endpoint:** `GET /usuarios`  
+**Auth:** Requerida  
+
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "nombre": "Juan Pérez",
+    "email": "juan@ejemplo.com",
+    "idRol": 1,
+    "activo": true,
+    "fechaCreacion": "2025-01-15T10:30:00"
+  }
+]
+```
+
+### Obtener Usuario
+**Endpoint:** `GET /usuarios/{id}`  
+**Auth:** Requerida  
+
+### Crear Usuario
+**Endpoint:** `POST /usuarios`  
+**Auth:** Requerida (ADMIN)  
+
+**Request:**
+```json
+{
+  "nombre": "Juan Pérez",
+  "email": "juan@ejemplo.com",
+  "contrasena": "password123",
+  "idRol": 2,
+  "activo": true
+}
+```
+
+### Actualizar Usuario
+**Endpoint:** `PUT /usuarios/{id}`  
+**Auth:** Requerida (ADMIN)  
+
+**Request:** (mismo formato que crear)
+
+### Eliminar Usuario
+**Endpoint:** `DELETE /usuarios/{id}`  
+**Auth:** Requerida (ADMIN)  
 
 ---
 
-## 📦 Estructura del proyecto
+## 🎭 Roles
 
-```
-api-gateway/
-├── src/
-│   ├── main/
-│   │   ├── java/gateway/
-│   │   │   ├── ApiGatewayApplication.java
-│   │   │   ├── infrastructure/
-│   │   │   │   ├── config/
-│   │   │   │   │   ├── CircuitBreakerConfiguration.java
-│   │   │   │   │   ├── CorsConfig.java
-│   │   │   │   │   └── OpenApiConfig.java
-│   │   │   │   ├── filter/
-│   │   │   │   │   └── LoggingFilter.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── FallbackController.java
-│   │   │   │       └── GatewayController.java
-│   │   │   └── resources/
-│   │   │       └── application.properties
-├── Dockerfile
-├── pom.xml
-└── README.md
+### Listar Roles
+**Endpoint:** `GET /roles`  
+**Auth:** Requerida  
+
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "nombre": "ADMIN",
+    "descripcion": "Administrador del sistema",
+    "activo": true
+  }
+]
 ```
 
----
+### Crear Rol
+**Endpoint:** `POST /roles`  
+**Auth:** Requerida (ADMIN)  
 
-## 📝 Notas
-
-- **Docker**: Archivo `Dockerfile` incluido para containerización
-- **Health Check**: Endpoint `/gateway/health` disponible
-- **Swagger**: Documentación API en `/swagger-ui.html`
-│   │   │   └── security/        # Configuración de Spring Security
-│   │   └── web/                 # Controladores REST y DTOs
-│   └── resources/
-│       └── application.properties
-└── test/
-└── java/com/papeleria/usuarios/integration/UsuarioIntegrationTest.java
-
-````
-
----
-
-## 🗄️ Configuración de base de datos
-
-### `application.properties`
-```properties
-spring.application.name=usuarios
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.default_schema=usuarios_service
-server.port=8082
-````
-
-### Esquemas en PostgreSQL
-
-```sql
-CREATE SCHEMA IF NOT EXISTS roles_service AUTHORIZATION postgres;
-CREATE SCHEMA IF NOT EXISTS usuarios_service AUTHORIZATION postgres;
+**Request:**
+```json
+{
+  "nombre": "VENDEDOR",
+  "descripcion": "Rol de vendedor"
+}
 ```
 
-El esquema `roles_service` debe contener la tabla `roles`:
+### Actualizar Rol
+**Endpoint:** `PUT /roles/{id}`  
+**Auth:** Requerida (ADMIN)  
 
-```sql
-INSERT INTO roles_service.roles (id, name) VALUES (1, 'ADMIN'), (2, 'CLIENTE');
+**Request:**
+```json
+{
+  "nombre": "VENDEDOR",
+  "descripcion": "Vendedor actualizado",
+  "activo": true
+}
 ```
 
 ---
 
-## 🔒 Seguridad
+## 📁 Categorías
 
-Implementación básica con **Spring Security**, habilitando BCrypt:
+### Listar Categorías Activas (Público)
+**Endpoint:** `GET /categorias/activas`  
+**Auth:** No requerida  
 
-```java
-@Configuration
-public class PasswordEncoderConfig {
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+**Response:**
+```json
+[
+  {
+    "idCategoria": 1,
+    "nombre": "Cuadernos",
+    "descripcion": "Cuadernos de diferentes tipos",
+    "activo": true
+  }
+]
+```
+
+### Listar Todas las Categorías
+**Endpoint:** `GET /categorias`  
+**Auth:** Requerida  
+
+### Obtener Categoría
+**Endpoint:** `GET /categorias/{id}`  
+**Auth:** Requerida  
+
+### Crear Categoría
+**Endpoint:** `POST /categorias`  
+**Auth:** Requerida (ADMIN)  
+
+**Request:**
+```json
+{
+  "nombre": "Cuadernos",
+  "descripcion": "Cuadernos universitarios",
+  "activo": true
+}
+```
+
+### Actualizar Categoría
+**Endpoint:** `PUT /categorias/{id}`  
+**Auth:** Requerida (ADMIN)  
+
+### Eliminar Categoría
+**Endpoint:** `DELETE /categorias/{id}`  
+**Auth:** Requerida (ADMIN)  
+
+---
+
+## 📦 Productos
+
+### Listar Productos Activos (Público)
+**Endpoint:** `GET /productos/activos`  
+**Auth:** No requerida  
+
+**Response:**
+```json
+[
+  {
+    "idProducto": 1,
+    "nombre": "Cuaderno Norma 100 hojas",
+    "descripcion": "Cuaderno universitario rayado",
+    "precio": 15000.00,
+    "stock": 50,
+    "imagenUrl": "https://ejemplo.com/imagen.jpg",
+    "idCategoria": 1,
+    "activo": true,
+    "fechaCreacion": "2025-01-15T10:30:00"
+  }
+]
+```
+
+### Listar Productos Activos por Categoría
+**Endpoint:** `GET /productos/activos/categoria/{idCategoria}`  
+**Auth:** No requerida  
+
+### Listar Todos los Productos
+**Endpoint:** `GET /productos`  
+**Auth:** Requerida  
+
+### Crear Producto
+**Endpoint:** `POST /productos`  
+**Auth:** Requerida (ADMIN)  
+
+**Request:**
+```json
+{
+  "nombre": "Cuaderno Norma 100 hojas",
+  "descripcion": "Cuaderno universitario",
+  "precio": 15000.00,
+  "stock": 50,
+  "imagenUrl": "https://ejemplo.com/imagen.jpg",
+  "idCategoria": 1,
+  "activo": true
+}
+```
+
+### Actualizar Producto
+**Endpoint:** `PUT /productos/{id}`  
+**Auth:** Requerida (ADMIN)  
+
+### Actualizar Precio
+**Endpoint:** `PATCH /productos/{id}/precio?precio={precio}`  
+**Auth:** Requerida (ADMIN)  
+
+### Actualizar Stock
+**Endpoint:** `PATCH /productos/{id}/stock?stock={stock}`  
+**Auth:** Requerida (ADMIN)  
+
+### Verificar Disponibilidad
+**Endpoint:** `GET /productos/{id}/disponibilidad?cantidad={cantidad}`  
+**Auth:** Requerida  
+
+**Response:**
+```json
+{
+  "disponible": true,
+  "stockActual": 50
+}
+```
+
+---
+
+## 🛒 Pedidos
+
+### Crear Pedido
+**Endpoint:** `POST /pedidos`  
+**Auth:** Requerida  
+
+**Request:**
+```json
+{
+  "idUsuario": 1,
+  "detalles": [
+    {
+      "idProducto": 1,
+      "cantidad": 2,
+      "precioUnitario": 15000.00
     }
+  ]
 }
 ```
 
-Contraseñas cifradas automáticamente en el caso de uso:
-
-```java
-usuario.setContrasena(passwordEncoder.encode(usuario.getContrasena()));
-```
-
----
-
-## 🌐 Endpoints REST
-
-| Método   | Endpoint             | Descripción                |
-| -------- | -------------------- | -------------------------- |
-| `POST`   | `/api/usuarios`      | Crea un nuevo usuario      |
-| `GET`    | `/api/usuarios`      | Lista todos los usuarios   |
-| `GET`    | `/api/usuarios/{id}` | Consulta un usuario por ID |
-| `PUT`    | `/api/usuarios/{id}` | Actualiza un usuario       |
-| `DELETE` | `/api/usuarios/{id}` | Elimina un usuario         |
-
-### Ejemplo `POST /api/usuarios`
-
+**Response:**
 ```json
 {
-  "nombre": "Laura Mendoza",
-  "email": "laura@boyaca.com",
-  "contrasena": "123456",
-  "idRol": 1
-}
-```
-
-Respuesta:
-
-```json
-{
-  "id": 5,
-  "nombre": "Laura Mendoza",
-  "email": "laura@boyaca.com",
-  "idRol": 1,
+  "idPedido": 1,
+  "idUsuario": 1,
+  "total": 30000.00,
+  "estado": "PENDIENTE",
   "activo": true,
-  "fechaCreacion": "2025-10-25T22:48:00"
+  "fechaCreacion": "2025-01-15T10:30:00",
+  "detalles": [...]
 }
 ```
 
----
+### Obtener Pedido
+**Endpoint:** `GET /pedidos/{id}`  
+**Auth:** Requerida  
 
-## 🧪 Pruebas de integración
+### Listar Todos los Pedidos
+**Endpoint:** `GET /pedidos`  
+**Auth:** Requerida (ADMIN)  
 
-Archivo: `src/test/java/com/papeleria/usuarios/UsuarioIntegrationTest.java`
+### Listar Pedidos por Usuario
+**Endpoint:** `GET /pedidos/usuario/{idUsuario}`  
+**Auth:** Requerida  
 
-Ejecutar:
+### Listar Pedidos por Estado
+**Endpoint:** `GET /pedidos/estado/{estado}`  
+**Auth:** Requerida (ADMIN)  
 
-```bash
-./mvnw test
-```
+**Estados válidos:** `PENDIENTE`, `PROCESANDO`, `ENVIADO`, `ENTREGADO`, `CANCELADO`
 
-Resultado esperado:
+### Actualizar Estado del Pedido
+**Endpoint:** `PATCH /pedidos/{id}/estado?estado={estado}`  
+**Auth:** Requerida (ADMIN)  
 
-```
-BUILD SUCCESS
-Tests run: 2, Failures: 0, Errors: 0
-```
+### Cancelar Pedido
+**Endpoint:** `PATCH /pedidos/{id}/cancelar`  
+**Auth:** Requerida  
 
-El test verifica:
-
-* Creación de usuario.
-* Cifrado de contraseña.
-* Listado y eliminación.
-* Integración con rol existente.
-
----
-
-## 🚀 Despliegue local
-
-```bash
-./mvnw clean package
-java -jar target/usuarios-0.0.1-SNAPSHOT.jar
-```
-
-La aplicación se ejecutará en:
-
-> 🌍 `http://localhost:8082`
+### Eliminar Pedido
+**Endpoint:** `DELETE /pedidos/{id}`  
+**Auth:** Requerida (ADMIN)  
 
 ---
 
-## 🧭 Autoría y rama
+## 📍 Direcciones de Envío
 
-| Campo              | Detalle                                                              |
-| ------------------ | -------------------------------------------------------------------- |
-| **Rama:**          | `QA-Usuarios`                                                        |
-| **Responsable:**   | **Laura Yulieth López Albino**                                    |
-| **Estado actual:** | ✅ Completa (backend funcional y probado, con cifrado de contraseñas) |
+### Crear Dirección
+**Endpoint:** `POST /direcciones-envio`  
+**Auth:** Requerida  
 
+**Request:**
+```json
+{
+  "idUsuario": 1,
+  "direccion": "Calle 123 #45-67",
+  "ciudad": "Tunja",
+  "pais": "Colombia",
+  "codigoPostal": "150001",
+  "activo": true
+}
+```
 
+**Response:**
+```json
+{
+  "idDireccion": 1,
+  "idUsuario": 1,
+  "direccion": "Calle 123 #45-67",
+  "ciudad": "Tunja",
+  "pais": "Colombia",
+  "codigoPostal": "150001",
+  "activo": true
+}
+```
 
-📦 Papelería Boyacá – Microservicios
+### Actualizar Dirección
+**Endpoint:** `PUT /direcciones-envio/{id}`  
+**Auth:** Requerida  
 
-* QA-Roles → Laura López - Completa (pendiente JWT)
-* QA-Usuarios → Laura López - Completa y probada
-* QA-Autenticación → En desarrollo
+### Obtener Dirección
+**Endpoint:** `GET /direcciones-envio/{id}`  
+**Auth:** Requerida  
+
+### Listar Todas las Direcciones
+**Endpoint:** `GET /direcciones-envio`  
+**Auth:** Requerida (ADMIN)  
+
+### Listar Direcciones por Usuario
+**Endpoint:** `GET /direcciones-envio/usuario/{idUsuario}`  
+**Auth:** Requerida  
+
+### Listar Direcciones Activas
+**Endpoint:** `GET /direcciones-envio/activas`  
+**Auth:** Requerida (ADMIN)  
+
+### Listar Direcciones Activas por Usuario
+**Endpoint:** `GET /direcciones-envio/usuario/{idUsuario}/activas?activo=true`  
+**Auth:** Requerida  
+
+### Eliminar Dirección
+**Endpoint:** `DELETE /direcciones-envio/{id}`  
+**Auth:** Requerida  
+
+---
+
+## 🔒 Permisos por Rol
+
+### ADMIN
+- ✅ Acceso completo a todos los endpoints
+- ✅ CRUD de usuarios, roles, categorías, productos
+- ✅ Gestión de todos los pedidos
+
+### CLIENTE
+- ✅ Ver categorías y productos activos (público)
+- ✅ Crear y gestionar sus propios pedidos
+- ✅ Gestionar sus direcciones de envío
+- ❌ No puede modificar productos, categorías o usuarios
+
+---
+
+## 📝 Notas Importantes
+
+1. **Todos los campos en español:** Tanto backend como frontend usan nomenclatura en español
+2. **JWT Token:** Se debe incluir en el header `Authorization: Bearer {token}` para endpoints protegidos
+3. **CORS:** Manejado únicamente por el API Gateway
+4. **Endpoints públicos:** 
+   - `GET /categorias/activas`
+   - `GET /productos/activos`
+   - `GET /productos/activos/categoria/{id}`
+   - `POST /auth/login`
+
+5. **Formato de fechas:** ISO 8601 (`2025-01-15T10:30:00`)
+6. **Moneda:** Pesos colombianos (sin símbolo, valores numéricos)
+
