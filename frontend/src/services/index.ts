@@ -119,11 +119,5 @@ export const crudService = {
 
 export * from './authService';
 export * from './apiClient';
-export * from './authService';
-export * from './apiClient';
-export * from './productService';
-export * from './categoryService';
 export * from './roleService';
 export * from './userService';
-export * from './publicProductService';
-export * from './publicCategoryService';
