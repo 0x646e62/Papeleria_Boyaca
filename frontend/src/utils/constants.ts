@@ -80,7 +80,7 @@ export const ENDPOINTS = {
   PEDIDOS: '/pedidos',
 
   // Direcciones
-  DIRECCIONES: '/direcciones',
+  DIRECCIONES: '/direcciones-envio',
 
   // Usuarios
   USUARIOS: '/usuarios',

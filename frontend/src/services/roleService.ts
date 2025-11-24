@@ -19,9 +19,9 @@ export async function getRoles() {
   return Array.isArray(data)
     ? data.map((r) => ({
         id: r.id,
-        nombre: r.nombre ?? r.name ?? "",
-        descripcion: r.descripcion ?? r.description ?? "",
-        activo: r.activo ?? r.active ?? true,
+        nombre: r.nombre ?? "",
+        descripcion: r.descripcion ?? "",
+        activo: r.activo ?? true,
       }))
     : [];
 }
@@ -34,17 +34,17 @@ export async function getRole(id: number) {
   const r = await res.json();
   return {
     id: r.id,
-    nombre: r.nombre ?? r.name ?? "",
-    descripcion: r.descripcion ?? r.description ?? "",
-    activo: r.activo ?? r.active ?? true,
+    nombre: r.nombre ?? "",
+    descripcion: r.descripcion ?? "",
+    activo: r.activo ?? true,
   };
 }
 
 // 🔹 Crear rol
 export async function createRole(data: { nombre: string; descripcion?: string }) {
   const payload = {
-    name: data.nombre,
-    description: data.descripcion,
+    nombre: data.nombre,
+    descripcion: data.descripcion,
   };
   const res = await fetch(API_URL, {
     method: "POST",
@@ -61,9 +61,9 @@ export async function updateRole(
   data: { nombre: string; descripcion?: string; activo?: boolean }
 ) {
   const payload = {
-    name: data.nombre,
-    description: data.descripcion,
-    active: data.activo,
+    nombre: data.nombre,
+    descripcion: data.descripcion,
+    activo: data.activo,
   };
   const res = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
