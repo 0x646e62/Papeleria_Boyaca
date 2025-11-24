@@ -1,6 +1,6 @@
-import { useCart } from "@/context/CartContext";
+import { useCart } from "../context/CartContext";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Button } from "../components/ui/button";
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCart();

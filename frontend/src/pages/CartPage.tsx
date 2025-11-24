@@ -1,5 +1,5 @@
 // src/pages/CartPage.tsx
-import { useCart } from "@/context/CartContext";
+import { useCart } from "../context/CartContext";
 
 export default function CartPage() {
   const { items, removeFromCart, clearCart } = useCart();
