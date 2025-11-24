@@ -28,7 +28,7 @@ public class RoleIntegrationTest {
         // 2️⃣ Consultar
         Optional<Role> found = roleRepository.findById(saved.getId());
         Assertions.assertTrue(found.isPresent(), "El rol debería existir en la base de datos.");
-        Assertions.assertEquals("TEST_ROLE", found.get().getName());
+        Assertions.assertEquals("TEST_ROLE", found.get().getNombre());
 
         // 3️⃣ Listar
         List<Role> all = roleRepository.findAll();
