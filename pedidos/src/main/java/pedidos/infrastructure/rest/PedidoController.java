@@ -19,7 +19,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/pedidos")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 @Tag(name = "Pedidos", description = "API para gestión de pedidos de la papelería")
 public class PedidoController {
 
