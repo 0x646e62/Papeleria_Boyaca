@@ -24,7 +24,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
-                        // GET: Cualquier usuario autenticado puede consultar categorías
+                        // Endpoints públicos para catálogo
+                        .requestMatchers(HttpMethod.GET, "/api/categorias/activas").permitAll()
+                        // GET: Cualquier usuario autenticado puede consultar otras categorías
                         .requestMatchers(HttpMethod.GET, "/api/categorias/**").authenticated()
                         // POST/PUT/DELETE: Solo ADMIN puede modificar categorías
                         .requestMatchers(HttpMethod.POST, "/api/categorias/**").hasAuthority("ROLE_ADMIN")
