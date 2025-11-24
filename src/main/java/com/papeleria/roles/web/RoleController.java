@@ -24,7 +24,7 @@ public class RoleController {
     // Crear
     @PostMapping
     public ResponseEntity<RoleResponse> create(@RequestBody RoleRequest request) {
-        Role created = roleService.create(request.getName(), request.getDescription());
+        Role created = roleService.create(request.getNombre(), request.getDescripcion());
         return ResponseEntity
                 .created(URI.create("/api/roles/" + created.getId()))
                 .body(new RoleResponse(created));
@@ -51,7 +51,7 @@ public class RoleController {
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable Long id,
                                                @RequestBody RoleRequest request) {
-        Role updated = roleService.update(id, request.getName(), request.getDescription(), request.isActive());
+        Role updated = roleService.update(id, request.getNombre(), request.getDescripcion(), request.isActivo());
         return ResponseEntity.ok(new RoleResponse(updated));
     }
 

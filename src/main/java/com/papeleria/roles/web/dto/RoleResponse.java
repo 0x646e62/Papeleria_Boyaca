@@ -4,19 +4,19 @@ import com.papeleria.roles.domain.model.Role;
 
 public class RoleResponse {
     private Long id;
-    private String name;
-    private String description;
-    private boolean active;
+    private String nombre;
+    private String descripcion;
+    private boolean activo;
 
     public RoleResponse(Role role) {
         this.id = role.getId();
-        this.name = role.getName();
-        this.description = role.getDescription();
-        this.active = role.isActive();
+        this.nombre = role.getNombre();
+        this.descripcion = role.getDescripcion();
+        this.activo = role.isActivo();
     }
 
     public Long getId() { return id; }
-    public String getName() { return name; }
-    public String getDescription() { return description; }
-    public boolean isActive() { return active; }
+    public String getNombre() { return nombre; }
+    public String getDescripcion() { return descripcion; }
+    public boolean isActivo() { return activo; }
 }

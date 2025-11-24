@@ -2,31 +2,31 @@ package com.papeleria.roles.domain.model;
 
 public class Role {
     private Long id;
-    private String name;
-    private String description;
-    private boolean active;
+    private String nombre;
+    private String descripcion;
+    private boolean activo;
 
-    public Role(Long id, String name, String description, boolean active) {
+    public Role(Long id, String nombre, String descripcion, boolean activo) {
         this.id = id;
-        this.name = name;
-        this.description = description;
-        this.active = active;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.activo = activo;
     }
 
     // Fábricas cómodas
-    public static Role create(String name, String description) {
-        return new Role(null, name, description, true);
+    public static Role create(String nombre, String descripcion) {
+        return new Role(null, nombre, descripcion, true);
     }
 
     // getters/setters
     public Long getId() { return id; }
-    public String getName() { return name; }
-    public String getDescription() { return description; }
-    public boolean isActive() { return active; }
+    public String getNombre() { return nombre; }
+    public String getDescripcion() { return descripcion; }
+    public boolean isActivo() { return activo; }
 
     public void setId(Long id) { this.id = id; }
-    public void rename(String newName){ this.name = newName; }
-    public void changeDescription(String newDesc){ this.description = newDesc; }
-    public void activate(){ this.active = true; }
-    public void deactivate(){ this.active = false; }
+    public void rename(String nuevoNombre){ this.nombre = nuevoNombre; }
+    public void changeDescription(String nuevaDescripcion){ this.descripcion = nuevaDescripcion; }
+    public void activate(){ this.activo = true; }
+    public void deactivate(){ this.activo = false; }
 }

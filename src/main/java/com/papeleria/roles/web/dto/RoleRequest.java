@@ -1,11 +1,11 @@
 package com.papeleria.roles.web.dto;
 
 public class RoleRequest {
-    private String name;
-    private String description;
-    private boolean active;
+    private String nombre;
+    private String descripcion;
+    private boolean activo;
 
-    public String getName() { return name; }
-    public String getDescription() { return description; }
-    public boolean isActive() { return active; }
+    public String getNombre() { return nombre; }
+    public String getDescripcion() { return descripcion; }
+    public boolean isActivo() { return activo; }
 }
