@@ -5,9 +5,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Unauthorized from "./pages/Unauthorized";
-import DashboardHome from "./pages/admin/DashboardHome";
-import UsersList from "./pages/users/UsersList";
-import UserFormPage from "./pages/users/UserFormPage";
+import DashboardHome from "./pages/Admin/DashboardHome";
+import UsersList from "./pages/Users/UsersList";
+import UserFormPage from "./pages/Users/UserFormPage";
 import { MainLayout } from "./layouts/MainLayout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
