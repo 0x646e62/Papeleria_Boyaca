@@ -20,10 +20,12 @@ public class RoleRepositoryAdapter implements RoleRepository {
     }
 
     private RoleEntity toEntity(Role role) {
-        return new RoleEntity(role.getId(), role.getName(), role.getDescription(), role.isActive());
+        // Mapear de dominio (español) a entidad (inglés - BD)
+        return new RoleEntity(role.getId(), role.getNombre(), role.getDescripcion(), role.isActivo());
     }
 
     private Role toDomain(RoleEntity entity) {
+        // Mapear de entidad (inglés - BD) a dominio (español)
         return new Role(entity.getId(), entity.getName(), entity.getDescription(), entity.isActive());
     }
 
