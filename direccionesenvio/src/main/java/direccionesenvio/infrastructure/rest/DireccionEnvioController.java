@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/direcciones-envio")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 @Tag(name = "Direcciones de Envío", description = "API para gestionar direcciones de envío de usuarios")
 public class DireccionEnvioController {
