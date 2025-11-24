@@ -38,6 +38,8 @@ docker-compose logs -f [servicio]
 ```bash
 # Windows (PowerShell)
 .\test-endpoints.ps1
+# Linux
+./test-endpoints.sh
 ```
 
 ## 📦 Servicios
@@ -67,4 +69,4 @@ docker-compose logs -f [servicio]
 
 - Los servicios se construyen desde sus ramas `QA-*` usando git worktree
 - Pool de conexiones: max=2, min=1 por servicio
-- Total ~16 conexiones a PostgreSQL
+- Total ~16 conexiones a PostgreSQL.
