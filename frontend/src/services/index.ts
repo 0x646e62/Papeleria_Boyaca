@@ -4,7 +4,7 @@
 
 import { apiClient } from './apiClient';
 import { MICROSERVICES } from '../utils/constants';
-import { ApiService, HealthResponse } from '../types';
+import { ApiService, HealthResponse } from '../types/index';
 
 /**
  * Servicio para monitoreo de microservicios

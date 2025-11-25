@@ -11,8 +11,11 @@ const adminLinks = [
   { label: "Dashboard", path: "/admin", icon: "dashboard" },
   { label: "Usuarios", path: "/admin/usuarios", icon: "user" },
   { label: "Roles", path: "/admin/roles", icon: "lock" },
-  { label: "Productos", path: "/admin/products", icon: "edit" },
-  { label: "Categorías", path: "/admin/categories", icon: "filter" },
+  { label: "Categorías", path: "/admin/categorias", icon: "categories" },
+  { label: "Productos", path: "/admin/productos", icon: "products" },
+   { label: "Pedidos", path: "/admin/pedidos", icon: "orders" },         // microservicio pedidos
+  { label: "Direcciones de envío", path: "/admin/direcciones", icon: "shipping" }, // microservicio direcciones/envíos
+
 ];
 
 export const AdminLayout = ({ children }: AdminLayoutProps) => {

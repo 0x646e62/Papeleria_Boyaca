@@ -1,13 +1,15 @@
 // src/services/roleService.ts
 import { API_CONFIG, ENDPOINTS, AUTH_CONFIG } from "@/utils/constants";
 
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.ROLES}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock ? `${BASE_URL}/roles` : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.ROLES}`;
 
 function getHeaders() {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token && !useMock ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
@@ -25,7 +27,6 @@ export async function getRoles() {
       }))
     : [];
 }
-
 
 // 🔹 Obtener rol por ID
 export async function getRole(id: number) {

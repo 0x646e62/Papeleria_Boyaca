@@ -1,16 +1,23 @@
 // src/services/publicCategoryService.ts
 import { API_CONFIG, ENDPOINTS } from "@/utils/constants";
 import { Categoria } from "@/types";
+import { categoryImages } from "@/utils/categoryImages"; // 🔹 diccionario local
 
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.CATEGORIAS}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true";
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock
+  ? `${BASE_URL}/categorias`
+  : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.CATEGORIAS}`;
 
 function normalizeCategory(c: any): Categoria {
+  const id = c.idCategoria ?? c.id;
   return {
-    id: c.idCategoria ?? c.id,
+    id,
     nombre: c.nombre,
     descripcion: c.descripcion ?? "",
-    imagen: c.imagenUrl ?? "https://via.placeholder.com/400",
     activo: c.activo ?? true,
+    // 🔹 Imagen tomada del diccionario local, no del backend
+    imagen: categoryImages[id] ?? "/assets/categorias/default.jpg",
   };
 }
 
@@ -31,6 +38,10 @@ export async function getPublicCategory(id: number): Promise<Categoria> {
 
 // 🔹 Listar categorías activas
 export async function getActiveCategories(): Promise<Categoria[]> {
+  if (useMock) {
+    const all = await getPublicCategories();
+    return all.filter((c) => c.activo);
+  }
   const res = await fetch(`${API_URL}/activas`, { headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();

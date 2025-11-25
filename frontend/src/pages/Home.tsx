@@ -8,12 +8,19 @@ import { Categoria, Producto } from "@/types";
 import { getActiveCategories } from "@/services/publicCategoryService";
 import { getActiveProducts } from "@/services/publicProductService";
 import { categoryImages } from "@/utils/categoryImages";
+import { useCart } from "@/context/CartContext";
+import CartSidebar from "@/components/CartSidebar"; // 🔹 Importamos el sidebar
+
+const MAX_FEATURED_PRODUCTS = 8; // 🔹 límite de productos destacados
 
 const Home = () => {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [errorCategorias, setErrorCategorias] = useState(false);
   const [errorProductos, setErrorProductos] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false); // 🔹 estado para abrir/cerrar sidebar
+
+  const { addToCart } = useCart();
 
   // Cargar categorías activas
   useEffect(() => {
@@ -87,19 +94,26 @@ const Home = () => {
             <p className="text-muted-foreground">Cargando productos...</p>
           ) : (
             <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {productos.slice(0, 8).map((p) => (
+              {productos.slice(0, MAX_FEATURED_PRODUCTS).map((p) => (
                 <ProductCard
                   key={p.id}
                   id={p.id}
                   nombre={p.nombre}
                   precio={p.precio}
                   imagen={p.imagen}
+                  onAddToCart={() => {
+                    addToCart(p);
+                    setCartOpen(true); // 🔹 abre el sidebar al agregar
+                  }}
                 />
               ))}
             </div>
           )}
         </div>
       </section>
+
+      {/* 🔹 Sidebar del carrito */}
+      <CartSidebar open={cartOpen} onClose={() => setCartOpen(false)} />
     </main>
   );
 };

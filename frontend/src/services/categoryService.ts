@@ -2,13 +2,16 @@
 import { API_CONFIG, AUTH_CONFIG, ENDPOINTS } from "@/utils/constants";
 import { Categoria } from "@/types";
 
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.CATEGORIAS}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock ? `${BASE_URL}/categorias` : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.CATEGORIAS}`;
 
 function getHeaders() {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token && !useMock ? { Authorization: `Bearer ${token}` } : {}), 
+    // 🔹 En mock no necesitas Authorization
   };
 }
 
@@ -32,6 +35,11 @@ export async function getCategories(): Promise<Categoria[]> {
 
 // 🔹 Listar activas
 export async function getActiveCategories(): Promise<Categoria[]> {
+  if (useMock) {
+    // 🔹 En mock no existe /activas, filtramos manualmente
+    const all = await getCategories();
+    return all.filter((c) => c.activo);
+  }
   const res = await fetch(`${API_URL}/activas`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();

@@ -1,13 +1,16 @@
 // src/services/productService.ts
 import { API_CONFIG, AUTH_CONFIG, ENDPOINTS } from "@/utils/constants";
 
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.PRODUCTOS}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock ? `${BASE_URL}/productos` : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.PRODUCTOS}`;
 
 function getHeaders() {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token && !useMock ? { Authorization: `Bearer ${token}` } : {}), 
+    // 🔹 En mock no necesitas Authorization
   };
 }
 
@@ -74,6 +77,11 @@ export async function deleteProduct(id: number) {
 
 // 🔹 Actualizar precio
 export async function updateProductPrice(id: number, precio: number) {
+  if (useMock) {
+    // 🔹 En mock no existe PATCH, usamos PUT
+    const product = await getProduct(id);
+    return updateProduct(id, { ...product, precio });
+  }
   const res = await fetch(`${API_URL}/${id}/precio?precio=${precio}`, {
     method: "PATCH",
     headers: getHeaders(),
@@ -84,6 +92,10 @@ export async function updateProductPrice(id: number, precio: number) {
 
 // 🔹 Actualizar stock
 export async function updateProductStock(id: number, stock: number) {
+  if (useMock) {
+    const product = await getProduct(id);
+    return updateProduct(id, { ...product, stock });
+  }
   const res = await fetch(`${API_URL}/${id}/stock?stock=${stock}`, {
     method: "PATCH",
     headers: getHeaders(),
@@ -94,6 +106,10 @@ export async function updateProductStock(id: number, stock: number) {
 
 // 🔹 Verificar disponibilidad
 export async function checkAvailability(id: number, cantidad: number) {
+  if (useMock) {
+    const product = await getProduct(id);
+    return { disponible: product.stock >= cantidad };
+  }
   const res = await fetch(`${API_URL}/${id}/disponibilidad?cantidad=${cantidad}`, {
     headers: getHeaders(),
   });

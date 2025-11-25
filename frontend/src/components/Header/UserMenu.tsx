@@ -15,6 +15,9 @@ export function UserMenu({ className = "" }: UserMenuProps) {
   const visibleName = user?.sub || "Mi Cuenta";
   const role = user?.role;
 
+  // 🔹 Inicial del usuario (si está logueado)
+  const initial = user?.sub ? user.sub.charAt(0).toUpperCase() : null;
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -30,9 +33,13 @@ export function UserMenu({ className = "" }: UserMenuProps) {
       {/* Botón estilo header */}
       <button
         onClick={() => setOpen(!open)}
-        className="rounded-full bg-charcoal hover:bg-charcoal/90 text-whitepure h-12 w-12 flex items-center justify-center"
+        className="rounded-full bg-charcoal hover:bg-charcoal/90 text-whitepure h-12 w-12 flex items-center justify-center font-bold"
       >
-        <Icon name="user" size={20} className="text-whitepure" />
+        {initial ? (
+          <span>{initial}</span>
+        ) : (
+          <Icon name="user" size={20} className="text-whitepure" />
+        )}
       </button>
 
       {/* Menú desplegable */}

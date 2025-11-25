@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
+import { AUTH_CONFIG } from "@/utils/constants";
 
 interface UserToken {
   sub: string;
@@ -19,8 +20,22 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const tokenKey = AUTH_CONFIG.TOKEN_KEY; // clave donde authService guarda el token
+    const userKey = AUTH_CONFIG.USER_KEY;   // clave donde authService guarda el usuario
+    const token = localStorage.getItem(tokenKey);
+
+    // Si no hay token, intenta leer usuario directo (mock/real)
     if (!token) {
+      const storedUser = localStorage.getItem(userKey);
+      if (storedUser) {
+        try {
+          const u = JSON.parse(storedUser);
+          setUser({ sub: u.email ?? u.id ?? "", role: mapRole(u.role) });
+        } catch {
+          localStorage.removeItem(userKey);
+          setUser(null);
+        }
+      }
       setLoading(false);
       return;
     }
@@ -28,23 +43,39 @@ export function useAuth() {
     try {
       const decoded = jwtDecode<UserToken>(token);
 
+      // Validar expiración
       if (decoded.exp * 1000 > Date.now()) {
         setUser({
           sub: decoded.sub,
           role: mapRole(decoded.role),
         });
       } else {
-        localStorage.removeItem("token");
+        localStorage.removeItem(tokenKey);
+        localStorage.removeItem(userKey);
       }
     } catch {
-      localStorage.removeItem("token");
+      // Fallback: si el token no decodifica, usar el usuario guardado
+      const storedUser = localStorage.getItem(userKey);
+      if (storedUser) {
+        try {
+          const u = JSON.parse(storedUser);
+          setUser({ sub: u.email ?? u.id ?? "", role: mapRole(u.role) });
+        } catch {
+          localStorage.removeItem(userKey);
+          setUser(null);
+        }
+      } else {
+        localStorage.removeItem(tokenKey);
+      }
     }
 
     setLoading(false);
   }, []);
 
   const logout = () => {
-    localStorage.removeItem("token");
+    localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+    localStorage.removeItem(AUTH_CONFIG.USER_KEY);
+    localStorage.removeItem(AUTH_CONFIG.TOKEN_EXPIRY_KEY);
     setUser(null);
     window.location.href = "/login";
   };

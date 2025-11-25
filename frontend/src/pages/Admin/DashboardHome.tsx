@@ -51,17 +51,31 @@ export default function DashboardHome() {
     },
     {
       label: "Categorías",
-      icon: "folder",
+      icon: "categories",
       count: categoryCount,
       path: "/admin/categorias",
       color: "text-[var(--color-lavender)]",
     },
     {
       label: "Productos",
-      icon: "edit",
+      icon: "products",
       count: productCount,
       path: "/admin/productos",
       color: "text-[var(--color-sky)]",
+    },
+    {
+      label: "Pedidos",
+      icon: "orders",
+      count: 0,
+      path: "/admin/pedidos",
+      color: "text-[var(--color-turquoise)]",
+    },
+    {
+      label: "Direcciones de envío",
+      icon: "shipping",
+      count: 0,
+      path: "/admin/direcciones",
+      color: "text-[var(--color-coral)]",
     },
   ];
 

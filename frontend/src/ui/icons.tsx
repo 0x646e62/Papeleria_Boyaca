@@ -27,10 +27,27 @@ import {
   LogIn,
   LogOut,
   LayoutDashboard,
+  // 🔹 Nuevos
+  FolderOpen,
+  Tag,
+  Box,
+  Package,
+  ClipboardList,
+  Truck,
+  CreditCard,
+  Receipt,
+  Settings,
+  Users,
+  BarChart3,
+  CalendarDays,
+  Home,
+  BadgeCheck,
+  Ban,
 } from "lucide-react";
 
 // 1. Diccionario de íconos
 export const Icons = {
+  // Base
   eye: Eye,
   eyeOff: EyeOff,
   mail: Mail,
@@ -58,6 +75,36 @@ export const Icons = {
   shoppingCart: ShoppingCart,
   dashboard: LayoutDashboard,
   grid: LayoutGrid,
+
+  // 🔹 Catálogo
+  categories: FolderOpen,       // Categorías (alternativa: Tag)
+  categoryTag: Tag,
+  products: Box,                // Productos (alternativa: Package)
+  productBox: Package,
+
+  // 🔹 Pedidos y estados
+  orders: ClipboardList,        // Pedidos
+  orderPending: AlertTriangle,  // PENDIENTE
+  orderCompleted: CheckCircle2, // COMPLETADO
+  orderCancelled: Ban,          // CANCELADO
+
+  // 🔹 Envíos y logística
+  shipping: Truck,              // Envíos
+  delivery: Truck,              // Alias
+
+  // 🔹 Pagos y comprobantes
+  payment: CreditCard,          // Pagos
+  receipt: Receipt,             // Comprobantes/facturas
+
+  // 🔹 Usuarios y administración
+  settings: Settings,           // Configuración
+  users: Users,                 // Gestión de usuarios
+  reports: BarChart3,           // Reportes/analytics
+
+  // 🔹 Utilitarios
+  calendar: CalendarDays,
+  home: Home,
+  verified: BadgeCheck,
 } as const;
 
 // 2. Tipado automático

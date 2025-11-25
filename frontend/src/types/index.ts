@@ -119,3 +119,9 @@ export interface ApiTestResponse {
   responseTime: number;
   error?: string;
 }
+
+// Carrito
+export interface CartItem {
+  producto: Producto;
+  cantidad: number;
+}

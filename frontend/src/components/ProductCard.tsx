@@ -6,37 +6,34 @@ interface ProductCardProps extends Pick<Producto, "id" | "nombre" | "precio" | "
   onAddToCart?: () => void;
 }
 
-export const ProductCard = ({ id, nombre, precio, imagen, onAddToCart }: ProductCardProps) => {
+export const ProductCard = ({ nombre, precio, imagen, onAddToCart }: ProductCardProps) => {
   const formattedPrice = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
     minimumFractionDigits: 0,
   }).format(precio);
 
-  const handleClick = () => {
-    if (onAddToCart) {
-      onAddToCart();
-    }
-  };
-
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-      <div className="aspect-square overflow-hidden bg-muted">
+      {/* Imagen con proporción cuadrada, centrada y sin deformación */}
+      <div className="aspect-square flex items-center justify-center bg-lightgray">
         <img
           src={imagen || "https://via.placeholder.com/400"}
           alt={`Imagen de ${nombre}`}
-          className="w-full h-full object-cover"
+          className="max-w-full max-h-full object-contain"
         />
       </div>
+
+      {/* Info */}
       <div className="p-4 space-y-3">
-        <h3 className="font-medium text-sm text-foreground line-clamp-2 min-h-[2.5rem]">
+        <h3 className="font-medium text-sm text-charcoal line-clamp-2 min-h-[2.5rem]">
           {nombre}
         </h3>
-        <p className="text-primary font-bold text-lg">{formattedPrice}</p>
+        <p className="text-coral font-bold text-lg">{formattedPrice}</p>
         <Button
-          onClick={handleClick}
+          onClick={onAddToCart}
           disabled={!onAddToCart}
-          className="w-full bg-primary hover:bg-primary/90"
+          className="w-full bg-turquoise hover:bg-coral text-white font-semibold"
         >
           Agregar al carrito
         </Button>

@@ -1,15 +1,16 @@
 // src/services/userService.ts
-
 import { API_CONFIG, AUTH_CONFIG, ENDPOINTS } from "@/utils/constants";
 
-
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.USUARIOS}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock ? `${BASE_URL}/usuarios` : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.USUARIOS}`;
 
 function getHeaders() {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token && !useMock ? { Authorization: `Bearer ${token}` } : {}), 
+    // 🔹 En mock no necesitas Authorization
   };
 }
 
@@ -20,7 +21,7 @@ function normalizeUser(u: any) {
     email: u.email,
     activo: u.activo ?? true,
     idRol: u.idRol ?? u.id_rol ?? u.rolId ?? u.rol?.id ?? "",
-    rolNombre: u.rol?.nombre ?? null,
+    rolNombre: u.rol?.nombre ?? u.role ?? null, // 🔹 En mock usamos "role"
   };
 }
 
@@ -47,11 +48,8 @@ export async function createUser(data: any) {
     email: data.email,
     idRol: Number(data.idRol),
     activo: data.activo,
+    password: data.contrasena // 🔹 En mock usamos "password"
   };
-
-  if (data.contrasena) {
-    payload.contrasena = data.contrasena;
-  }
 
   const res = await fetch(API_URL, {
     method: "POST",
@@ -69,11 +67,8 @@ export async function updateUser(id: number, data: any) {
     email: data.email,
     idRol: Number(data.idRol),
     activo: data.activo,
+    password: data.contrasena
   };
-
-  if (data.contrasena) {
-    payload.contrasena = data.contrasena;
-  }
 
   const res = await fetch(`${API_URL}/${id}`, {
     method: "PUT",

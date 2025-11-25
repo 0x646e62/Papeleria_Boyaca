@@ -2,7 +2,9 @@
 import { API_CONFIG, ENDPOINTS } from "@/utils/constants";
 import { Producto } from "@/types";
 
-const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.PRODUCTOS}`;
+const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
+const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
+const API_URL = useMock ? `${BASE_URL}/productos` : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.PRODUCTOS}`;
 
 function normalizeProduct(p: any): Producto {
   return {
@@ -25,6 +27,11 @@ export async function getProducts(): Promise<Producto[]> {
 
 // 🔹 Productos activos
 export async function getActiveProducts(): Promise<Producto[]> {
+  if (useMock) {
+    // 🔹 En mock no existe /activos, filtramos manualmente
+    const all = await getProducts();
+    return all.filter((p) => p.activo);
+  }
   const res = await fetch(`${API_URL}/activos`, { headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
@@ -33,6 +40,11 @@ export async function getActiveProducts(): Promise<Producto[]> {
 
 // 🔹 Productos por categoría
 export async function getProductsByCategory(idCategoria: number): Promise<Producto[]> {
+  if (useMock) {
+    // 🔹 En mock no existe /categoria/:id, filtramos manualmente
+    const all = await getProducts();
+    return all.filter((p) => p.idCategoria === idCategoria);
+  }
   const res = await fetch(`${API_URL}/categoria/${idCategoria}`, { headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
@@ -41,6 +53,10 @@ export async function getProductsByCategory(idCategoria: number): Promise<Produc
 
 // 🔹 Productos activos por categoría
 export async function getActiveProductsByCategory(idCategoria: number): Promise<Producto[]> {
+  if (useMock) {
+    const all = await getActiveProducts();
+    return all.filter((p) => p.idCategoria === idCategoria);
+  }
   const res = await fetch(`${API_URL}/activos/categoria/${idCategoria}`, { headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();

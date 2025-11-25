@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { Icon } from "@/ui/icons";
@@ -22,11 +22,10 @@ export function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setLoading(true);
 
     try {
-      // Usar authService para login
+      // 🔹 authService decide si usa backend real o mock según VITE_USE_MOCK
       await authService.login({
         email: form.email,
         password: form.password
@@ -37,12 +36,14 @@ export function Login() {
       // Limpiar formulario
       setForm({ email: "", password: "" });
 
-      // Navegar según el rol
+      // 🔹 Obtener usuario desde localStorage (mock o real)
       const user = authService.getCurrentUser();
-      if (user?.role === 'ADMIN') {
-        setTimeout(() => navigate("/admin"), 1000);
+
+      // 🔹 Navegar según rol
+      if (user?.role === "ADMIN") {
+        navigate("/admin"); // ir directo al panel admin
       } else {
-        setTimeout(() => navigate("/"), 1000);
+        navigate("/"); // ir directo al home
       }
 
     } catch (err: any) {
