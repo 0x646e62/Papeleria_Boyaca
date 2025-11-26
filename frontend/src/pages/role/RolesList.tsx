@@ -18,7 +18,7 @@ export default function RolesList() {
 
   // UI controls
   const [search, setSearch] = useState("");
-  const [orderBy, setOrderBy] = useState<"nombre" | "id">("nombre"); // "id" se usa como código
+  const [orderBy, setOrderBy] = useState<"nombre" | "id">("id"); // "id" se usa como código
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
   const pageSize = 10;

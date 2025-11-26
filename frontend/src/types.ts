@@ -10,16 +10,17 @@ export interface Categoria {
 
 // Productos
 export interface Producto {
-  id: number;                    // idProducto en backend
+  id: number;
   nombre: string;
   descripcion?: string;
   precio: number;
   stock?: number;
-  imagen?: string;            // campo real en backend
+  imagenUrl: string;   // 👈 usar imagenUrl, igual que backend
   activo?: boolean;
-  idCategoria: number;           // relación con categoría
+  idCategoria: number;
   fechaCreacion?: string | null;
 }
+
 
 // Carrito
 export interface CartItem {

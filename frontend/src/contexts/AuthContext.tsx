@@ -3,7 +3,7 @@
 // ========================================
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, LoginCredentials } from '../types';
+import { User, LoginCredentials } from '../types/index';
 import { authService } from '../services';
 
 interface AuthContextType {

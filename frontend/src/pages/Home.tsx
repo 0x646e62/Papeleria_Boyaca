@@ -100,7 +100,7 @@ const Home = () => {
                   id={p.id}
                   nombre={p.nombre}
                   precio={p.precio}
-                  imagen={p.imagen}
+                  imagenUrl={p.imagenUrl}
                   onAddToCart={() => {
                     addToCart(p);
                     setCartOpen(true); // 🔹 abre el sidebar al agregar

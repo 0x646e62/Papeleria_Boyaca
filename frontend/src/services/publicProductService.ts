@@ -10,16 +10,27 @@ function normalizeProduct(p: any): Producto {
   return {
     id: p.idProducto ?? p.id,
     nombre: p.nombre,
+    descripcion: p.descripcion ?? "",
     precio: Number(p.precio),
-    imagen: p.imagenUrl ?? "https://via.placeholder.com/400",
+    stock: Number(p.stock ?? 0),
+    imagenUrl: p.imagenUrl ?? "https://via.placeholder.com/400",
     activo: p.activo ?? true,
-    idCategoria: p.idCategoria,
+    idCategoria: p.idCategoria ?? p.id_categoria, // 👈 aseguramos compatibilidad
+    fechaCreacion: p.fechaCreacion ?? null,
+  };
+}
+
+function getHeaders() {
+  const token = localStorage.getItem("papeleria_token"); // 👈 tu clave en AUTH_CONFIG
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
 // 🔹 Todos los productos
 export async function getProducts(): Promise<Producto[]> {
-  const res = await fetch(API_URL, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(API_URL, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeProduct) : [];
@@ -28,11 +39,10 @@ export async function getProducts(): Promise<Producto[]> {
 // 🔹 Productos activos
 export async function getActiveProducts(): Promise<Producto[]> {
   if (useMock) {
-    // 🔹 En mock no existe /activos, filtramos manualmente
     const all = await getProducts();
     return all.filter((p) => p.activo);
   }
-  const res = await fetch(`${API_URL}/activos`, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(`${API_URL}/activos`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeProduct) : [];
@@ -41,11 +51,10 @@ export async function getActiveProducts(): Promise<Producto[]> {
 // 🔹 Productos por categoría
 export async function getProductsByCategory(idCategoria: number): Promise<Producto[]> {
   if (useMock) {
-    // 🔹 En mock no existe /categoria/:id, filtramos manualmente
     const all = await getProducts();
     return all.filter((p) => p.idCategoria === idCategoria);
   }
-  const res = await fetch(`${API_URL}/categoria/${idCategoria}`, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(`${API_URL}/categoria/${idCategoria}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeProduct) : [];
@@ -57,8 +66,9 @@ export async function getActiveProductsByCategory(idCategoria: number): Promise<
     const all = await getActiveProducts();
     return all.filter((p) => p.idCategoria === idCategoria);
   }
-  const res = await fetch(`${API_URL}/activos/categoria/${idCategoria}`, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(`${API_URL}/activos/categoria/${idCategoria}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeProduct) : [];
 }
+

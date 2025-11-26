@@ -29,7 +29,7 @@ export function Login() {
       await authService.login({
         email: form.email,
         password: form.password
-      });
+      }); 
 
       toast.success("🎉 Inicio de sesión exitoso");
 
@@ -43,7 +43,7 @@ export function Login() {
       if (user?.role === "ADMIN") {
         navigate("/admin"); // ir directo al panel admin
       } else {
-        navigate("/"); // ir directo al home
+        navigate("/perfil"); // ir directo a perfil cliente
       }
 
     } catch (err: any) {

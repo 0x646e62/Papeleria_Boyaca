@@ -25,6 +25,7 @@ import ProductFormPage from "./pages/products/ProductFormPage";
 import CatalogPage from "./pages/catalog/CatalogPage";
 import CartPage from "./pages/CartPage";       // 🛒 Carrito
 import CheckoutPage from "./pages/CheckoutPage"; // 💳 Checkout (opcional)
+import PerfilClientePage from "./pages/PerfilClientePage";
 
 function App() {
   return (
@@ -46,6 +47,9 @@ function App() {
 
           {/* 💳 Checkout */}
           <Route path="checkout" element={<CheckoutPage />} />
+
+          {/* 👤 Perfil Cliente */}
+          <Route path="perfil" element={<PerfilClientePage />} />
         </Route>
 
         {/* 🔐 Admin Dashboard */}

@@ -14,10 +14,13 @@ export default function ProductsList() {
 
   // Controles de UI
   const [search, setSearch] = useState("");
-  const [orderBy, setOrderBy] = useState<"nombre" | "precio" | "stock" | "id">("nombre");
+  const [orderBy, setOrderBy] = useState<"nombre" | "precio" | "stock" | "id">("id");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
   const pageSize = 10;
+
+  // Estado para modal de imagen
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([getProducts(), getCategories()])
@@ -67,7 +70,7 @@ export default function ProductsList() {
     return map;
   }, [categories]);
 
-  // 🔎 Filtro
+  // Filtro
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     if (!q) return products;
@@ -85,7 +88,7 @@ export default function ProductsList() {
     });
   }, [products, search, categoriaNombrePorId]);
 
-  // 🔽 Orden
+  // Orden
   const sorted = useMemo(() => {
     const arr = [...filtered];
     arr.sort((a, b) => {
@@ -116,11 +119,12 @@ export default function ProductsList() {
     return arr;
   }, [filtered, orderBy, orderDir]);
 
+  // Reset de página al cambiar filtros/orden
   useEffect(() => {
     setPage(1);
   }, [search, orderBy, orderDir]);
 
-  // 📄 Paginación
+  // Paginación
   const totalPages = Math.ceil(sorted.length / pageSize) || 1;
   const paginated = useMemo(
     () => sorted.slice((page - 1) * pageSize, page * pageSize),
@@ -189,6 +193,7 @@ export default function ProductsList() {
               <th className="py-3 px-4 text-left">Nombre</th>
               <th className="py-3 px-4 text-left">Precio</th>
               <th className="py-3 px-4 text-left">Stock</th>
+              <th className="py-3 px-4 text-left">Imagen</th>
               <th className="py-3 px-4 text-left">Categoría</th>
               <th className="py-3 px-4 text-left">Estado</th>
               <th className="py-3 px-4 text-center">Acciones</th>
@@ -197,7 +202,7 @@ export default function ProductsList() {
           <tbody>
             {paginated.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-4 text-gray-500 italic">
+                <td colSpan={8} className="text-center py-4 text-gray-500 italic">
                   No hay productos registrados.
                 </td>
               </tr>
@@ -215,6 +220,17 @@ export default function ProductsList() {
                     <td className="py-3 px-4 font-medium">{p.nombre}</td>
                     <td className="py-3 px-4">$ {p.precio.toFixed(2)}</td>
                     <td className="py-3 px-4">{p.stock ?? 0}</td>
+                    <td className="py-3 px-4">
+                      <img
+                        src={p.imagenUrl || "https://placehold.co/60x60"}
+                        alt={p.nombre}
+                        className="h-12 w-12 object-cover rounded cursor-pointer"
+                        onClick={() => setSelectedImage(p.imagenUrl || "")}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/assets/placeholder.png";
+                        }}
+                      />
+                    </td>
                     <td className="py-3 px-4">{categoriaNombre}</td>
                     <td className="py-3 px-4">
                       {p.activo ? (
@@ -269,6 +285,36 @@ export default function ProductsList() {
           Siguiente <Icon name="chevronRight" />
         </button>
       </div>
+
+      {/* Modal de imagen */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div
+            className="bg-white p-4 rounded shadow-lg max-w-[90vw] max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={selectedImage}
+              alt="Vista ampliada"
+              className="max-h-[80vh] max-w-[80vw] object-contain"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = "/assets/placeholder.png";
+              }}
+            />
+            <div className="mt-4 flex justify-end">
+              <button
+                className="px-4 py-2 bg-turquoise text-white rounded hover:bg-coral transition"
+                onClick={() => setSelectedImage(null)}
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

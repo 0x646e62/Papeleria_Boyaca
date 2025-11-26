@@ -1,27 +1,32 @@
+// src/components/CategoryCard.tsx
 import { Link } from "react-router-dom";
-import { Card } from "./ui/card";
 
-interface CategoryCardProps {
+export function CategoryCard({
+  title,
+  image,
+  link,
+}: {
   title: string;
   image: string;
   link: string;
-}
-
-export const CategoryCard = ({ title, image, link }: CategoryCardProps) => {
+}) {
   return (
-    <Link to={link}>
-      <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group">
-        <div className="aspect-square overflow-hidden bg-muted">
+    <Link to={link} className="group block">
+      <div className="bg-whitepure border border-gray-200 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
+        <div className="aspect-square flex items-center justify-center bg-whitepure border-b border-gray-100">
           <img
-            src={image}
-            alt={title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            src={image || "/assets/categorias/default.jpg"}
+            alt={`Categoría ${title}`}
+            className="max-w-full max-h-full object-contain"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/assets/categorias/default.jpg";
+            }}
           />
         </div>
-        <div className="p-4 text-center">
-          <h3 className="font-semibold text-foreground">{title}</h3>
+        <div className="p-3">
+          <h4 className="text-sm font-medium text-charcoal line-clamp-2">{title}</h4>
         </div>
-      </Card>
+      </div>
     </Link>
   );
-};
+}

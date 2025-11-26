@@ -12,17 +12,15 @@ export const ProtectedRoute = ({ requiredRole, children }: ProtectedRouteProps) 
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) {
-    return <div className="flex items-center justify-center h-screen">Cargando...</div>;
-  }
-
-  if (!user) {
+  // 🔹 Mientras loading es true, no bloquees el renderizado
+  if (!user && !loading) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && user.role !== requiredRole) {
+  if (requiredRole && user && user.role !== requiredRole) {
     return <Navigate to="/unauthorized" replace />;
   }
 
   return <>{children}</>;
 };
+

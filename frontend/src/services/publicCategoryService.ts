@@ -20,10 +20,18 @@ function normalizeCategory(c: any): Categoria {
     imagen: categoryImages[id] ?? "/assets/categorias/default.jpg",
   };
 }
+function getHeaders() {
+  const token = localStorage.getItem("papeleria_token"); // 👈 tu clave en AUTH_CONFIG
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 
 // 🔹 Listar todas las categorías
 export async function getPublicCategories(): Promise<Categoria[]> {
-  const res = await fetch(API_URL, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(API_URL, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeCategory) : [];
@@ -31,7 +39,7 @@ export async function getPublicCategories(): Promise<Categoria[]> {
 
 // 🔹 Obtener categoría por ID
 export async function getPublicCategory(id: number): Promise<Categoria> {
-  const res = await fetch(`${API_URL}/${id}`, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(`${API_URL}/${id}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   return normalizeCategory(await res.json());
 }
@@ -42,7 +50,7 @@ export async function getActiveCategories(): Promise<Categoria[]> {
     const all = await getPublicCategories();
     return all.filter((c) => c.activo);
   }
-  const res = await fetch(`${API_URL}/activas`, { headers: { "Content-Type": "application/json" } });
+  const res = await fetch(`${API_URL}/activas`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
   return Array.isArray(data) ? data.map(normalizeCategory) : [];

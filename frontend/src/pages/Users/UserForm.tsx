@@ -42,21 +42,14 @@ export function UserForm({
 
   useEffect(() => {
     if (defaultValues) {
-      const safeIdRol =
-        defaultValues.idRol ??
-        defaultValues.rolId ??
-        defaultValues.rol?.id ??
-        defaultValues.id_rol ??
-        "";
       setForm({
         nombre: defaultValues.nombre ?? "",
         email: defaultValues.email ?? "",
-        contrasena: "",
-        idRol: String(safeIdRol),
+        contrasena: "", // nunca traemos la contraseña
+        idRol: String(defaultValues.idRol ?? ""),
         activo: Boolean(defaultValues.activo),
       });
     } else {
-      // modo nuevo usuario
       setForm({
         nombre: "",
         email: "",
@@ -86,6 +79,7 @@ export function UserForm({
     if (!payload.contrasena) {
       delete payload.contrasena; // no enviar contraseña vacía en edición
     }
+    delete payload.id; // 🔹 nunca enviar id en creación
     onSubmit(payload);
   };
 
@@ -122,7 +116,7 @@ export function UserForm({
           />
         </div>
 
-        {/* Contraseña en creación */}
+        {/* Contraseña solo en creación */}
         {!defaultValues && (
           <div>
             <label className="block text-sm font-semibold mb-1 text-[var(--color-charcoal)]">

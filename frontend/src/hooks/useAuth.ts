@@ -8,11 +8,13 @@ interface UserToken {
   exp: number;
 }
 
-function mapRole(role: string | number | undefined): "ADMIN" | "CLIENTE" {
+/**
+ * Normaliza roles de token/localStorage a "ADMIN" / "CLIENTE"
+ */
+function mapRole(role?: string | number): "ADMIN" | "CLIENTE" {
   if (!role) return "CLIENTE";
   const normalized = String(role).toUpperCase();
-  if (normalized === "1" || normalized.includes("ADMIN")) return "ADMIN";
-  return "CLIENTE";
+  return normalized === "ADMIN" ? "ADMIN" : "CLIENTE";
 }
 
 export function useAuth() {
@@ -20,63 +22,55 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const tokenKey = AUTH_CONFIG.TOKEN_KEY; // clave donde authService guarda el token
-    const userKey = AUTH_CONFIG.USER_KEY;   // clave donde authService guarda el usuario
-    const token = localStorage.getItem(tokenKey);
+    function syncAuth() {
+      const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+      const userStr = localStorage.getItem(AUTH_CONFIG.USER_KEY);
 
-    // Si no hay token, intenta leer usuario directo (mock/real)
-    if (!token) {
-      const storedUser = localStorage.getItem(userKey);
-      if (storedUser) {
+      if (token) {
         try {
-          const u = JSON.parse(storedUser);
-          setUser({ sub: u.email ?? u.id ?? "", role: mapRole(u.role) });
+          const decoded = jwtDecode<UserToken>(token);
+          if (decoded.exp * 1000 > Date.now()) {
+            const roleValue = decoded.role ?? (userStr ? JSON.parse(userStr).role : undefined);
+            setUser({ sub: decoded.sub, role: mapRole(roleValue) });
+            setLoading(false); // ✅ ya resolvió
+            return;
+          }
         } catch {
-          localStorage.removeItem(userKey);
-          setUser(null);
+          // fallback abajo
         }
       }
-      setLoading(false);
-      return;
-    }
 
-    try {
-      const decoded = jwtDecode<UserToken>(token);
-
-      // Validar expiración
-      if (decoded.exp * 1000 > Date.now()) {
-        setUser({
-          sub: decoded.sub,
-          role: mapRole(decoded.role),
-        });
-      } else {
-        localStorage.removeItem(tokenKey);
-        localStorage.removeItem(userKey);
-      }
-    } catch {
-      // Fallback: si el token no decodifica, usar el usuario guardado
-      const storedUser = localStorage.getItem(userKey);
-      if (storedUser) {
+      if (userStr) {
         try {
-          const u = JSON.parse(storedUser);
+          const u = JSON.parse(userStr);
           setUser({ sub: u.email ?? u.id ?? "", role: mapRole(u.role) });
         } catch {
-          localStorage.removeItem(userKey);
           setUser(null);
         }
       } else {
-        localStorage.removeItem(tokenKey);
+        setUser(null);
       }
+
+      setLoading(false); // ✅ siempre cerrar carga
     }
 
-    setLoading(false);
+    // Inicializar
+    syncAuth();
+
+    // Escuchar cambios de sesión
+    window.addEventListener("auth-changed", syncAuth);
+    return () => window.removeEventListener("auth-changed", syncAuth);
   }, []);
 
   const logout = () => {
     localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
     localStorage.removeItem(AUTH_CONFIG.USER_KEY);
     localStorage.removeItem(AUTH_CONFIG.TOKEN_EXPIRY_KEY);
+
     setUser(null);
+    setLoading(false);
+
+    window.dispatchEvent(new Event("auth-changed"));
     window.location.href = "/login";
   };
 

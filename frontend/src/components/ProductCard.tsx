@@ -2,11 +2,11 @@ import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Producto } from "@/types";
 
-interface ProductCardProps extends Pick<Producto, "id" | "nombre" | "precio" | "imagen"> {
+interface ProductCardProps extends Pick<Producto, "id" | "nombre" | "precio" | "imagenUrl"> {
   onAddToCart?: () => void;
 }
 
-export const ProductCard = ({ nombre, precio, imagen, onAddToCart }: ProductCardProps) => {
+export const ProductCard = ({ nombre, precio, imagenUrl, onAddToCart }: ProductCardProps) => {
   const formattedPrice = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
@@ -14,13 +14,18 @@ export const ProductCard = ({ nombre, precio, imagen, onAddToCart }: ProductCard
   }).format(precio);
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-      {/* Imagen con proporción cuadrada, centrada y sin deformación */}
-      <div className="aspect-square flex items-center justify-center bg-lightgray">
+    <Card
+      className="bg-whitepure border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+    >
+      {/* Imagen en fondo blanco con borde sutil */}
+      <div className="aspect-square flex items-center justify-center bg-whitepure border-b border-gray-100">
         <img
-          src={imagen || "https://via.placeholder.com/400"}
+          src={imagenUrl || "/assets/placeholder.png"}
           alt={`Imagen de ${nombre}`}
           className="max-w-full max-h-full object-contain"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = "/assets/placeholder.png";
+          }}
         />
       </div>
 

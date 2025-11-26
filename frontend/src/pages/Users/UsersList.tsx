@@ -19,7 +19,7 @@ export default function UsersList() {
 
   // Controles de UI
   const [search, setSearch] = useState("");
-  const [orderBy, setOrderBy] = useState<"nombre" | "id">("nombre");
+  const [orderBy, setOrderBy] = useState<"nombre" | "id">("id");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
   const pageSize = 10;

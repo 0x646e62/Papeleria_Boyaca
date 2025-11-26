@@ -1,11 +1,15 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { ProductCard } from "@/components/ProductCard";
-import { getActiveProducts, getActiveProductsByCategory } from "@/services/publicProductService";
+import {
+  getActiveProducts,
+  getActiveProductsByCategory,
+} from "@/services/publicProductService";
 import { getPublicCategories } from "@/services/publicCategoryService";
 import { Producto, Categoria } from "@/types";
 import { categoryImages } from "@/utils/categoryImages";
 import { CategoryCard } from "@/components/CategoryCard";
+import { useCart } from "@/context/CartContext"; // 👈 importar el contexto
 
 export default function CatalogPage() {
   const { idCategoria } = useParams();
@@ -17,16 +21,21 @@ export default function CatalogPage() {
   const [orderBy, setOrderBy] = useState<"nombre" | "precio">("nombre");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
 
+  // 👉 usar el contexto global del carrito
+  const { addToCart } = useCart();
+
+  // 👉 paginación
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 12; // productos por página
+
   useEffect(() => {
     setLoading(true);
     const fetchData = async () => {
       try {
         let data: Producto[] = [];
         if (idCategoria) {
-          // 🔹 traer productos activos de la categoría
           data = await getActiveProductsByCategory(Number(idCategoria));
         } else {
-          // 🔹 traer todos los productos activos
           data = await getActiveProducts();
         }
         setProducts(data);
@@ -55,6 +64,14 @@ export default function CatalogPage() {
     return arr;
   }, [products, orderBy, orderDir]);
 
+  // 👉 productos paginados
+  const totalPages = Math.ceil(sortedProducts.length / pageSize);
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    const end = start + pageSize;
+    return sortedProducts.slice(start, end);
+  }, [sortedProducts, currentPage]);
+
   if (loading) return <p className="p-6">Cargando productos...</p>;
 
   const categoriaNombre =
@@ -68,13 +85,13 @@ export default function CatalogPage() {
           : "Catálogo"}
       </h1>
 
-      {/* Mostrar categorías arriba como navegación */}
+      {/* Categorías como navegación */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 mb-8">
         {categories.map((c) => (
           <CategoryCard
             key={c.id}
             title={c.nombre}
-            image={categoryImages[c.id] || "https://via.placeholder.com/400"}
+            image={categoryImages[c.id] || "/assets/categorias/default.jpg"}
             link={`/catalogo/${c.id}`}
           />
         ))}
@@ -99,19 +116,56 @@ export default function CatalogPage() {
         </button>
       </div>
 
-      {sortedProducts.length === 0 ? (
+      {paginatedProducts.length === 0 ? (
         <p>No se encontraron productos.</p>
       ) : (
         <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {sortedProducts.map((p) => (
+          {paginatedProducts.map((p) => (
             <ProductCard
               key={p.id}
               id={p.id}
               nombre={p.nombre}
               precio={p.precio}
-              imagen={p.imagen}
+              imagenUrl={p.imagenUrl}
+              onAddToCart={() => addToCart(p)}
             />
           ))}
+        </div>
+      )}
+
+      {/* Controles de paginación */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-6">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((p) => p - 1)}
+            className="px-3 py-2 border rounded disabled:opacity-50"
+          >
+            ← Anterior
+          </button>
+
+          {/* Números de página */}
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`px-3 py-2 border rounded ${
+                currentPage === page
+                  ? "bg-turquoise text-white font-bold"
+                  : "bg-white hover:bg-gray-100"
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((p) => p + 1)}
+            className="px-3 py-2 border rounded disabled:opacity-50"
+          >
+            Siguiente →
+          </button>
         </div>
       )}
     </div>

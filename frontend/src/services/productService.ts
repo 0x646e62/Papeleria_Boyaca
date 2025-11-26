@@ -1,4 +1,6 @@
 // src/services/productService.ts
+import { ProductFormValues } from "@/pages/products/ProductForm";
+import { Producto } from "@/types";
 import { API_CONFIG, AUTH_CONFIG, ENDPOINTS } from "@/utils/constants";
 
 const useMock = import.meta.env.VITE_USE_MOCK === "true"; // 🔹 Detectar modo mock
@@ -21,12 +23,13 @@ function normalizeProduct(p: any) {
     descripcion: p.descripcion ?? "",
     precio: Number(p.precio),
     stock: Number(p.stock ?? 0),
-    imagen: p.imagenUrl ?? "",
+    imagenUrl: p.imagenUrl ?? "",   // 👈 ahora usamos imagenUrl, igual que en types.ts y backend
     idCategoria: p.idCategoria,
     activo: p.activo ?? true,
     fechaCreacion: p.fechaCreacion ?? null,
   };
 }
+
 
 // 🔹 Listar productos
 export async function getProducts() {
@@ -44,7 +47,7 @@ export async function getProduct(id: number) {
 }
 
 // 🔹 Crear producto
-export async function createProduct(data: any) {
+export async function createProduct(data: ProductFormValues) {
   const res = await fetch(API_URL, {
     method: "POST",
     headers: getHeaders(),
@@ -54,8 +57,7 @@ export async function createProduct(data: any) {
   return normalizeProduct(await res.json());
 }
 
-// 🔹 Actualizar producto
-export async function updateProduct(id: number, data: any) {
+export async function updateProduct(id: number, data: ProductFormValues) {
   const res = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
     headers: getHeaders(),
@@ -64,6 +66,8 @@ export async function updateProduct(id: number, data: any) {
   if (!res.ok) throw new Error(await res.text());
   return normalizeProduct(await res.json());
 }
+
+
 
 // 🔹 Eliminar producto
 export async function deleteProduct(id: number) {

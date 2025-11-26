@@ -19,7 +19,7 @@ export function ProductForm({
     descripcion: defaultValues?.descripcion ?? "",
     precio: defaultValues?.precio ?? 0,
     stock: defaultValues?.stock ?? 0,
-    imagen: defaultValues?.imagen ?? "",
+    imagenUrl: defaultValues?.imagenUrl ?? "",
     idCategoria: defaultValues?.idCategoria ?? 0,
     activo: defaultValues?.activo ?? true,
   });
@@ -93,8 +93,8 @@ export function ProductForm({
         <label className="block text-sm font-semibold mb-1 text-charcoal">Imagen URL</label>
         <input
           type="text"
-          value={form.imagen ?? ""}
-          onChange={(e) => setForm({ ...form, imagen: e.target.value })}
+          value={form.imagenUrl ?? ""}
+          onChange={(e) => setForm({ ...form, imagenUrl: e.target.value })}
           className="w-full border rounded-xl p-3 focus:ring-2 focus:ring-turquoise outline-none"
         />
       </div>
