@@ -28,7 +28,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser
 @DisplayName("Tests Unitarios - CategoriaController")
 class CategoriaControllerTest {
 
@@ -42,6 +41,7 @@ class CategoriaControllerTest {
     private CategoriaService categoriaService;
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe crear una categoría y retornar 201")
     void testCrear_DebeRetornar201() throws Exception {
         Categoria categoria = Categoria.builder()
@@ -69,6 +69,7 @@ class CategoriaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar una categoría y retornar 200")
     void testActualizar_DebeRetornar200() throws Exception {
         Categoria categoriaActualizada = Categoria.builder()
@@ -139,6 +140,7 @@ class CategoriaControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe eliminar una categoría y retornar 204")
     void testEliminar_DebeRetornar204() throws Exception {
         doNothing().when(categoriaService).eliminar(1);

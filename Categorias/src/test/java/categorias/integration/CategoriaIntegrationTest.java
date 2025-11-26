@@ -21,7 +21,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-@WithMockUser
 @DisplayName("Tests de Integración - API Categorias")
 class CategoriaIntegrationTest {
 
@@ -32,6 +31,7 @@ class CategoriaIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe crear una categoría y retornarla con ID")
     void testCrearCategoria() throws Exception {
         Categoria categoria = Categoria.builder()
@@ -50,6 +50,7 @@ class CategoriaIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar una categoría existente")
     void testActualizarCategoria() throws Exception {
         // Crear primero
@@ -83,6 +84,7 @@ class CategoriaIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe obtener una categoría por ID")
     void testObtenerCategoriaPorId() throws Exception {
         // Crear primero
@@ -111,6 +113,7 @@ class CategoriaIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe listar todas las categorías")
     void testListarTodasLasCategorias() throws Exception {
         // Crear dos categorías
@@ -135,6 +138,7 @@ class CategoriaIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe listar solo categorías activas")
     void testListarCategoriasActivas() throws Exception {
         // Crear categoría activa
@@ -156,6 +160,7 @@ class CategoriaIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe eliminar una categoría existente")
     void testEliminarCategoria() throws Exception {
         // Crear primero
