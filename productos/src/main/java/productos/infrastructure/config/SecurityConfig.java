@@ -56,11 +56,8 @@ public class SecurityConfig {
                 // Permitir acceso a actuator/health para health checks
                 .requestMatchers("/actuator/health").permitAll()
 
-                // Endpoints públicos para catálogo
-                .requestMatchers(HttpMethod.GET, "/api/productos/activos").permitAll()
-
-                // GET: Cualquier usuario autenticado puede consultar otros productos
-                .requestMatchers(HttpMethod.GET, "/api/productos/**").authenticated()
+                // GET: Endpoints públicos para consulta de catálogo
+                .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
 
                 // POST/PUT/DELETE: Solo ADMIN puede modificar productos
                 .requestMatchers(HttpMethod.POST, "/api/productos/**").hasAuthority("ROLE_ADMIN")

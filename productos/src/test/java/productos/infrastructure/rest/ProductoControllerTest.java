@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ProductoController.class)
 @Import({JwtConfig.class, JwtTokenValidator.class, JwtAuthenticationFilter.class, SecurityConfig.class})
 @ActiveProfiles("test")
-@WithMockUser(username = "test-user", roles = {"USER"})
 @DisplayName("Tests Unitarios - ProductoController")
 class ProductoControllerTest {
 
@@ -63,6 +62,7 @@ class ProductoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe crear un producto y retornar 201")
     void testCrearProducto_DebeRetornar201() throws Exception {
         when(productoService.crear(any(Producto.class))).thenReturn(productoTest);
@@ -78,6 +78,7 @@ class ProductoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar un producto y retornar 200")
     void testActualizarProducto_DebeRetornar200() throws Exception {
         Producto productoActualizado = Producto.builder()
@@ -163,6 +164,7 @@ class ProductoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar stock y retornar 200")
     void testActualizarStock_DebeRetornar200() throws Exception {
         Producto productoConNuevoStock = Producto.builder()
@@ -186,6 +188,7 @@ class ProductoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe eliminar producto y retornar 204")
     void testEliminarProducto_DebeRetornar204() throws Exception {
         mockMvc.perform(delete("/api/productos/1"))

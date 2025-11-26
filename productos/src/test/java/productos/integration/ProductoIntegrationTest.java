@@ -24,7 +24,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = "test-user", roles = {"USER"})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @DisplayName("Tests de Integración - API Productos")
 class ProductoIntegrationTest {
@@ -53,6 +52,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe crear un producto correctamente")
     void testCrearProducto_FlujoCorrecto() throws Exception {
         mockMvc.perform(post("/api/productos")
@@ -67,6 +67,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe listar todos los productos")
     void testListarTodosLosProductos() throws Exception {
         Producto producto1 = Producto.builder()
@@ -100,6 +101,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe obtener un producto por ID")
     void testObtenerProductoPorId() throws Exception {
         String response = mockMvc.perform(post("/api/productos")
@@ -117,6 +119,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar un producto existente")
     void testActualizarProducto() throws Exception {
         String response = mockMvc.perform(post("/api/productos")
@@ -138,6 +141,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe eliminar un producto")
     void testEliminarProducto() throws Exception {
         String response = mockMvc.perform(post("/api/productos")
@@ -155,6 +159,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe filtrar productos activos")
     void testFiltrarProductosActivos() throws Exception {
         Producto producto1 = Producto.builder()
@@ -177,6 +182,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe filtrar productos por categoría")
     void testFiltrarProductosPorCategoria() throws Exception {
         Producto producto1 = Producto.builder()
@@ -211,6 +217,7 @@ class ProductoIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("Debe actualizar stock de producto")
     void testActualizarStock() throws Exception {
         String response = mockMvc.perform(post("/api/productos")
