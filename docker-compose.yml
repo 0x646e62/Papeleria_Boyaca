@@ -310,9 +310,11 @@ services:
     build:
       context: ./qa-n8n
       dockerfile: Dockerfile
+    ports:
+      - "8088:8088"
     environment:
       - PORT=8088
-      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_WEBHOOK_URL=https://n8n.646e62.online/webhook-test/
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - AUTH_API_URL=http://api-gateway:8080/api/auth
