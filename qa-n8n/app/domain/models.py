@@ -71,3 +71,37 @@ class NotificacionRespuesta(BaseModel):
                 "mensaje": "Enviado a n8n correctamente"
             }
         }
+
+
+class ActualizacionEstado(BaseModel):
+    idPedido: int = Field(..., gt=0)
+    estado: str
+
+    @field_validator('estado')
+    @classmethod
+    def validar_estado(cls, v: str) -> str:
+        estados_validos = ['PENDIENTE', 'PROCESANDO', 'ENVIADO', 'ENTREGADO', 'CANCELADO']
+        if v.upper() not in estados_validos:
+            raise ValueError(f'Estado debe ser uno de: {", ".join(estados_validos)}')
+        return v.upper()
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "idPedido": 1,
+                "estado": "ENVIADO"
+            }
+        }
+
+
+class ActualizacionRespuesta(BaseModel):
+    status: str
+    mensaje: str
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "status": "ok",
+                "mensaje": "Estado actualizado correctamente"
+            }
+        }
