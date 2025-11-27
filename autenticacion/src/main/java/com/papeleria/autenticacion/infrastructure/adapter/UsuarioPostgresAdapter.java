@@ -129,4 +129,29 @@ public class UsuarioPostgresAdapter {
             return Optional.empty();
         }
     }
+
+    public Optional<Integer> getIdUsuarioByEmail(String email) {
+        try {
+            System.out.printf("🔍 [getIdUsuarioByEmail] Consultando ID para: %s%n", email);
+            String response = client.get()
+                    .uri("/email/{email}", email)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();
+
+            System.out.printf("✅ [getIdUsuarioByEmail] Respuesta recibida: %s%n", response);
+            JSONObject json = new JSONObject(response);
+            int idUsuario = json.getInt("id");
+            System.out.printf("✅ [getIdUsuarioByEmail] idUsuario extraído: %d%n", idUsuario);
+            return Optional.of(idUsuario);
+
+        } catch (WebClientResponseException.NotFound e) {
+            System.out.println("⚠️ [getIdUsuarioByEmail] Usuario no encontrado (404)");
+            return Optional.empty();
+        } catch (Exception e) {
+            System.err.printf("❌ [getIdUsuarioByEmail] ERROR: %s%n", e.getMessage());
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
 }

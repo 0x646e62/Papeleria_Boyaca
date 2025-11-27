@@ -51,25 +51,28 @@ public class AuthController {
             loginUseCase.execute(request.getEmail(), request.getPassword());
             System.out.println("✅ [AuthController] Credenciales válidas en Supabase.");
 
-            // 2️⃣ Obtener rol desde QA-Usuarios
+            // 2️⃣ Obtener rol e ID de usuario desde QA-Usuarios
             int idRol = usuarioAdapter.getRolByEmail(request.getEmail()).orElse(2);
+            int idUsuario = usuarioAdapter.getIdUsuarioByEmail(request.getEmail()).orElse(0);
             String roleName = (idRol == 1) ? "ADMIN" : "CLIENTE";
 
             // 3️⃣ Crear claims personalizados
             Map<String, Object> claims = Map.of(
                     "rol", roleName,
-                    "email", request.getEmail()
+                    "email", request.getEmail(),
+                    "idUsuario", idUsuario
             );
 
             // 4️⃣ Generar token local con claims
             String token = jwtUtils.generateJwtToken(request.getEmail(), claims);
-            System.out.printf("✅ [AuthController] Token generado con rol: %s%n", roleName);
+            System.out.printf("✅ [AuthController] Token generado con rol: %s, idUsuario: %d%n", roleName, idUsuario);
 
             // 5️⃣ Respuesta al frontend
             return ResponseEntity.ok(Map.of(
                     "token", token,
                     "rol", roleName,
-                    "email", request.getEmail()
+                    "email", request.getEmail(),
+                    "idUsuario", idUsuario
             ));
 
         } catch (RuntimeException e) {
