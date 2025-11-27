@@ -3,9 +3,9 @@ Rutas API - Capa de Infraestructura
 Define los endpoints REST de la aplicación
 """
 from fastapi import APIRouter, Depends, HTTPException, status
-from app.domain.models import PedidoNotificacion, NotificacionRespuesta
-from app.application.services import NotificacionService
-from app.infrastructure.api.dependencies import get_notificacion_service
+from app.domain.models import PedidoNotificacion, NotificacionRespuesta, ActualizacionEstado, ActualizacionRespuesta
+from app.application.services import NotificacionService, ActualizacionService
+from app.infrastructure.api.dependencies import get_notificacion_service, get_actualizacion_service
 
 
 router = APIRouter(
@@ -61,6 +61,38 @@ async def notificar_pedido(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error al enviar notificación: {str(e)}"
+        )
+
+
+@router.post(
+    "/actualizar-pedido",
+    response_model=ActualizacionRespuesta,
+    status_code=status.HTTP_200_OK,
+    summary="Actualizar estado de pedido",
+    description="""
+    Recibe una actualización de estado desde n8n y la envía al servicio de Pedidos.
+
+    Este endpoint se autentica automáticamente como ADMIN y actualiza el pedido.
+    """
+)
+async def actualizar_pedido(
+    actualizacion: ActualizacionEstado,
+    servicio: ActualizacionService = Depends(get_actualizacion_service)
+) -> ActualizacionRespuesta:
+    try:
+        resultado = await servicio.actualizar_estado_pedido(actualizacion)
+        return resultado
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error de configuración: {str(e)}"
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error al actualizar pedido: {str(e)}"
         )
 
 
