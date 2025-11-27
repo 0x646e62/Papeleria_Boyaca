@@ -1,0 +1,13 @@
+# FastAPI y servidor
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Cliente HTTP asíncrono
+httpx==0.28.1
+
+# Validación de datos
+pydantic==2.10.5
+pydantic-settings==2.7.1
+
+# Utilidades
+python-dotenv==1.0.1
