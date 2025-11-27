@@ -26,4 +26,4 @@ def get_notificacion_service() -> NotificacionService:
 def get_actualizacion_service() -> ActualizacionService:
     auth_adapter = get_auth_adapter()
     pedidos_adapter = get_pedidos_adapter()
-    return ActualizacionService(auth=auth_adapter, pedidos=pedidos_adapter)
+    return ActualizacionService(auth_adapter=auth_adapter, pedidos_adapter=pedidos_adapter)
