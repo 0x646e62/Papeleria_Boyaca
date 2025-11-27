@@ -26,9 +26,6 @@ public class PedidoEnriquecido {
     @Schema(description = "Nombre del usuario", example = "Juan Pérez")
     private String usuarioNombre;
 
-    @Schema(description = "Teléfono del usuario", example = "573001234567")
-    private String usuarioTelefono;
-
     @Schema(description = "Total del pedido", example = "150000.00")
     private BigDecimal total;
 

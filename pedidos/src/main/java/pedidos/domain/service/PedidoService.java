@@ -155,7 +155,6 @@ public class PedidoService {
             .idPedido((Integer) pedidoData.get("id_pedido"))
             .idUsuario((Integer) pedidoData.get("id_usuario"))
             .usuarioNombre((String) pedidoData.get("usuario_nombre"))
-            .usuarioTelefono((String) pedidoData.get("usuario_telefono"))
             .total((BigDecimal) pedidoData.get("total"))
             .estado((String) pedidoData.get("estado"))
             .activo((Boolean) pedidoData.get("activo"))

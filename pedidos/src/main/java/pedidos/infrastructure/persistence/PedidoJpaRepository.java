@@ -16,14 +16,14 @@ public interface PedidoJpaRepository extends JpaRepository<PedidoEntity, Integer
     List<PedidoEntity> findByActivoAndIdUsuario(Boolean activo, Integer idUsuario);
 
     @Query(value = "SELECT p.id_pedido, p.id_usuario, p.total, p.estado, p.activo, p.fecha_creacion, " +
-           "u.nombre as usuario_nombre, u.telefono as usuario_telefono " +
+           "u.nombre as usuario_nombre " +
            "FROM ms_pedidos.pedidos p " +
            "LEFT JOIN usuarios_service.usuarios u ON p.id_usuario = u.id_usuario " +
            "WHERE p.id_pedido = :idPedido", nativeQuery = true)
     Map<String, Object> findPedidoEnriquecidoById(@Param("idPedido") Integer idPedido);
 
     @Query(value = "SELECT p.id_pedido, p.id_usuario, p.total, p.estado, p.activo, p.fecha_creacion, " +
-           "u.nombre as usuario_nombre, u.telefono as usuario_telefono " +
+           "u.nombre as usuario_nombre " +
            "FROM ms_pedidos.pedidos p " +
            "LEFT JOIN usuarios_service.usuarios u ON p.id_usuario = u.id_usuario " +
            "ORDER BY p.fecha_creacion DESC", nativeQuery = true)
