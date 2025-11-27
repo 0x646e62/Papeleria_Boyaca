@@ -26,6 +26,8 @@ services:
       - USUARIOS_PORT=8086
       - ROLES_HOST=roles
       - ROLES_PORT=8087
+      - QA_N8N_HOST=qa-n8n
+      - QA_N8N_PORT=8088
     networks:
       - papeleria-network
     depends_on:
@@ -36,6 +38,7 @@ services:
       - autenticacion
       - usuarios
       - roles
+      - qa-n8n
     restart: unless-stopped
     healthcheck:
       test:
@@ -297,6 +300,32 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+
+  # ==========================================
+  # MICROSERVICIO: QA-N8N (Notificaciones)
+  # ==========================================
+  qa-n8n:
+    image: papeleria-boyaca/qa-n8n:latest
+    container_name: papeleria-qa-n8n
+    build:
+      context: ./qa-n8n
+      dockerfile: Dockerfile
+    environment:
+      - PORT=8088
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+    networks:
+      - papeleria-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import httpx; httpx.get('http://localhost:8088/api/n8n/health')\" || exit 1"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
   # ==========================================
   # FRONTEND - Panel de Monitoreo (TEMPORALMENTE DESHABILITADO)
