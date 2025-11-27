@@ -1,5 +1,5 @@
-from app.domain.models import PedidoNotificacion, NotificacionRespuesta
-from app.domain.ports import NotificadorPort
+from app.domain.models import PedidoNotificacion, NotificacionRespuesta, ActualizacionEstado, ActualizacionRespuesta
+from app.domain.ports import NotificadorPort, ActualizadorPedidosPort
 
 
 class NotificacionService:
@@ -18,3 +18,22 @@ class NotificacionService:
             )
         except Exception as e:
             raise Exception(f"Error al enviar notificación: {str(e)}")
+
+
+class ActualizacionService:
+
+    def __init__(self, actualizador_pedidos: ActualizadorPedidosPort):
+        self.actualizador_pedidos = actualizador_pedidos
+
+    async def actualizar_estado(self, actualizacion: ActualizacionEstado) -> ActualizacionRespuesta:
+        try:
+            await self.actualizador_pedidos.actualizar_estado(
+                actualizacion.idPedido,
+                actualizacion.estado
+            )
+            return ActualizacionRespuesta(
+                status="ok",
+                mensaje=f"Estado del pedido {actualizacion.idPedido} actualizado a {actualizacion.estado}"
+            )
+        except Exception as e:
+            raise Exception(f"Error al actualizar estado: {str(e)}")
