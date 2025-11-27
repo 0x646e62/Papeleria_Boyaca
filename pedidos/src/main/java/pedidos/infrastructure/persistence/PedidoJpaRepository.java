@@ -31,7 +31,7 @@ public interface PedidoJpaRepository extends JpaRepository<PedidoEntity, Integer
 
     @Query(value = "SELECT dp.id_detalle, dp.id_pedido, dp.id_producto, dp.cantidad, dp.subtotal, " +
            "pr.nombre as producto_nombre, dp.subtotal / dp.cantidad as precio_unitario " +
-           "FROM ms_pedidos.detalles_pedido dp " +
+           "FROM ms_pedidos.detalle_pedidos dp " +
            "LEFT JOIN ms_productos.productos pr ON dp.id_producto = pr.id_producto " +
            "WHERE dp.id_pedido = :idPedido", nativeQuery = true)
     List<Map<String, Object>> findDetallesEnriquecidosByIdPedido(@Param("idPedido") Integer idPedido);
