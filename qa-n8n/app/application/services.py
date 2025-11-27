@@ -1,5 +1,5 @@
 from app.domain.models import PedidoNotificacion, NotificacionRespuesta, ActualizacionEstado, ActualizacionRespuesta
-from app.domain.ports import NotificadorPort, ActualizadorPedidosPort
+from app.domain.ports import NotificadorPort, AuthPort, PedidosPort
 
 
 class NotificacionService:
@@ -22,14 +22,17 @@ class NotificacionService:
 
 class ActualizacionService:
 
-    def __init__(self, actualizador_pedidos: ActualizadorPedidosPort):
-        self.actualizador_pedidos = actualizador_pedidos
+    def __init__(self, auth_adapter: AuthPort, pedidos_adapter: PedidosPort):
+        self.auth_adapter = auth_adapter
+        self.pedidos_adapter = pedidos_adapter
 
     async def actualizar_estado(self, actualizacion: ActualizacionEstado) -> ActualizacionRespuesta:
         try:
-            await self.actualizador_pedidos.actualizar_estado(
+            token = await self.auth_adapter.obtener_token()
+            await self.pedidos_adapter.actualizar_estado(
                 actualizacion.idPedido,
-                actualizacion.estado
+                actualizacion.estado,
+                token
             )
             return ActualizacionRespuesta(
                 status="ok",
