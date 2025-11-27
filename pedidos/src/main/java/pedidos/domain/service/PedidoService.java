@@ -1,16 +1,23 @@
 package pedidos.domain.service;
 
 import pedidos.domain.model.DetallePedido;
+import pedidos.domain.model.DetallePedidoEnriquecido;
 import pedidos.domain.model.Pedido;
+import pedidos.domain.model.PedidoEnriquecido;
 import pedidos.domain.repository.DetallePedidoRepository;
 import pedidos.domain.repository.PedidoRepository;
+import pedidos.infrastructure.persistence.PedidoJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +25,7 @@ public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final DetallePedidoRepository detallePedidoRepository;
+    private final PedidoJpaRepository pedidoJpaRepository;
 
     @Transactional
     public Pedido crear(Pedido pedido) {
@@ -113,5 +121,58 @@ public class PedidoService {
     @Transactional
     public Pedido cancelar(Integer id) {
         return actualizarEstado(id, "CANCELADO");
+    }
+
+    public PedidoEnriquecido obtenerPedidoEnriquecido(Integer id) {
+        Map<String, Object> pedidoData = pedidoJpaRepository.findPedidoEnriquecidoById(id);
+        if (pedidoData == null) {
+            throw new RuntimeException("Pedido no encontrado con ID: " + id);
+        }
+
+        List<Map<String, Object>> detallesData = pedidoJpaRepository.findDetallesEnriquecidosByIdPedido(id);
+
+        return mapToPedidoEnriquecido(pedidoData, detallesData);
+    }
+
+    public List<PedidoEnriquecido> obtenerTodosPedidosEnriquecidos() {
+        List<Map<String, Object>> pedidosData = pedidoJpaRepository.findAllPedidosEnriquecidos();
+
+        return pedidosData.stream()
+            .map(pedidoData -> {
+                Integer idPedido = (Integer) pedidoData.get("id_pedido");
+                List<Map<String, Object>> detallesData = pedidoJpaRepository.findDetallesEnriquecidosByIdPedido(idPedido);
+                return mapToPedidoEnriquecido(pedidoData, detallesData);
+            })
+            .collect(Collectors.toList());
+    }
+
+    private PedidoEnriquecido mapToPedidoEnriquecido(Map<String, Object> pedidoData, List<Map<String, Object>> detallesData) {
+        List<DetallePedidoEnriquecido> detalles = detallesData.stream()
+            .<DetallePedidoEnriquecido>map(this::mapToDetalleEnriquecido)
+            .collect(Collectors.toList());
+
+        return PedidoEnriquecido.builder()
+            .idPedido((Integer) pedidoData.get("id_pedido"))
+            .idUsuario((Integer) pedidoData.get("id_usuario"))
+            .usuarioNombre((String) pedidoData.get("usuario_nombre"))
+            .usuarioTelefono((String) pedidoData.get("usuario_telefono"))
+            .total((BigDecimal) pedidoData.get("total"))
+            .estado((String) pedidoData.get("estado"))
+            .activo((Boolean) pedidoData.get("activo"))
+            .fechaCreacion(((Timestamp) pedidoData.get("fecha_creacion")).toLocalDateTime())
+            .detalles(detalles)
+            .build();
+    }
+
+    private DetallePedidoEnriquecido mapToDetalleEnriquecido(Map<String, Object> detalleData) {
+        return DetallePedidoEnriquecido.builder()
+            .idDetalle((Integer) detalleData.get("id_detalle"))
+            .idPedido((Integer) detalleData.get("id_pedido"))
+            .idProducto((Integer) detalleData.get("id_producto"))
+            .producto((String) detalleData.get("producto_nombre"))
+            .cantidad((Integer) detalleData.get("cantidad"))
+            .precioUnitario((BigDecimal) detalleData.get("precio_unitario"))
+            .subtotal((BigDecimal) detalleData.get("subtotal"))
+            .build();
     }
 }

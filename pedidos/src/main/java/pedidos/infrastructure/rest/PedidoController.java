@@ -1,6 +1,7 @@
 package pedidos.infrastructure.rest;
 
 import pedidos.domain.model.Pedido;
+import pedidos.domain.model.PedidoEnriquecido;
 import pedidos.domain.service.PedidoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,23 +38,23 @@ public class PedidoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(pedidoService.crear(pedido));
     }
 
-    @Operation(summary = "Obtener pedido por ID", description = "Obtiene los detalles completos de un pedido")
+    @Operation(summary = "Obtener pedido por ID", description = "Obtiene los detalles completos de un pedido con información de usuario y productos")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Pedido encontrado"),
         @ApiResponse(responseCode = "404", description = "Pedido no encontrado")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<Pedido> obtener(
+    public ResponseEntity<PedidoEnriquecido> obtener(
             @Parameter(description = "ID del pedido", required = true)
             @PathVariable Integer id) {
-        return ResponseEntity.ok(pedidoService.obtenerPorId(id));
+        return ResponseEntity.ok(pedidoService.obtenerPedidoEnriquecido(id));
     }
 
-    @Operation(summary = "Listar todos los pedidos", description = "Obtiene un listado de todos los pedidos con sus detalles")
+    @Operation(summary = "Listar todos los pedidos", description = "Obtiene un listado de todos los pedidos con información de usuario y productos")
     @ApiResponse(responseCode = "200", description = "Listado de pedidos obtenido exitosamente")
     @GetMapping
-    public ResponseEntity<List<Pedido>> obtenerTodos() {
-        return ResponseEntity.ok(pedidoService.obtenerTodos());
+    public ResponseEntity<List<PedidoEnriquecido>> obtenerTodos() {
+        return ResponseEntity.ok(pedidoService.obtenerTodosPedidosEnriquecidos());
     }
 
     @Operation(summary = "Listar pedidos por usuario", description = "Obtiene los pedidos de un usuario específico")
