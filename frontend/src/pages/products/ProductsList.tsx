@@ -222,12 +222,12 @@ export default function ProductsList() {
                     <td className="py-3 px-4">{p.stock ?? 0}</td>
                     <td className="py-3 px-4">
                       <img
-                        src={p.imagenUrl || "https://placehold.co/60x60"}
+                        src={p.imagenUrl || "/assets/DefaultProducto.png"}
                         alt={p.nombre}
                         className="h-12 w-12 object-cover rounded cursor-pointer"
                         onClick={() => setSelectedImage(p.imagenUrl || "")}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/assets/placeholder.png";
+                          (e.target as HTMLImageElement).src = "/assets/DefaultProducto.png";
                         }}
                       />
                     </td>

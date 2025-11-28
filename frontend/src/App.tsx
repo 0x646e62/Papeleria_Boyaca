@@ -20,12 +20,17 @@ import CategoriesList from "./pages/categories/CategoriesList";
 import CategoryFormPage from "./pages/categories/CategoryFormPage";
 import ProductsList from "./pages/products/ProductsList";
 import ProductFormPage from "./pages/products/ProductFormPage";
+import PedidosList from "./pages/pedidos/PedidosList";
+import PedidoFormPage from "./pages/pedidos/PedidoFormPage";
+import PedidoDetail from "./pages/pedidos/PedidoDetail";
+
 
 // 👉 Importa las páginas públicas
 import CatalogPage from "./pages/catalog/CatalogPage";
-import CartPage from "./pages/CartPage";       // 🛒 Carrito
+import CartPage from "./pages/CartPage"; // 🛒 Carrito
 import CheckoutPage from "./pages/CheckoutPage"; // 💳 Checkout (opcional)
 import PerfilClientePage from "./pages/PerfilClientePage";
+import CatalogPageComplet from "./pages/catalog/CatalogPageComplet";
 
 function App() {
   return (
@@ -41,6 +46,7 @@ function App() {
           {/* 📦 Catálogo público */}
           <Route path="catalogo" element={<CatalogPage />} />
           <Route path="catalogo/:idCategoria" element={<CatalogPage />} />
+          <Route path="catalogoCompleto" element={<CatalogPageComplet />} />
 
           {/* 🛒 Carrito */}
           <Route path="carrito" element={<CartPage />} />
@@ -82,6 +88,12 @@ function App() {
           <Route path="productos" element={<ProductsList />} />
           <Route path="productos/nuevo" element={<ProductFormPage />} />
           <Route path="productos/:id/editar" element={<ProductFormPage />} />
+
+          {/* Pedidos */}
+          <Route path="pedidos" element={<PedidosList />} />
+          <Route path="pedidos/nuevo" element={<PedidoFormPage />} />
+          <Route path="pedidos/:id/editar" element={<PedidoFormPage />} />
+          <Route path="pedidos/:id" element={<PedidoDetail />} />
         </Route>
 
         {/* ❌ 404 */}

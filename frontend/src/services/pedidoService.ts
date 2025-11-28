@@ -1,5 +1,5 @@
-// src/services/pedidoService.ts
 import { API_CONFIG, ENDPOINTS, AUTH_CONFIG } from "@/utils/constants";
+import { Pedido, DetallePedido } from "@/types";
 
 const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.PEDIDOS}`;
 
@@ -11,7 +11,7 @@ function getHeaders() {
   };
 }
 
-function normalizePedido(p: any) {
+function normalizePedido(p: any): Pedido {
   return {
     id: p.idPedido ?? p.id,
     idUsuario: p.idUsuario,
@@ -23,8 +23,12 @@ function normalizePedido(p: any) {
   };
 }
 
-// 🔹 Crear pedido
-export async function createPedido(data: any) {
+// 🔹 Crear pedido con detalles
+export async function createPedido(data: {
+  idUsuario: number;
+  estado?: string;
+  detalles: DetallePedido[];
+}) {
   const res = await fetch(API_URL, {
     method: "POST",
     headers: getHeaders(),
@@ -34,14 +38,12 @@ export async function createPedido(data: any) {
   return normalizePedido(await res.json());
 }
 
-// 🔹 Obtener pedido por ID
 export async function getPedido(id: number) {
   const res = await fetch(`${API_URL}/${id}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   return normalizePedido(await res.json());
 }
 
-// 🔹 Listar todos los pedidos
 export async function getPedidos() {
   const res = await fetch(API_URL, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
@@ -49,7 +51,6 @@ export async function getPedidos() {
   return Array.isArray(data) ? data.map(normalizePedido) : [];
 }
 
-// 🔹 Listar pedidos por usuario
 export async function getPedidosByUsuario(idUsuario: number) {
   const res = await fetch(`${API_URL}/usuario/${idUsuario}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
@@ -57,7 +58,6 @@ export async function getPedidosByUsuario(idUsuario: number) {
   return Array.isArray(data) ? data.map(normalizePedido) : [];
 }
 
-// 🔹 Listar pedidos por estado
 export async function getPedidosByEstado(estado: string) {
   const res = await fetch(`${API_URL}/estado/${estado}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
@@ -65,7 +65,6 @@ export async function getPedidosByEstado(estado: string) {
   return Array.isArray(data) ? data.map(normalizePedido) : [];
 }
 
-// 🔹 Actualizar estado del pedido
 export async function updatePedidoEstado(id: number, estado: string) {
   const res = await fetch(`${API_URL}/${id}/estado?estado=${estado}`, {
     method: "PATCH",
@@ -75,7 +74,6 @@ export async function updatePedidoEstado(id: number, estado: string) {
   return normalizePedido(await res.json());
 }
 
-// 🔹 Cancelar pedido
 export async function cancelPedido(id: number) {
   const res = await fetch(`${API_URL}/${id}/cancelar`, {
     method: "PATCH",
@@ -85,7 +83,6 @@ export async function cancelPedido(id: number) {
   return normalizePedido(await res.json());
 }
 
-// 🔹 Eliminar pedido
 export async function deletePedido(id: number) {
   const res = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",

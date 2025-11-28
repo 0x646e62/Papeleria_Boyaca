@@ -13,8 +13,8 @@ const adminLinks = [
   { label: "Roles", path: "/admin/roles", icon: "lock" },
   { label: "Categorías", path: "/admin/categorias", icon: "categories" },
   { label: "Productos", path: "/admin/productos", icon: "products" },
-   { label: "Pedidos", path: "/admin/pedidos", icon: "orders" },         // microservicio pedidos
-  { label: "Direcciones de envío", path: "/admin/direcciones", icon: "shipping" }, // microservicio direcciones/envíos
+  { label: "Pedidos", path: "/admin/pedidos", icon: "orders" },         // microservicio pedidos
+  //{ label: "Direcciones de envío", path: "/admin/direcciones", icon: "shipping" }, // microservicio direcciones/envíos
 
 ];
 

@@ -93,3 +93,25 @@ export async function deleteUser(id: number) {
   if (!res.ok) throw new Error(await res.text());
   return true;
 }
+
+export async function getUsuarioByEmail(email: string) {
+  const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_URL}/email/${encodeURIComponent(email)}`, {
+    headers,
+  });
+
+  if (!res.ok) {
+    throw new Error(await res.text());
+  }
+
+  const data = await res.json();
+  const userData = Array.isArray(data) ? data[0] : data;
+  return normalizeUser(userData);
+}

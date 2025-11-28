@@ -10,6 +10,7 @@ import { getActiveProducts } from "@/services/publicProductService";
 import { categoryImages } from "@/utils/categoryImages";
 import { useCart } from "@/context/CartContext";
 import CartSidebar from "@/components/CartSidebar"; // 🔹 Importamos el sidebar
+import { Link } from "react-router-dom";
 
 const MAX_FEATURED_PRODUCTS = 8; // 🔹 límite de productos destacados
 
@@ -55,7 +56,9 @@ const Home = () => {
           </h2>
 
           {errorCategorias ? (
-            <p className="text-red-500">No se pudieron cargar las categorías.</p>
+            <p className="text-red-500">
+              No se pudieron cargar las categorías.
+            </p>
           ) : categorias.length === 0 ? (
             <p className="text-muted-foreground">Cargando categorías...</p>
           ) : (
@@ -64,7 +67,9 @@ const Home = () => {
                 <CategoryCard
                   key={cat.id}
                   title={cat.nombre}
-                  image={categoryImages[cat.id] || "https://via.placeholder.com/400"}
+                  imagen={
+                    categoryImages[cat.id] || "https://via.placeholder.com/400"
+                  }
                   link={`/catalogo/${cat.id}`}
                 />
               ))}
@@ -83,9 +88,11 @@ const Home = () => {
               Productos destacados
             </h2>
 
-            <Button variant="outline" className="border-primary">
-              Ver catálogo completo
-            </Button>
+            <Link to="/catalogoCompleto">
+              <Button variant="outline" className="border-primary">
+                Ver catálogo completo
+              </Button>
+            </Link>
           </div>
 
           {errorProductos ? (

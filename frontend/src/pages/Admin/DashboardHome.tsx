@@ -5,12 +5,14 @@ import { getUsers } from "../../services/userService";
 import { getRoles } from "../../services/roleService";
 import { getCategories } from "../../services/categoryService";
 import { getProducts } from "../../services/productService";
+import { getPedidos } from "@/services";
 
 export default function DashboardHome() {
   const [userCount, setUserCount] = useState(0);
   const [roleCount, setRoleCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
   const [productCount, setProductCount] = useState(0);
+  const [pedidoscount, setPedidoscount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,11 +22,13 @@ export default function DashboardHome() {
         const roles = await getRoles();
         const categories = await getCategories();
         const products = await getProducts();
+        const pedidos = await getPedidos(); 
 
         setUserCount(users.length);
         setRoleCount(roles.length);
         setCategoryCount(categories.length);
         setProductCount(products.length);
+        setPedidoscount(pedidos.length);
       } catch (err) {
         console.error("Error al cargar dashboard:", err);
       } finally {
@@ -66,17 +70,17 @@ export default function DashboardHome() {
     {
       label: "Pedidos",
       icon: "orders",
-      count: 0,
+      count: pedidoscount,
       path: "/admin/pedidos",
       color: "text-[var(--color-turquoise)]",
     },
-    {
-      label: "Direcciones de envío",
-      icon: "shipping",
-      count: 0,
-      path: "/admin/direcciones",
-      color: "text-[var(--color-coral)]",
-    },
+    //{
+     // label: "Direcciones de envío",
+     // icon: "shipping",
+     // count: 0,
+     // path: "/admin/direcciones",
+     // color: "text-[var(--color-coral)]",
+    //},
   ];
 
   if (loading)

@@ -20,11 +20,11 @@ export const ProductCard = ({ nombre, precio, imagenUrl, onAddToCart }: ProductC
       {/* Imagen en fondo blanco con borde sutil */}
       <div className="aspect-square flex items-center justify-center bg-whitepure border-b border-gray-100">
         <img
-          src={imagenUrl || "/assets/placeholder.png"}
+          src={imagenUrl || "/assets/DefaultProducto.png"}
           alt={`Imagen de ${nombre}`}
           className="max-w-full max-h-full object-contain"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = "/assets/placeholder.png";
+            (e.target as HTMLImageElement).src = "/assets/DefaultProducto.png";
           }}
         />
       </div>

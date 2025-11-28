@@ -1,18 +1,21 @@
+// src/pages/Register.tsx
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
-import { useInvisibleRecaptcha } from "@/hooks/useInvisibleRecaptcha";
 import { Icon } from "@/ui/icons";
+import { authService } from "@/services/authService";
+import { useInvisibleRecaptcha } from "@/hooks/useInvisibleRecaptcha";
+import { getUsuarioByEmail } from "@/services/userService"; // 👈 nuevo import
 
 interface RegisterForm {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
+  recaptchaToken: string;
 }
 
 export function Register() {
-  const { execute, ready } = useInvisibleRecaptcha({ containerId: "recaptcha-register" });
   const navigate = useNavigate();
 
   const [form, setForm] = useState<RegisterForm>({
@@ -20,9 +23,15 @@ export function Register() {
     email: "",
     password: "",
     confirmPassword: "",
+    recaptchaToken: "",
   });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // 👇 Hook del captcha
+  const { execute, ready } = useInvisibleRecaptcha({
+    containerId: "recaptcha-register",
+  });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -42,26 +51,36 @@ export function Register() {
     }
 
     setLoading(true);
-    const token = await execute();
-    if (!token) {
-      toast.error("🤖 Error al validar captcha.");
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre: form.name,
-          email: form.email,
-          password: form.password,
-          recaptchaToken: token,
-        }),
+      // 👇 Ejecutar captcha
+      const token = await execute();
+      console.log("🔑 reCAPTCHA token generado:", token);
+
+      if (!token) {
+        toast.error("🤖 Error al validar captcha.");
+        setLoading(false);
+        return;
+      }
+
+      // 👇 Registrar en auth
+      const res = await authService.register({
+        nombre: form.name,
+        email: form.email,
+        password: form.password,
+        recaptchaToken: token,
       });
-      if (!res.ok) throw new Error(await res.text());
-      toast.success("🎉 Cuenta creada correctamente");
+
+      // 👇 Sincronizar con usuarios_service para obtener idUsuario
+      try {
+        const usuario = await getUsuarioByEmail(form.email);
+        localStorage.setItem("papeleria_user", JSON.stringify(usuario));
+      } catch (err) {
+        console.error("Error sincronizando usuario:", err);
+        toast.error("⚠️ No se pudo sincronizar el usuario con el servicio de usuarios");
+      }
+
+      // 👇 Usar el mensaje que devuelve el backend
+      toast.success("🎉 " + (res.message ?? "Cuenta creada correctamente"));
       setTimeout(() => navigate("/login"), 1200);
     } catch (err: any) {
       toast.error("❌ Error al registrar. " + err.message);
@@ -75,8 +94,12 @@ export function Register() {
       <Toaster position="top-center" />
       <main className="flex-1 min-h-[85vh] flex items-center justify-center bg-lightgray py-4 sm:py-6">
         <div className="bg-whitepure rounded-2xl shadow-card w-full max-w-md px-8 py-6 sm:px-12 sm:py-8">
-          <h2 className="text-3xl font-bold text-center text-turquoise mb-2">Crear Cuenta</h2>
-          <p className="text-center text-sm text-charcoal mb-8">Regístrate para continuar</p>
+          <h2 className="text-3xl font-bold text-center text-turquoise mb-2">
+            Crear Cuenta
+          </h2>
+          <p className="text-center text-sm text-charcoal mb-8">
+            Regístrate para continuar
+          </p>
 
           <form onSubmit={handleRegister} className="space-y-5">
             {/* Nombre completo */}
@@ -141,7 +164,7 @@ export function Register() {
               </button>
             </div>
 
-            {/* reCAPTCHA */}
+            {/* reCAPTCHA container */}
             <div id="recaptcha-register"></div>
 
             {/* Botón registrar */}
@@ -149,7 +172,9 @@ export function Register() {
               type="submit"
               disabled={loading}
               className={`w-full py-3 rounded-lg font-semibold text-white transition ${
-                loading ? "bg-gray-400 cursor-not-allowed" : "bg-coral hover:bg-[#ff5722]"
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-coral hover:bg-[#ff5722]"
               }`}
             >
               {loading ? "Creando cuenta..." : "Registrarse"}
@@ -159,7 +184,10 @@ export function Register() {
           {/* Link login */}
           <p className="mt-6 text-center text-sm text-charcoal">
             ¿Ya tienes cuenta?{" "}
-            <Link to="/login" className="text-turquoise font-semibold hover:underline">
+            <Link
+              to="/login"
+              className="text-turquoise font-semibold hover:underline"
+            >
               Iniciar sesión
             </Link>
           </p>

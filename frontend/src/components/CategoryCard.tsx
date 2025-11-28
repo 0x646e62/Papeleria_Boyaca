@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 
 export function CategoryCard({
   title,
-  image,
+  imagen,
   link,
 }: {
   title: string;
-  image: string;
+  imagen: string;
   link: string;
 }) {
   return (
@@ -15,11 +15,11 @@ export function CategoryCard({
       <div className="bg-whitepure border border-gray-200 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
         <div className="aspect-square flex items-center justify-center bg-whitepure border-b border-gray-100">
           <img
-            src={image || "/assets/categorias/default.jpg"}
+            src={imagen || "/assets/categorias/DefaultCategoria.png"}
             alt={`Categoría ${title}`}
             className="max-w-full max-h-full object-contain"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = "/assets/categorias/default.jpg";
+              (e.target as HTMLImageElement).src = "/assets/categorias/DefaultCategoria.png";
             }}
           />
         </div>

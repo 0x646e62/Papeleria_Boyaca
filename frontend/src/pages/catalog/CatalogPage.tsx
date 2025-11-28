@@ -79,9 +79,9 @@ export default function CatalogPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-6">
+      <h1 className="text-2xl font-bold mb-6 text-charcoal bg-gray-200 p-4 rounded-lg">
         {idCategoria
-          ? `Productos de la categoría ${categoriaNombre ?? idCategoria}`
+          ? `${categoriaNombre ?? idCategoria}`
           : "Catálogo"}
       </h1>
 
@@ -91,7 +91,7 @@ export default function CatalogPage() {
           <CategoryCard
             key={c.id}
             title={c.nombre}
-            image={categoryImages[c.id] || "/assets/categorias/default.jpg"}
+            imagen={categoryImages[c.id] || "/assets/categorias/DefaultCategoria.png"}
             link={`/catalogo/${c.id}`}
           />
         ))}
