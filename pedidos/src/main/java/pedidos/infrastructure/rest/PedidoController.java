@@ -3,6 +3,7 @@ package pedidos.infrastructure.rest;
 import pedidos.domain.model.Pedido;
 import pedidos.domain.model.PedidoEnriquecido;
 import pedidos.domain.service.PedidoService;
+import pedidos.infrastructure.security.JwtTokenValidator;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -24,6 +25,7 @@ import java.util.List;
 public class PedidoController {
 
     private final PedidoService pedidoService;
+    private final JwtTokenValidator jwtTokenValidator;
 
     @Operation(summary = "Crear un nuevo pedido", description = "Crea un nuevo pedido con sus detalles")
     @ApiResponses(value = {
@@ -57,12 +59,27 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.obtenerTodosPedidosEnriquecidos());
     }
 
-    @Operation(summary = "Listar pedidos por usuario", description = "Obtiene los pedidos de un usuario específico")
-    @ApiResponse(responseCode = "200", description = "Listado de pedidos del usuario")
+    @Operation(summary = "Listar pedidos por usuario", description = "Obtiene los pedidos de un usuario específico. Los clientes solo pueden ver sus propios pedidos, los administradores pueden ver todos.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Listado de pedidos del usuario"),
+        @ApiResponse(responseCode = "403", description = "Acceso denegado - No tiene permiso para ver estos pedidos")
+    })
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<List<Pedido>> obtenerPorUsuario(
             @Parameter(description = "ID del usuario", required = true)
-            @PathVariable Integer idUsuario) {
+            @PathVariable Integer idUsuario,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String token = authHeader.substring(7);
+        String rol = jwtTokenValidator.getRoleFromToken(token);
+        Integer idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+        boolean isAdmin = "ADMIN".equals(rol);
+
+        if (!isAdmin && !idUsuarioAutenticado.equals(idUsuario)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         return ResponseEntity.ok(pedidoService.obtenerPorUsuario(idUsuario));
     }
 
