@@ -28,8 +28,8 @@ export function Login() {
       // 🔹 authService decide si usa backend real o mock según VITE_USE_MOCK
       await authService.login({
         email: form.email,
-        password: form.password
-      }); 
+        password: form.password,
+      });
 
       toast.success("🎉 Inicio de sesión exitoso");
 
@@ -45,7 +45,6 @@ export function Login() {
       } else {
         navigate("/perfil"); // ir directo a perfil cliente
       }
-
     } catch (err: any) {
       console.error("Error login:", err);
       toast.error("❌ Credenciales incorrectas o error del servidor.");
@@ -57,10 +56,14 @@ export function Login() {
   return (
     <>
       <Toaster position="top-center" />
-      <main className="flex-1 min-h-[85vh] flex items-center justify-center bg-lightgray py-4 sm:py-6">
-        <div className="bg-whitepure rounded-2xl shadow-card w-full max-w-md px-8 py-6 sm:px-12 sm:py-8">
-          <h2 className="text-3xl font-bold text-center text-turquoise mb-2">Iniciar Sesión</h2>
-          <p className="text-center text-sm text-charcoal mb-8">Ingresa con tu correo y contraseña</p>
+      <main className="flex-1 min-h-[85vh] flex items-center justify-center bg-lightgray px-4 sm:px-6 lg:px-8">
+        <div className="bg-whitepure rounded-2xl shadow-card w-full max-w-md sm:max-w-lg md:max-w-xl px-6 py-6 sm:px-10 sm:py-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center text-turquoise mb-2">
+            Iniciar Sesión
+          </h2>
+          <p className="text-center text-xs sm:text-sm text-charcoal mb-6 sm:mb-8">
+            Ingresa con tu correo y contraseña
+          </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <input
@@ -95,7 +98,9 @@ export function Login() {
               type="submit"
               disabled={loading}
               className={`w-full py-3 rounded-lg font-semibold text-white transition ${
-                loading ? "bg-gray-400 cursor-not-allowed" : "bg-coral hover:bg-[#ff5722]"
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-coral hover:bg-[#ff5722]"
               }`}
             >
               {loading ? "Iniciando..." : "Ingresar"}
@@ -114,7 +119,10 @@ export function Login() {
 
           <p className="mt-6 text-center text-sm text-charcoal">
             ¿No tienes cuenta?{" "}
-            <Link to="/register" className="text-turquoise font-semibold hover:underline">
+            <Link
+              to="/register"
+              className="text-turquoise font-semibold hover:underline"
+            >
               Crear cuenta
             </Link>
           </p>

@@ -17,7 +17,7 @@ export default function CategoriesList() {
   const [orderBy, setOrderBy] = useState<CategoryOrderBy>("id");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     getCategories()
@@ -108,6 +108,19 @@ export default function CategoriesList() {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-turquoise">Lista de categorías</h1>
+        {/* Page size selector */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Filas por página:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="px-3 py-2 border rounded-lg"
+          >
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+          </select>
+        </div>
         <Link
           to="/admin/categorias/nuevo"
           className="flex items-center gap-2 bg-turquoise text-white px-4 py-2 rounded-lg hover:bg-coral transition"

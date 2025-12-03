@@ -8,52 +8,55 @@ import { AUTH_CONFIG } from "@/utils/constants";
 import { DetallePedido } from "@/types";
 
 export default function CartPage() {
-  const { items, addToCart, decreaseFromCart, removeFromCart, clearCart } =
-    useCart();
+  const { items, addToCart, decreaseFromCart, removeFromCart, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const total = items.reduce(
-    (sum, i) => sum + i.producto.precio * i.cantidad,
-    0
-  );
+  const total = items.reduce((sum, i) => sum + i.producto.precio * i.cantidad, 0);
 
   const finalizarPedido = async () => {
-    try {
-      // 1️⃣ Verificar si hay token
-      const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
-      if (!token) {
-        toast.error("Debes iniciar sesión o registrarte para finalizar el pedido.");
-        navigate("/login"); // 👉 redirigir a login/registro
-        return;
-      }
-
-      // 2️⃣ Obtener usuario actual (ejemplo: guardado en localStorage)
-      const userData = localStorage.getItem("user");
-      if (!userData) {
-        toast.error("No se pudo obtener el usuario actual.");
-        return;
-      }
-      const user = JSON.parse(userData);
-
-      // 3️⃣ Construir detalles del pedido (subtotal = precio * cantidad)
-      const detalles: DetallePedido[] = items.map((i) => ({
-        idProducto: i.producto.id,
-        cantidad: i.cantidad,
-        subtotal: i.producto.precio * i.cantidad,
-      }));
-
-      // 4️⃣ Crear pedido en backend
-      const pedido = await createPedido({
-        idUsuario: user.id,
-        detalles,
-      });
-
-      toast.success(`🎉 Pedido #${pedido.id} finalizado correctamente`);
-      clearCart(); // Vaciar carrito después de finalizar
-    } catch (err: any) {
-      toast.error("❌ Error al finalizar pedido: " + err.message);
+  try {
+    const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+    if (!token) {
+      toast.error("Debes iniciar sesión o registrarte para finalizar el pedido.");
+      navigate("/login");
+      return;
     }
-  };
+
+    const userData = localStorage.getItem(AUTH_CONFIG.USER_KEY);
+    if (!userData) {
+      toast.error("No se pudo obtener el usuario actual.");
+      return;
+    }
+    const user = JSON.parse(userData);
+
+    const detalles: DetallePedido[] = items.map((i) => ({
+      idProducto: i.producto.id,
+      cantidad: i.cantidad,
+      subtotal: i.producto.precio * i.cantidad,
+    }));
+
+    const pedido = await createPedido({
+      idUsuario: user.id,
+      detalles,
+    });
+
+    toast.success(`🎉 Pedido #${pedido.id} registrado, continúa el pago por WhatsApp`);
+
+    // Mensaje que n8n capturará
+    const mensaje = encodeURIComponent(
+      `Hola, he realizado la compra del pedido #${pedido.id}. Total: $${total}. Estado: PENDIENTE`
+    );
+
+    // Abrir WhatsApp (puedes poner el número de tu negocio en lugar de wa.me/?text)
+   // window.open(`https://wa.me/<TU_NUMERO>?text=${mensaje}`, "_blank");
+
+    clearCart();
+    navigate("/");
+  } catch (err: any) {
+    toast.error("❌ Error al finalizar pedido: " + err.message);
+  }
+};
+
 
   return (
     <div className="container mx-auto p-6">

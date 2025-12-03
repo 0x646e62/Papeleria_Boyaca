@@ -12,11 +12,11 @@ export function UserMenu({ className = "" }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const visibleName = user?.sub || "Mi Cuenta";
+  const visibleName = user?.email || "Mi Cuenta";
   const role = user?.role;
 
   // 🔹 Inicial del usuario (si está logueado)
-  const initial = user?.sub ? user.sub.charAt(0).toUpperCase() : null;
+  const initial = user?.email ? user.email.charAt(0).toUpperCase() : null;
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {

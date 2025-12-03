@@ -17,7 +17,7 @@ export interface AuthResponse {
 }
 
 export interface User {
-  id: string;
+  id: number;
   email: string;
   idRol?: string | number; // lo que viene de BD/mock
   role: "ADMIN" | "CLIENTE"; // normalizado para la UI

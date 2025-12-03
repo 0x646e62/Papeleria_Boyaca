@@ -27,15 +27,25 @@ import {
   LogIn,
   LogOut,
   LayoutDashboard,
-  // 🔹 Nuevos
+  // 🔹 Catálogo
   FolderOpen,
   Tag,
   Box,
   Package,
+  // 🔹 Pedidos
   ClipboardList,
+  ListOrdered,
+  FileText,
+  // 🔹 Envíos y estados
   Truck,
+  Send,
+  PackageCheck,
+  PackageX,
+  PackageSearch,
+  // 🔹 Pagos y comprobantes
   CreditCard,
   Receipt,
+  // 🔹 Admin
   Settings,
   Users,
   BarChart3,
@@ -43,6 +53,11 @@ import {
   Home,
   BadgeCheck,
   Ban,
+  // 🔹 Direcciones
+  MapPin,
+  Map,
+  Navigation,
+  Locate,
 } from "lucide-react";
 
 // 1. Diccionario de íconos
@@ -77,34 +92,46 @@ export const Icons = {
   grid: LayoutGrid,
 
   // 🔹 Catálogo
-  categories: FolderOpen,       // Categorías (alternativa: Tag)
+  categories: FolderOpen,
   categoryTag: Tag,
-  products: Box,                // Productos (alternativa: Package)
+  products: Box,
   productBox: Package,
 
   // 🔹 Pedidos y estados
-  orders: ClipboardList,        // Pedidos
-  orderPending: AlertTriangle,  // PENDIENTE
-  orderCompleted: CheckCircle2, // COMPLETADO
-  orderCancelled: Ban,          // CANCELADO
+  orders: ClipboardList,           // Listado de pedidos
+  orderDetails: ListOrdered,       // Detalles de pedido
+  orderFile: FileText,             // Comprobante/archivo del pedido
+  orderPending: AlertTriangle,     // PENDIENTE
+  orderProcessing: Settings,       // PROCESANDO
+  orderShipped: Send,              // ENVIADO
+  orderDelivered: PackageCheck,    // ENTREGADO
+  orderCancelled: Ban,             // CANCELADO
+  orderIssue: PackageSearch,       // Revisar/inspección
 
   // 🔹 Envíos y logística
-  shipping: Truck,              // Envíos
-  delivery: Truck,              // Alias
+  shipping: Truck,                 // Gestión de envíos
+  delivery: Truck,                 // Alias
+  shipmentCancelled: PackageX,     // Envío cancelado
 
   // 🔹 Pagos y comprobantes
-  payment: CreditCard,          // Pagos
-  receipt: Receipt,             // Comprobantes/facturas
+  payment: CreditCard,
+  receipt: Receipt,
 
   // 🔹 Usuarios y administración
-  settings: Settings,           // Configuración
-  users: Users,                 // Gestión de usuarios
-  reports: BarChart3,           // Reportes/analytics
+  settings: Settings,
+  users: Users,
+  reports: BarChart3,
 
   // 🔹 Utilitarios
   calendar: CalendarDays,
   home: Home,
   verified: BadgeCheck,
+
+  // 🔹 Direcciones de envío
+  address: MapPin,
+  addressMap: Map,
+  addressNavigate: Navigation,
+  addressLocate: Locate,
 } as const;
 
 // 2. Tipado automático

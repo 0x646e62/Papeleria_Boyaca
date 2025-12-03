@@ -22,7 +22,7 @@ export default function UsersList() {
   const [orderBy, setOrderBy] = useState<"nombre" | "id">("id");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   const roleMap: Record<number, string> = { 1: "ADMIN", 2: "CLIENTE" };
 
@@ -128,6 +128,19 @@ export default function UsersList() {
         <h1 className="text-2xl font-bold text-[var(--color-turquoise)]">
           Lista de Usuarios
         </h1>
+        {/* Page size selector */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Filas por página:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="px-3 py-2 border rounded-lg"
+          >
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+          </select>
+        </div>
         <Link
           to="/admin/usuarios/nuevo"
           className="flex items-center gap-2 bg-[var(--color-turquoise)] text-white px-4 py-2 rounded-lg hover:bg-[var(--color-coral)] transition"

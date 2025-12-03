@@ -18,7 +18,7 @@ function mapRole(role?: string | number): "ADMIN" | "CLIENTE" {
 }
 
 export function useAuth() {
-  const [user, setUser] = useState<{ sub: string; role: "ADMIN" | "CLIENTE" } | null>(null);
+  const [user, setUser] = useState<{ id: number; email: string; role: "ADMIN" | "CLIENTE" } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,9 +30,15 @@ export function useAuth() {
         try {
           const decoded = jwtDecode<UserToken>(token);
           if (decoded.exp * 1000 > Date.now()) {
-            const roleValue = decoded.role ?? (userStr ? JSON.parse(userStr).role : undefined);
-            setUser({ sub: decoded.sub, role: mapRole(roleValue) });
-            setLoading(false); // ✅ ya resolvió
+            // leer datos guardados en localStorage
+            const u = userStr ? JSON.parse(userStr) : null;
+            const roleValue = decoded.role ?? (u ? u.role : undefined);
+            setUser({
+              id: u?.id ?? Number(decoded.sub), // 👈 usa idUsuario si está en localStorage
+              email: u?.email ?? decoded.sub,
+              role: mapRole(roleValue),
+            });
+            setLoading(false);
             return;
           }
         } catch {
@@ -43,7 +49,11 @@ export function useAuth() {
       if (userStr) {
         try {
           const u = JSON.parse(userStr);
-          setUser({ sub: u.email ?? u.id ?? "", role: mapRole(u.role) });
+          setUser({
+            id: u.id, // 👈 aquí ya tienes idUsuario
+            email: u.email,
+            role: mapRole(u.role),
+          });
         } catch {
           setUser(null);
         }
@@ -51,13 +61,10 @@ export function useAuth() {
         setUser(null);
       }
 
-      setLoading(false); // ✅ siempre cerrar carga
+      setLoading(false);
     }
 
-    // Inicializar
     syncAuth();
-
-    // Escuchar cambios de sesión
     window.addEventListener("auth-changed", syncAuth);
     return () => window.removeEventListener("auth-changed", syncAuth);
   }, []);

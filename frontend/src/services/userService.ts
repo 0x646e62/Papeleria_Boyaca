@@ -1,22 +1,18 @@
 import { API_CONFIG, AUTH_CONFIG, ENDPOINTS } from "@/utils/constants";
 
-const useMock = import.meta.env.VITE_USE_MOCK === "true";
-const BASE_URL = useMock ? "http://localhost:3001" : API_CONFIG.GATEWAY_URL;
-const API_URL = useMock
-  ? `${BASE_URL}/usuarios`
-  : `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.USUARIOS}`;
+const API_URL = `${API_CONFIG.GATEWAY_URL}${ENDPOINTS.USUARIOS}`;
 
 function getHeaders() {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   return {
     "Content-Type": "application/json",
-    ...(token && !useMock ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
 function normalizeUser(u: any) {
   return {
-    id: u.id_usuario ?? u.id, // PK correcto
+    id: u.id_usuario ?? u.id,
     nombre: u.nombre,
     email: u.email,
     activo: u.activo,
@@ -39,18 +35,17 @@ export async function getUser(id: number) {
   const res = await fetch(`${API_URL}/${id}`, { headers: getHeaders() });
   if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
-  const userData = Array.isArray(data) ? data[0] : data;
-  return normalizeUser(userData);
+  return normalizeUser(data);
 }
 
 // 🔹 Crear usuario
 export async function createUser(data: any) {
-  const payload: any = {
+  const payload = {
     nombre: data.nombre,
     email: data.email,
-    idRol: Number(data.idRol),   // coincide con UsuarioRequest.getIdRol()
+    idRol: Number(data.idRol),
     activo: data.activo ?? true,
-    contrasena: data.contrasena, // nombre correcto
+    contrasena: data.contrasena,
   };
 
   const res = await fetch(API_URL, {
@@ -72,7 +67,7 @@ export async function updateUser(id: number, data: any) {
   };
 
   if (data.contrasena) {
-    payload.contrasena = data.contrasena; // solo si se cambia
+    payload.contrasena = data.contrasena;
   }
 
   const res = await fetch(`${API_URL}/${id}`, {
@@ -94,24 +89,12 @@ export async function deleteUser(id: number) {
   return true;
 }
 
+// 🔹 Obtener usuario por email
 export async function getUsuarioByEmail(email: string) {
-  const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
   const res = await fetch(`${API_URL}/email/${encodeURIComponent(email)}`, {
-    headers,
+    headers: getHeaders(),
   });
-
-  if (!res.ok) {
-    throw new Error(await res.text());
-  }
-
+  if (!res.ok) throw new Error(await res.text());
   const data = await res.json();
-  const userData = Array.isArray(data) ? data[0] : data;
-  return normalizeUser(userData);
+  return normalizeUser(data);
 }
