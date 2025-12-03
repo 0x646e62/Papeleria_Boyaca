@@ -122,4 +122,23 @@ public class JwtTokenValidator {
             return null;
         }
     }
+
+    /**
+     * Extrae el idUsuario del token desde el claim personalizado.
+     */
+    public Integer getIdUsuarioClaimFromToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            return claims.get("idUsuario", Integer.class);
+
+        } catch (Exception e) {
+            logger.error("❌ Error extrayendo idUsuario del token: {}", e.getMessage());
+            return null;
+        }
+    }
 }

@@ -2,6 +2,7 @@ package direccionesenvio.infrastructure.rest;
 
 import direccionesenvio.domain.model.DireccionEnvio;
 import direccionesenvio.domain.service.DireccionEnvioService;
+import direccionesenvio.infrastructure.security.JwtTokenValidator;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -21,6 +22,7 @@ import java.util.List;
 public class DireccionEnvioController {
 
     private final DireccionEnvioService direccionEnvioService;
+    private final JwtTokenValidator jwtTokenValidator;
 
     @Operation(summary = "Crear nueva dirección de envío", description = "Crea una nueva dirección de envío para un usuario")
     @ApiResponses(value = {
@@ -78,15 +80,27 @@ public class DireccionEnvioController {
         return ResponseEntity.ok(direcciones);
     }
 
-    @Operation(summary = "Obtener direcciones por usuario", description = "Obtiene todas las direcciones de un usuario específico")
+    @Operation(summary = "Obtener direcciones por usuario", description = "Obtiene todas las direcciones de un usuario específico. Los clientes solo pueden ver sus propias direcciones, los administradores pueden ver todas.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Direcciones encontradas"),
-            @ApiResponse(responseCode = "400", description = "ID de usuario inválido")
+            @ApiResponse(responseCode = "400", description = "ID de usuario inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado - No tiene permiso para ver estas direcciones")
     })
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<List<DireccionEnvio>> obtenerPorUsuario(
-            @Parameter(description = "ID del usuario") @PathVariable Integer idUsuario) {
+            @Parameter(description = "ID del usuario") @PathVariable Integer idUsuario,
+            @RequestHeader("Authorization") String authHeader) {
         try {
+            String token = authHeader.substring(7);
+            String rol = jwtTokenValidator.getRoleFromToken(token);
+            Integer idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+            boolean isAdmin = "ADMIN".equals(rol);
+
+            if (!isAdmin && !idUsuarioAutenticado.equals(idUsuario)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
             List<DireccionEnvio> direcciones = direccionEnvioService.obtenerPorUsuario(idUsuario);
             return ResponseEntity.ok(direcciones);
         } catch (RuntimeException e) {
@@ -102,16 +116,28 @@ public class DireccionEnvioController {
         return ResponseEntity.ok(direcciones);
     }
 
-    @Operation(summary = "Obtener direcciones de usuario por estado", description = "Obtiene direcciones de un usuario filtradas por estado activo/inactivo")
+    @Operation(summary = "Obtener direcciones de usuario por estado", description = "Obtiene direcciones de un usuario filtradas por estado activo/inactivo. Los clientes solo pueden ver sus propias direcciones, los administradores pueden ver todas.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Direcciones encontradas"),
-            @ApiResponse(responseCode = "400", description = "Parámetros inválidos")
+            @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado - No tiene permiso para ver estas direcciones")
     })
     @GetMapping("/usuario/{idUsuario}/activas")
     public ResponseEntity<List<DireccionEnvio>> obtenerPorUsuarioYActivo(
             @Parameter(description = "ID del usuario") @PathVariable Integer idUsuario,
-            @Parameter(description = "Estado de la dirección (activo/inactivo)") @RequestParam(defaultValue = "true") Boolean activo) {
+            @Parameter(description = "Estado de la dirección (activo/inactivo)") @RequestParam(defaultValue = "true") Boolean activo,
+            @RequestHeader("Authorization") String authHeader) {
         try {
+            String token = authHeader.substring(7);
+            String rol = jwtTokenValidator.getRoleFromToken(token);
+            Integer idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+            boolean isAdmin = "ADMIN".equals(rol);
+
+            if (!isAdmin && !idUsuarioAutenticado.equals(idUsuario)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
             List<DireccionEnvio> direcciones = direccionEnvioService.obtenerPorUsuarioYActivo(idUsuario, activo);
             return ResponseEntity.ok(direcciones);
         } catch (RuntimeException e) {
