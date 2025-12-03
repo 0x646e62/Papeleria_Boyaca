@@ -123,4 +123,24 @@ public class JwtTokenValidator {
             return null;
         }
     }
+
+    /**
+     * Extrae el claim idUsuario del token JWT.
+     */
+    public Long getIdUsuarioClaimFromToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                .setSigningKey(signingKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+            Integer idUsuario = claims.get("idUsuario", Integer.class);
+            return idUsuario != null ? idUsuario.longValue() : null;
+
+        } catch (Exception e) {
+            logger.error("❌ Error extrayendo idUsuario del token: {}", e.getMessage());
+            return null;
+        }
+    }
 }

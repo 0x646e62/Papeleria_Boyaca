@@ -2,8 +2,10 @@ package com.papeleria.usuarios.web;
 
 import com.papeleria.usuarios.application.UsuarioUseCases;
 import com.papeleria.usuarios.domain.model.Usuario;
+import com.papeleria.usuarios.infrastructure.security.JwtTokenValidator;
 import com.papeleria.usuarios.web.dto.UsuarioRequest;
 import com.papeleria.usuarios.web.dto.UsuarioResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,9 +18,11 @@ import java.util.stream.Collectors;
 public class UsuarioController {
 
     private final UsuarioUseCases usuarioService;
+    private final JwtTokenValidator jwtTokenValidator;
 
-    public UsuarioController(UsuarioUseCases usuarioService) {
+    public UsuarioController(UsuarioUseCases usuarioService, JwtTokenValidator jwtTokenValidator) {
         this.usuarioService = usuarioService;
+        this.jwtTokenValidator = jwtTokenValidator;
     }
 
     // Crear un nuevo usuario
@@ -48,7 +52,20 @@ public class UsuarioController {
 
     // Obtener un usuario por ID
     @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponse> get(@PathVariable Long id) {
+    public ResponseEntity<UsuarioResponse> get(
+            @PathVariable Long id,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String token = authHeader.substring(7);
+        String rol = jwtTokenValidator.getRoleFromToken(token);
+        Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+        boolean isAdmin = "ADMIN".equals(rol);
+
+        if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         Usuario usuario = usuarioService.get(id);
         return ResponseEntity.ok(new UsuarioResponse(usuario));
     }
@@ -64,7 +81,18 @@ public class UsuarioController {
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponse> update(
             @PathVariable Long id,
-            @RequestBody UsuarioRequest request) {
+            @RequestBody UsuarioRequest request,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String token = authHeader.substring(7);
+        String rol = jwtTokenValidator.getRoleFromToken(token);
+        Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+        boolean isAdmin = "ADMIN".equals(rol);
+
+        if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         Usuario updated = usuarioService.update(
                 id,
@@ -79,7 +107,20 @@ public class UsuarioController {
 
     //Eliminar usuario
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @RequestHeader("Authorization") String authHeader) {
+
+        String token = authHeader.substring(7);
+        String rol = jwtTokenValidator.getRoleFromToken(token);
+        Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
+
+        boolean isAdmin = "ADMIN".equals(rol);
+
+        if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         usuarioService.delete(id);
         return ResponseEntity.noContent().build();
     }
