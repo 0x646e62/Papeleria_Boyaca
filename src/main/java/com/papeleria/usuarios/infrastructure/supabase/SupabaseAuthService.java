@@ -11,6 +11,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import reactor.core.publisher.Mono;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Service
@@ -37,8 +38,7 @@ public class SupabaseAuthService {
         Map<String, Object> payload = Map.of(
                 "email", email,
                 "password", password,
-                "user_metadata", Map.of("nombre", nombre)
-        );
+                "user_metadata", Map.of("nombre", nombre));
 
         log.info("📤 Creando usuario en Supabase: email={}, nombre={}", email, nombre);
 
@@ -46,12 +46,12 @@ public class SupabaseAuthService {
                 .uri("/admin/users")
                 .bodyValue(payload)
                 .retrieve()
-                .onStatus(status -> status.isError(), clientResponse ->
-                        clientResponse.bodyToMono(String.class).flatMap(body -> {
-                            log.error("❌ Error Supabase (createUser): status={}, body={}", clientResponse.statusCode(), body);
+                .onStatus(status -> status.isError(),
+                        clientResponse -> clientResponse.bodyToMono(String.class).flatMap(body -> {
+                            log.error("❌ Error Supabase (createUser): status={}, body={}", clientResponse.statusCode(),
+                                    body);
                             return Mono.error(new RuntimeException("Supabase error: " + body));
-                        })
-                )
+                        }))
                 .bodyToMono(String.class)
                 .block();
 
@@ -68,12 +68,20 @@ public class SupabaseAuthService {
 
     // 🔹 Actualizar usuario en Supabase
     public void updateUser(String supabaseId, String email, String password) {
-        Map<String, Object> payload = Map.of(
-                "email", email,
-                "password", password
-        );
+        if (supabaseId == null || supabaseId.isBlank()) {
+            log.warn("⚠️ SupabaseId vacío, no se puede actualizar en Supabase");
+            return; // 👈 solo informa, no rompe
+        }
 
-        log.info("🔄 Actualizando usuario en Supabase: supabaseId={}", supabaseId);
+        Map<String, Object> payload = new HashMap<>();
+        if (email != null && !email.isBlank()) {
+            payload.put("email", email);
+        }
+        if (password != null && !password.isBlank()) {
+            payload.put("password", password);
+        }
+
+        log.info("🔄 Actualizando usuario en Supabase: supabaseId={}, payload={}", supabaseId, payload);
 
         ClientResponse response = webClient.put()
                 .uri("/admin/users/" + supabaseId)
@@ -81,7 +89,8 @@ public class SupabaseAuthService {
                 .exchangeToMono(clientResponse -> {
                     if (clientResponse.statusCode().isError()) {
                         return clientResponse.bodyToMono(String.class).flatMap(body -> {
-                            log.error("❌ Error Supabase (updateUser): status={}, body={}", clientResponse.statusCode(), body);
+                            log.error("❌ Error Supabase (updateUser): status={}, body={}", clientResponse.statusCode(),
+                                    body);
                             return Mono.error(new RuntimeException("Supabase error: " + body));
                         });
                     }
@@ -104,7 +113,8 @@ public class SupabaseAuthService {
                 .exchangeToMono(clientResponse -> {
                     if (clientResponse.statusCode().isError()) {
                         return clientResponse.bodyToMono(String.class).flatMap(body -> {
-                            log.error("❌ Error Supabase (deleteUser): status={}, body={}", clientResponse.statusCode(), body);
+                            log.error("❌ Error Supabase (deleteUser): status={}, body={}", clientResponse.statusCode(),
+                                    body);
                             return Mono.error(new RuntimeException("Supabase error: " + body));
                         });
                     }
