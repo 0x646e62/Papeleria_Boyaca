@@ -43,11 +43,16 @@ public class CreateUsuarioUseCase {
         usuario.changePassword(encryptedPassword);
         log.debug("🔒 Contraseña cifrada para almacenamiento local");
 
+        // 🔹 Asignar rol por defecto si no viene definido
+        if (usuario.getIdRol() == null) {
+            usuario.setIdRol(2L); // CLIENTE por defecto
+            log.debug("👤 Rol asignado por defecto: CLIENTE (idRol=2)");
+        }
+
         // 🔹 Guardar usuario en tu tabla local
         Usuario saved = usuarioRepository.save(usuario);
-        log.info("💾 Usuario guardado en base local con id={}", saved.getId());
+        log.info("💾 Usuario guardado en base local con id={}, rol={}", saved.getId(), saved.getIdRol());
 
         return saved;
     }
-
 }

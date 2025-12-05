@@ -27,7 +27,9 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
                 e.getEmail(),
                 e.getContrasena(),
                 e.isActivo(),
-                e.getFechaCreacion());
+                e.getFechaCreacion(),
+                e.getIdRol()   // 👈 mapeamos el rol
+        );
     }
 
     private UsuarioEntity toEntity(Usuario u) {
@@ -39,6 +41,7 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
                 .contrasena(u.getContrasena())
                 .activo(u.isActivo())
                 .fechaCreacion(u.getFechaCreacion())
+                .idRol(u.getIdRol())   // 👈 mapeamos el rol
                 .build();
     }
 

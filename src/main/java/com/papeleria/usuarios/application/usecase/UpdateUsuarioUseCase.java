@@ -26,10 +26,10 @@ public class UpdateUsuarioUseCase {
     /**
      * Actualiza un usuario según su rol:
      * - CLIENTE: solo puede cambiar nombre y contraseña.
-     * - ADMIN: puede cambiar nombre, email, contraseña y estado activo.
+     * - ADMIN: puede cambiar nombre, email, contraseña, estado activo y rol.
      */
-    public Usuario execute(Long id, String nombre, String email, String contrasena, Boolean activo, String rol) {
-        log.info("🔄 Actualizando usuario id={} con rol={}", id, rol);
+    public Usuario execute(Long id, String nombre, String email, String contrasena, Boolean activo, Long nuevoIdRol, String rolEjecutor) {
+        log.info("🔄 Actualizando usuario id={} por rolEjecutor={}", id, rolEjecutor);
 
         Usuario usuario = repository.findById(id)
                 .orElseThrow(() -> {
@@ -41,20 +41,19 @@ public class UpdateUsuarioUseCase {
         boolean passwordChanged = false;
         String plainPasswordForSupabase = null;
 
-        if ("CLIENTE".equalsIgnoreCase(rol)) {
+        if ("CLIENTE".equalsIgnoreCase(rolEjecutor)) {
             if (nombre != null && !nombre.isBlank()) {
                 usuario.rename(nombre);
                 log.debug("✏️ Cliente cambió nombre a '{}'", nombre);
             }
             if (contrasena != null && !contrasena.isBlank()) {
-                // 🔹 Guardar cifrada en base local
                 String encryptedPassword = passwordEncoder.encode(contrasena);
                 usuario.changePassword(encryptedPassword);
                 plainPasswordForSupabase = contrasena;
                 passwordChanged = true;
                 log.debug("🔒 Cliente cambió contraseña");
             }
-        } else if ("ADMIN".equalsIgnoreCase(rol)) {
+        } else if ("ADMIN".equalsIgnoreCase(rolEjecutor)) {
             if (nombre != null && !nombre.isBlank()) {
                 usuario.rename(nombre);
                 log.debug("✏️ Admin cambió nombre a '{}'", nombre);
@@ -65,7 +64,6 @@ public class UpdateUsuarioUseCase {
                 log.debug("📧 Admin cambió email a '{}'", email);
             }
             if (contrasena != null && !contrasena.isBlank()) {
-                // 🔹 Guardar cifrada en base local
                 String encryptedPassword = passwordEncoder.encode(contrasena);
                 usuario.changePassword(encryptedPassword);
                 plainPasswordForSupabase = contrasena;
@@ -81,6 +79,10 @@ public class UpdateUsuarioUseCase {
                     log.debug("🚫 Admin desactivó usuario");
                 }
             }
+            if (nuevoIdRol != null && !nuevoIdRol.equals(usuario.getIdRol())) {
+                usuario.setIdRol(nuevoIdRol);
+                log.debug("🔄 Admin cambió rol a idRol={}", nuevoIdRol);
+            }
         }
 
         // 🔹 Sincronizar con Supabase si cambió email o contraseña
@@ -91,7 +93,7 @@ public class UpdateUsuarioUseCase {
                 supabaseAuthService.updateUser(
                         usuario.getSupabaseId(),
                         usuario.getEmail(),
-                        plainPasswordForSupabase // ⚠️ texto plano para Supabase
+                        plainPasswordForSupabase
                 );
                 log.info("✅ Usuario sincronizado con Supabase");
             } catch (Exception e) {
@@ -101,7 +103,7 @@ public class UpdateUsuarioUseCase {
         }
 
         Usuario saved = repository.save(usuario);
-        log.info("💾 Usuario actualizado en base local con id={}", saved.getId());
+        log.info("💾 Usuario actualizado en base local con id={}, rol={}", saved.getId(), saved.getIdRol());
 
         return saved;
     }

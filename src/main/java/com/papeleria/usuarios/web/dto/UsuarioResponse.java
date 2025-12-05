@@ -8,6 +8,7 @@ public class UsuarioResponse {
     private String email;
     private boolean activo;
     private java.time.LocalDateTime fechaCreacion;
+    private Long idRol;   // 👈 nuevo campo
 
     public UsuarioResponse(Usuario u) {
         this.id = u.getId();
@@ -15,6 +16,7 @@ public class UsuarioResponse {
         this.email = u.getEmail();
         this.activo = u.isActivo();
         this.fechaCreacion = u.getFechaCreacion();
+        this.idRol = u.getIdRol(); // 👈 mapeo del rol
     }
 
     public Long getId() { return id; }
@@ -22,4 +24,5 @@ public class UsuarioResponse {
     public String getEmail() { return email; }
     public boolean isActivo() { return activo; }
     public java.time.LocalDateTime getFechaCreacion() { return fechaCreacion; }
+    public Long getIdRol() { return idRol; }
 }

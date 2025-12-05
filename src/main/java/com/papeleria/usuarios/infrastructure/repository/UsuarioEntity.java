@@ -36,4 +36,7 @@ public class UsuarioEntity {
 
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
+
+    @Column(name = "id_rol", nullable = false)
+    private Long idRol; 
 }

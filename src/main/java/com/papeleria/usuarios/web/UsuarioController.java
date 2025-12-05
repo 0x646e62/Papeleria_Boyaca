@@ -32,9 +32,10 @@ public class UsuarioController {
         Usuario created = usuarioService.create(
                 request.getNombre(),
                 request.getEmail(),
-                request.getContrasena());
+                request.getContrasena(),
+                request.getIdRol() != null ? request.getIdRol() : 2L // 👈 rol por defecto CLIENTE
+        );
 
-        // ✅ Construcción segura del URI, sin warnings
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
@@ -62,10 +63,10 @@ public class UsuarioController {
             @RequestHeader("Authorization") String authHeader) {
 
         String token = authHeader.substring(7);
-        String rol = jwtTokenValidator.getRoleFromToken(token);
+        String rolEjecutor = jwtTokenValidator.getRoleFromToken(token);
         Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
 
-        boolean isAdmin = "ADMIN".equals(rol);
+        boolean isAdmin = "ADMIN".equals(rolEjecutor);
 
         if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -90,10 +91,10 @@ public class UsuarioController {
             @RequestHeader("Authorization") String authHeader) {
 
         String token = authHeader.substring(7);
-        String rol = jwtTokenValidator.getRoleFromToken(token);
+        String rolEjecutor = jwtTokenValidator.getRoleFromToken(token);
         Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
 
-        boolean isAdmin = "ADMIN".equals(rol);
+        boolean isAdmin = "ADMIN".equals(rolEjecutor);
 
         if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -105,7 +106,8 @@ public class UsuarioController {
                 request.getEmail(),
                 request.getContrasena(),
                 request.isActivo(),
-                rol // ✅ ahora pasamos el rol
+                request.getIdRol(),   // 👈 ahora pasamos el nuevo rol
+                rolEjecutor           // 👈 rol del usuario que ejecuta la acción
         );
         return ResponseEntity.ok(new UsuarioResponse(updated));
     }
@@ -117,10 +119,10 @@ public class UsuarioController {
             @RequestHeader("Authorization") String authHeader) {
 
         String token = authHeader.substring(7);
-        String rol = jwtTokenValidator.getRoleFromToken(token);
+        String rolEjecutor = jwtTokenValidator.getRoleFromToken(token);
         Long idUsuarioAutenticado = jwtTokenValidator.getIdUsuarioClaimFromToken(token);
 
-        boolean isAdmin = "ADMIN".equals(rol);
+        boolean isAdmin = "ADMIN".equals(rolEjecutor);
 
         if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
