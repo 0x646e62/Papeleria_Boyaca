@@ -19,6 +19,9 @@ public class UsuarioEntity {
     @Column(name = "id_usuario")
     private Long idUsuario;
 
+    @Column(name = "supabase_id", unique = true)
+    private String supabaseId;
+
     @Column(nullable = false, length = 100)
     private String nombre;
 
@@ -27,15 +30,6 @@ public class UsuarioEntity {
 
     @Column(nullable = false, length = 255)
     private String contrasena;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "id_rol",
-            referencedColumnName = "id",
-            nullable = false,
-            foreignKey = @ForeignKey(name = "fk_usuario_rol")
-    )
-    private RolEntity rol; // referencia a roles_service.roles
 
     @Column(nullable = false)
     private boolean activo;

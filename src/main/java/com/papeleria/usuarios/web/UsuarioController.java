@@ -8,6 +8,7 @@ import com.papeleria.usuarios.web.dto.UsuarioResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
@@ -31,12 +32,16 @@ public class UsuarioController {
         Usuario created = usuarioService.create(
                 request.getNombre(),
                 request.getEmail(),
-                request.getContrasena(),
-                request.getIdRol()
-        );
+                request.getContrasena());
 
-        return ResponseEntity
-                .created(URI.create("/api/usuarios/" + created.getId()))
+        // ✅ Construcción segura del URI, sin warnings
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.getId())
+                .toUri();
+
+        return ResponseEntity.created(location)
                 .body(new UsuarioResponse(created));
     }
 
@@ -99,13 +104,13 @@ public class UsuarioController {
                 request.getNombre(),
                 request.getEmail(),
                 request.getContrasena(),
-                request.getIdRol(),
-                request.isActivo()
+                request.isActivo(),
+                rol // ✅ ahora pasamos el rol
         );
         return ResponseEntity.ok(new UsuarioResponse(updated));
     }
 
-    //Eliminar usuario
+    // Eliminar usuario
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,

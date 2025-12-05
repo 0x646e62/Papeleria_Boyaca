@@ -17,11 +17,11 @@ public class UsuarioService implements UsuarioUseCases {
     private final DeleteUsuarioUseCase deleteUseCase;
 
     public UsuarioService(CreateUsuarioUseCase createUseCase,
-                          UpdateUsuarioUseCase updateUseCase,
-                          GetUsuarioUseCase getUseCase,
-                          GetUsuarioByEmailUseCase getByEmailUseCase,
-                          ListUsuariosUseCase listUseCase,
-                          DeleteUsuarioUseCase deleteUseCase) {
+            UpdateUsuarioUseCase updateUseCase,
+            GetUsuarioUseCase getUseCase,
+            GetUsuarioByEmailUseCase getByEmailUseCase,
+            ListUsuariosUseCase listUseCase,
+            DeleteUsuarioUseCase deleteUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.getUseCase = getUseCase;
@@ -31,17 +31,17 @@ public class UsuarioService implements UsuarioUseCases {
     }
 
     @Override
-    public Usuario create(String nombre, String email, String contrasena, Long idRol) {
-        // Construir usuario de dominio
-        Usuario nuevoUsuario = Usuario.create(nombre, email, contrasena, idRol);
+    public Usuario create(String nombre, String email, String contrasena) {
+        // Construir usuario de dominio sin supabaseId (se asigna luego en el use case)
+        Usuario nuevoUsuario = Usuario.create(nombre, email, contrasena);
 
-        // Ejecutar caso de uso
-        return createUseCase.execute(nuevoUsuario, idRol);
+        // Ejecutar caso de uso (crea en Supabase y guarda local)
+        return createUseCase.execute(nuevoUsuario);
     }
 
     @Override
-    public Usuario update(Long id, String nombre, String email, String contrasena, Long idRol, boolean activo) {
-        return updateUseCase.execute(id, nombre, email, contrasena, idRol, activo);
+    public Usuario update(Long id, String nombre, String email, String contrasena, Boolean activo, String rol) {
+        return updateUseCase.execute(id, nombre, email, contrasena, activo, rol);
     }
 
     @Override

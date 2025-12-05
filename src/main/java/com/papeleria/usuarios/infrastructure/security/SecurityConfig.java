@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,7 +26,8 @@ import java.util.List;
 
 /**
  * Configuración de seguridad para el servicio de usuarios.
- * Acepta tanto tokens JWT de Supabase como el INTERNAL_TOKEN para comunicación entre microservicios.
+ * Acepta tanto tokens JWT de Supabase como el INTERNAL_TOKEN para comunicación
+ * entre microservicios.
  */
 @Configuration
 @EnableWebSecurity
@@ -40,21 +42,27 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/swagger-ui/**",
-                    "/swagger-ui.html",
-                    "/v3/api-docs/**",
-                    "/actuator/health"
-                ).permitAll()
-                .requestMatchers("/api/usuarios/email/**").hasAuthority("ROLE_INTERNAL_SERVICE")
-                .requestMatchers("/api/usuarios").hasAuthority("ROLE_ADMIN")
-                .anyRequest().authenticated()
-            )
-            .addFilterBefore(new CombinedAuthenticationFilter(jwtTokenValidator, internalToken),
-                UsernamePasswordAuthenticationFilter.class);
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/actuator/health")
+                        .permitAll()
+                        .requestMatchers("/api/usuarios/email/**").hasAuthority("ROLE_INTERNAL_SERVICE")
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll() // registro abierto
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios").hasAuthority("ROLE_ADMIN") // listar todos
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/*")
+                        .hasAnyAuthority("ROLE_CLIENTE", "ROLE_ADMIN") // ver perfil
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/*")
+                        .hasAnyAuthority("ROLE_CLIENTE", "ROLE_ADMIN") // editar perfil
+                        .requestMatchers(HttpMethod.DELETE, "/api/usuarios/*").hasAuthority("ROLE_ADMIN") // borrar
+                        .anyRequest().authenticated())
+
+                .addFilterBefore(new CombinedAuthenticationFilter(jwtTokenValidator, internalToken),
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
@@ -82,8 +90,8 @@ public class SecurityConfig {
             // Permitir endpoints públicos sin validar token
             String path = request.getRequestURI();
             if (path.startsWith("/actuator/health") ||
-                path.startsWith("/swagger-ui") ||
-                path.startsWith("/v3/api-docs")) {
+                    path.startsWith("/swagger-ui") ||
+                    path.startsWith("/v3/api-docs")) {
                 chain.doFilter(request, response);
                 return;
             }
@@ -100,10 +108,9 @@ public class SecurityConfig {
 
                         // Crear autenticación para microservicio interno
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                            "internal-service",
-                            null,
-                            List.of(new SimpleGrantedAuthority("ROLE_INTERNAL_SERVICE"))
-                        );
+                                "internal-service",
+                                null,
+                                List.of(new SimpleGrantedAuthority("ROLE_INTERNAL_SERVICE")));
 
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -121,15 +128,15 @@ public class SecurityConfig {
                         // Crear autenticación con el rol del token
                         String authority = rol != null ? "ROLE_" + rol : "ROLE_USER";
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of(new SimpleGrantedAuthority(authority))
-                        );
+                                userId,
+                                null,
+                                List.of(new SimpleGrantedAuthority(authority)));
 
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                        System.out.println("✅ Usuario autenticado via JWT: " + email + " (" + userId + ") - Rol: " + rol);
+                        System.out
+                                .println("✅ Usuario autenticado via JWT: " + email + " (" + userId + ") - Rol: " + rol);
 
                         chain.doFilter(request, response);
                         return;

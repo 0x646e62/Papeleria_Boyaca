@@ -3,7 +3,6 @@ package com.papeleria.usuarios.infrastructure.adapter;
 import com.papeleria.usuarios.domain.model.Usuario;
 import com.papeleria.usuarios.domain.ports.UsuarioRepository;
 import com.papeleria.usuarios.infrastructure.repository.JpaUsuarioRepository;
-import com.papeleria.usuarios.infrastructure.repository.RolEntity;
 import com.papeleria.usuarios.infrastructure.repository.UsuarioEntity;
 import org.springframework.stereotype.Repository;
 
@@ -23,27 +22,21 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
     private Usuario toDomain(UsuarioEntity e) {
         return new Usuario(
                 e.getIdUsuario(),
+                e.getSupabaseId(),
                 e.getNombre(),
                 e.getEmail(),
                 e.getContrasena(),
-                e.getRol() != null ? e.getRol().getId() : null,
                 e.isActivo(),
-                e.getFechaCreacion()
-        );
+                e.getFechaCreacion());
     }
 
     private UsuarioEntity toEntity(Usuario u) {
-        RolEntity rolRef = null;
-        if (u.getIdRol() != null) {
-            rolRef = RolEntity.builder().id(u.getIdRol()).build(); // referencia “ligera” para FK
-        }
-
         return UsuarioEntity.builder()
                 .idUsuario(u.getId())
+                .supabaseId(u.getSupabaseId())
                 .nombre(u.getNombre())
                 .email(u.getEmail())
                 .contrasena(u.getContrasena())
-                .rol(rolRef)
                 .activo(u.isActivo())
                 .fechaCreacion(u.getFechaCreacion())
                 .build();

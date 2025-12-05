@@ -1,56 +1,53 @@
 package com.papeleria.usuarios.application.usecase;
 
 import com.papeleria.usuarios.domain.model.Usuario;
-import com.papeleria.usuarios.domain.ports.RoleRepository;
 import com.papeleria.usuarios.domain.ports.UsuarioRepository;
+import com.papeleria.usuarios.infrastructure.supabase.SupabaseAuthService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Caso de uso para crear un nuevo usuario.
- * - Valida que el rol exista en la base de datos.
- * - Cifra la contraseña antes de persistir.
- * - Asigna el rol mediante su ID (FK).
- */
 @Service
+@Slf4j
 public class CreateUsuarioUseCase {
 
     private final UsuarioRepository usuarioRepository;
-    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SupabaseAuthService supabaseAuthService;
 
     public CreateUsuarioUseCase(
             UsuarioRepository usuarioRepository,
-            RoleRepository roleRepository,
-            PasswordEncoder passwordEncoder
-    ) {
+            PasswordEncoder passwordEncoder,
+            SupabaseAuthService supabaseAuthService) {
         this.usuarioRepository = usuarioRepository;
-        this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.supabaseAuthService = supabaseAuthService;
     }
 
-    /**
-     * Ejecuta la creación de un nuevo usuario validando el rol.
-     * @param usuario Objeto de dominio con los datos del usuario.
-     * @param idRol ID del rol a asignar.
-     * @return Usuario persistido en base de datos.
-     */
     @Transactional
-    public Usuario execute(Usuario usuario, Long idRol) {
-        //  Validar existencia del rol en roles_service
-        if (roleRepository.findById(idRol).isEmpty()) {
-            throw new IllegalArgumentException(" Rol no encontrado con id: " + idRol);
-        }
+    public Usuario execute(Usuario usuario) {
+        log.info("📤 Creando usuario en Supabase: email={}, nombre={}", usuario.getEmail(), usuario.getNombre());
 
-        //  Cifrar contraseña antes de persistir
+        // 🔹 Crear usuario en Supabase y obtener directamente el id
+        String supabaseId = supabaseAuthService.createUser(
+                usuario.getEmail(),
+                usuario.getContrasena(),
+                usuario.getNombre());
+
+        usuario.setSupabaseId(supabaseId);
+        log.info("✅ Usuario creado en Supabase con id={}", supabaseId);
+
+        // 🔹 Cifrar contraseña para tu tabla local
         String encryptedPassword = passwordEncoder.encode(usuario.getContrasena());
         usuario.changePassword(encryptedPassword);
+        log.debug("🔒 Contraseña cifrada para almacenamiento local");
 
-        // Asignar rol (solo se guarda el idRol)
-        usuario.changeRole(idRol);
+        // 🔹 Guardar usuario en tu tabla local
+        Usuario saved = usuarioRepository.save(usuario);
+        log.info("💾 Usuario guardado en base local con id={}", saved.getId());
 
-        // Guardar usuario
-        return usuarioRepository.save(usuario);
+        return saved;
     }
+
 }
