@@ -105,7 +105,7 @@ public class UsuarioController {
                 request.getNombre(),
                 request.getEmail(),
                 request.getContrasena(),
-                request.isActivo(),
+                request.getActivo(),
                 request.getIdRol(),   // 👈 ahora pasamos el nuevo rol
                 rolEjecutor           // 👈 rol del usuario que ejecuta la acción
         );
