@@ -25,8 +25,9 @@ public class SupabaseAuthService {
             @Value("${SUPABASE_SERVICE_ROLE_KEY}") String supabaseKey) {
 
         this.webClient = WebClient.builder()
-                .baseUrl(supabaseUrl + "/auth/v1") // ✅ usa la misma URL del docker-compose
+                .baseUrl(supabaseUrl + "/auth/v1") // ✅ URL base del Auth API
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + supabaseKey)
+                .defaultHeader("apikey", supabaseKey) // ✅ header obligatorio
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
     }
@@ -42,8 +43,8 @@ public class SupabaseAuthService {
         log.info("📤 Creando usuario en Supabase: email={}, nombre={}", email, nombre);
 
         String response = webClient.post()
-                .uri("/admin/users") // ✅ ruta correcta
-                .bodyValue((Object) payload)
+                .uri("/admin/users")
+                .bodyValue(payload)
                 .retrieve()
                 .onStatus(status -> status.isError(), clientResponse ->
                         clientResponse.bodyToMono(String.class).flatMap(body -> {
@@ -75,8 +76,8 @@ public class SupabaseAuthService {
         log.info("🔄 Actualizando usuario en Supabase: supabaseId={}", supabaseId);
 
         ClientResponse response = webClient.put()
-                .uri("/admin/users/" + supabaseId) // ✅ ruta correcta
-                .bodyValue((Object) payload)
+                .uri("/admin/users/" + supabaseId)
+                .bodyValue(payload)
                 .exchangeToMono(clientResponse -> {
                     if (clientResponse.statusCode().isError()) {
                         return clientResponse.bodyToMono(String.class).flatMap(body -> {
@@ -99,7 +100,7 @@ public class SupabaseAuthService {
         log.info("🗑️ Eliminando usuario en Supabase: supabaseId={}", supabaseId);
 
         ClientResponse response = webClient.delete()
-                .uri("/admin/users/" + supabaseId) // ✅ ruta correcta
+                .uri("/admin/users/" + supabaseId)
                 .exchangeToMono(clientResponse -> {
                     if (clientResponse.statusCode().isError()) {
                         return clientResponse.bodyToMono(String.class).flatMap(body -> {
