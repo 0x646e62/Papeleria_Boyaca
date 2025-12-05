@@ -4,14 +4,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { Icon } from "../../ui/icons";
 import { deleteUser, getUsers } from "@/services/userService";
-
-interface Usuario {
-  id: number;
-  nombre: string;
-  email: string;
-  activo: boolean;
-  idRol?: number;
-}
+import { Usuario } from "@/types";
 
 export default function UsersList() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -29,7 +22,7 @@ export default function UsersList() {
   useEffect(() => {
     const fetchUsuarios = async () => {
       try {
-        const data = await getUsers();
+        const data = await getUsers(); // Promise<Usuario[]>
         setUsuarios(data);
       } catch (err) {
         toast.error("Error al cargar usuarios ❌");
@@ -41,7 +34,7 @@ export default function UsersList() {
   }, []);
 
   const resolveRolNombre = (u: Usuario) =>
-    u.idRol && roleMap[u.idRol] ? roleMap[u.idRol] : "Sin rol";
+    u.idRol && roleMap[Number(u.idRol)] ? roleMap[Number(u.idRol)] : "Sin rol";
 
   const handleDelete = async (id: number) => {
     toast((t) => (
@@ -82,7 +75,7 @@ export default function UsersList() {
     if (!q) return usuarios;
     return usuarios.filter(
       (u) =>
-        u.nombre.toLowerCase().includes(q) ||
+        (u.nombre ?? "").toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         String(u.id).includes(q)
     );
@@ -92,8 +85,8 @@ export default function UsersList() {
   const sorted = useMemo(() => {
     const arr = [...filtered];
     arr.sort((a, b) => {
-      const fieldA = orderBy === "nombre" ? a.nombre : String(a.id);
-      const fieldB = orderBy === "nombre" ? b.nombre : String(b.id);
+      const fieldA = orderBy === "nombre" ? (a.nombre ?? "") : String(a.id);
+      const fieldB = orderBy === "nombre" ? (b.nombre ?? "") : String(b.id);
       const cmp = fieldA.localeCompare(fieldB, undefined, { numeric: true });
       return orderDir === "asc" ? cmp : -cmp;
     });
@@ -205,7 +198,7 @@ export default function UsersList() {
                   } hover:bg-[var(--color-lavender)]/20`}
                 >
                   <td className="py-3 px-4">{u.id}</td>
-                  <td className="py-3 px-4 font-medium">{u.nombre}</td>
+                  <td className="py-3 px-4 font-medium">{u.nombre ?? ""}</td>
                   <td className="py-3 px-4">{u.email}</td>
                   <td className="py-3 px-4">{resolveRolNombre(u)}</td>
                   <td className="py-3 px-4">

@@ -53,6 +53,7 @@ import {
   Home,
   BadgeCheck,
   Ban,
+  RefreshCw,
   // 🔹 Direcciones
   MapPin,
   Map,
@@ -132,6 +133,8 @@ export const Icons = {
   addressMap: Map,
   addressNavigate: Navigation,
   addressLocate: Locate,
+
+  refresh: RefreshCw,
 } as const;
 
 // 2. Tipado automático

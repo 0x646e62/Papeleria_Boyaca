@@ -2,7 +2,7 @@
 // App.tsx - Papelería Boyacá
 // ========================================
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Unauthorized from "./pages/Unauthorized";
 import DashboardHome from "./pages/admin/DashboardHome";
@@ -23,14 +23,19 @@ import ProductFormPage from "./pages/products/ProductFormPage";
 import PedidosList from "./pages/pedidos/PedidosList";
 import PedidoFormPage from "./pages/pedidos/PedidoFormPage";
 import PedidoDetail from "./pages/pedidos/PedidoDetail";
-
+import DireccionEnvioList from "./pages/direcciones/DireccionEnvioList";
+import DireccionEnvioFormPage from "./pages/direcciones/DireccionEnvioFormPage";
 
 // 👉 Importa las páginas públicas
 import CatalogPage from "./pages/catalog/CatalogPage";
 import CartPage from "./pages/CartPage"; // 🛒 Carrito
 import CheckoutPage from "./pages/CheckoutPage"; // 💳 Checkout (opcional)
-import PerfilClientePage from "./pages/PerfilClientePage";
+import PerfilClientePage from "./pages/perfil/PerfilClientePage";
 import CatalogPageComplet from "./pages/catalog/CatalogPageComplet";
+import PerfilLayout from "./layouts/PerfilLayout";
+import PerfilDireccionesPage from "./pages/perfil/PerfilDireccionesPage";
+import PerfilDatosPage from "./pages/perfil/PerfilDatosPage";
+import PerfilDireccionFormPage from "./pages/perfil/PerfilDireccionFormPage";
 
 function App() {
   return (
@@ -55,7 +60,16 @@ function App() {
           <Route path="checkout" element={<CheckoutPage />} />
 
           {/* 👤 Perfil Cliente */}
-          <Route path="perfil" element={<PerfilClientePage />} />
+          <Route path="/perfil" element={<PerfilLayout />}>
+            {/* 👉 Index route: cuando entras a /perfil */}
+            <Route index element={<Navigate to="pedidos" replace />} />
+
+            <Route path="pedidos" element={<PerfilClientePage />} />
+            <Route path="direcciones" element={<PerfilDireccionesPage />} />
+            <Route path="direcciones/nueva" element={<PerfilDireccionFormPage />} />
+            <Route path="direcciones/:id/editar" element={<PerfilDireccionFormPage />} />
+            <Route path="datos" element={<PerfilDatosPage />} />
+          </Route>
         </Route>
 
         {/* 🔐 Admin Dashboard */}
@@ -94,6 +108,17 @@ function App() {
           <Route path="pedidos/nuevo" element={<PedidoFormPage />} />
           <Route path="pedidos/:id/editar" element={<PedidoFormPage />} />
           <Route path="pedidos/:id" element={<PedidoDetail />} />
+
+          {/* Direcciones de envío */}
+          <Route path="direccionesenvio" element={<DireccionEnvioList />} />
+          <Route
+            path="direccionesenvio/nuevo"
+            element={<DireccionEnvioFormPage />}
+          />
+          <Route
+            path="direccionesenvio/:id/editar"
+            element={<DireccionEnvioFormPage />}
+          />
         </Route>
 
         {/* ❌ 404 */}

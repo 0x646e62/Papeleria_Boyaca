@@ -32,7 +32,7 @@ export const MICROSERVICES = {
   },
   DIRECCIONES_ENVIO: {
     name: 'Direcciones de Envío',
-    path: '/direccionesenvio',
+    path: '/direcciones',
     port: 8084,
     healthEndpoint: '/actuator/health',
   },
@@ -80,7 +80,7 @@ export const ENDPOINTS = {
   PEDIDOS: '/pedidos',
 
   // Direcciones
-  DIRECCIONES: '/direcciones-envio',
+  DIRECCIONES: '/direcciones',
 
   // Usuarios
   USUARIOS: '/usuarios',

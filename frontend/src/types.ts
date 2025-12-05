@@ -1,15 +1,14 @@
 // src/types.ts
-
 // Usuarios
-export interface User {
-  id: number;              // backend lo manda como "id"
-  nombre?: string;
+export interface Usuario {
+  id: number;
+  nombre: string;              // obligatorio
   email: string;
-  activo?: boolean;
-  idRol: number | string;
-  rolNombre?: string;
-  fechaCreacion?: string;
-  role: "ADMIN" | "CLIENTE"; // calculado en frontend con normalizeRole
+  activo: boolean;
+  idRol?: number | string;
+  rolNombre?: string | null;
+  fechaCreacion?: string | null;
+  role: "ADMIN" | "CLIENTE";
 }
 
 // Categorías
@@ -78,13 +77,13 @@ export interface PedidoEnriquecido extends Pedido {
 
 
 // Direcciones de envío
-export interface Direccion {
-  id: number;
-  usuarioId: number;
-  calle: string;
+export interface DireccionEnvio {
+  id: number;          // id_direccion
+  usuarioId: number;   // id_usuario
+  direccion: string;
   ciudad: string;
-  departamento: string;
-  codigoPostal: string;
   pais: string;
+  codigoPostal: string;
   activo: boolean;
 }
+

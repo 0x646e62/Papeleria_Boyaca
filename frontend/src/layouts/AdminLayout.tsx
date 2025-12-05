@@ -14,7 +14,7 @@ const adminLinks = [
   { label: "Categorías", path: "/admin/categorias", icon: "categories" },
   { label: "Productos", path: "/admin/productos", icon: "products" },
   { label: "Pedidos", path: "/admin/pedidos", icon: "orders" },         // microservicio pedidos
-  //{ label: "Direcciones de envío", path: "/admin/direcciones", icon: "shipping" }, // microservicio direcciones/envíos
+  { label: "Direcciones de envío", path: "/admin/direccionesenvio", icon: "shipping" }, // microservicio direcciones/envíos
 
 ];
 

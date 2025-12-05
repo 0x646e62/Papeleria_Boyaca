@@ -25,29 +25,37 @@ export function Login() {
     setLoading(true);
 
     try {
-      // 🔹 authService decide si usa backend real o mock según VITE_USE_MOCK
-      await authService.login({
+      // 🔹 Login contra backend real
+      const response = await authService.login({
         email: form.email,
         password: form.password,
       });
+
+      console.log("✅ Respuesta adaptada del login:", response);
 
       toast.success("🎉 Inicio de sesión exitoso");
 
       // Limpiar formulario
       setForm({ email: "", password: "" });
 
-      // 🔹 Obtener usuario desde localStorage (mock o real)
+      // 🔹 Obtener usuario desde localStorage
       const user = authService.getCurrentUser();
 
+      console.log("🔐 Usuario guardado en localStorage:", user);
+      console.log("👉 Campo role:", user?.role);
+      console.log("👉 Campo rol:", (user as any)?.rol);
+
       // 🔹 Navegar según rol
-      if (user?.role === "ADMIN") {
-        navigate("/admin"); // ir directo al panel admin
+      if (user?.role === "ADMIN" || (user as any)?.rol === "ADMIN") {
+        console.log("➡️ Navegando al panel ADMIN");
+        navigate("/admin");
       } else {
-        navigate("/perfil"); // ir directo a perfil cliente
+        console.log("➡️ Navegando al perfil CLIENTE");
+        navigate("/perfil");
       }
     } catch (err: any) {
-      console.error("Error login:", err);
-      toast.error("❌ Credenciales incorrectas o error del servidor.");
+      console.error("❌ Error login:", err);
+      toast.error("Credenciales incorrectas o error del servidor.");
     } finally {
       setLoading(false);
     }

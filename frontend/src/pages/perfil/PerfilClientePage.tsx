@@ -1,3 +1,4 @@
+// src/pages/perfil/PerfilClientePage.tsx
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { getPedidosByUsuario } from "@/services/pedidoService";

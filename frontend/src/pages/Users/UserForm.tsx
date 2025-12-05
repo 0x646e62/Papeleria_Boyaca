@@ -1,4 +1,3 @@
-// src/pages/users/UserForm.tsx
 import { useEffect, useState, ChangeEvent } from "react";
 import { Icon } from "../../ui/icons";
 import { getRoles } from "@/services/roleService";
@@ -19,9 +18,11 @@ interface FormValues {
 export function UserForm({
   onSubmit,
   defaultValues,
+  isAdmin = false, // 👈 nueva prop
 }: {
   onSubmit: (data: FormValues) => void;
   defaultValues?: any;
+  isAdmin?: boolean;
 }) {
   const [form, setForm] = useState<FormValues>({
     nombre: "",
@@ -77,9 +78,9 @@ export function UserForm({
     e.preventDefault();
     const payload: any = { ...form, idRol: Number(form.idRol) };
     if (!payload.contrasena) {
-      delete payload.contrasena; // no enviar contraseña vacía en edición
+      delete payload.contrasena; // 👈 no enviar contraseña vacía en edición
     }
-    delete payload.id; // 🔹 nunca enviar id en creación
+    delete payload.id; // nunca enviar id en creación
     onSubmit(payload);
   };
 
@@ -88,7 +89,7 @@ export function UserForm({
       <form onSubmit={handleSubmit} className="grid gap-6">
         {/* Nombre */}
         <div>
-          <label className="block text-sm font-semibold mb-1 text-[var(--color-charcoal)]">
+          <label className="block text-sm font-semibold mb-1">
             Nombre completo
           </label>
           <input
@@ -96,14 +97,14 @@ export function UserForm({
             name="nombre"
             value={form.nombre}
             onChange={handleInputChange}
-            className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[var(--color-turquoise)] outline-none"
             required
+            className="w-full border rounded-xl p-3"
           />
         </div>
 
         {/* Email */}
         <div>
-          <label className="block text-sm font-semibold mb-1 text-[var(--color-charcoal)]">
+          <label className="block text-sm font-semibold mb-1">
             Correo electrónico
           </label>
           <input
@@ -111,48 +112,44 @@ export function UserForm({
             name="email"
             value={form.email}
             onChange={handleInputChange}
-            className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[var(--color-turquoise)] outline-none"
             required
+            className="w-full border rounded-xl p-3"
           />
         </div>
 
-        {/* Contraseña solo en creación */}
-        {!defaultValues && (
-          <div>
-            <label className="block text-sm font-semibold mb-1 text-[var(--color-charcoal)]">
-              Contraseña
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                name="contrasena"
-                value={form.contrasena}
-                onChange={handleInputChange}
-                className="w-full border border-gray-300 rounded-xl p-3 pr-10 focus:ring-2 focus:ring-[var(--color-turquoise)] outline-none"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[var(--color-turquoise)]"
-              >
-                <Icon name={showPassword ? "eyeOff" : "eye"} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Select Roles */}
+        {/* Contraseña */}
         <div>
-          <label className="block text-sm font-semibold mb-1 text-[var(--color-charcoal)]">
-            Rol
+          <label className="block text-sm font-semibold mb-1">
+            Contraseña {defaultValues ? "(opcional)" : ""}
           </label>
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="contrasena"
+              value={form.contrasena}
+              onChange={handleInputChange}
+              required={!defaultValues} // 👈 requerido solo en creación
+              className="w-full border rounded-xl p-3 pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2"
+            >
+              <Icon name={showPassword ? "eyeOff" : "eye"} />
+            </button>
+          </div>
+        </div>
+
+        {/* Rol */}
+        <div>
+          <label className="block text-sm font-semibold mb-1">Rol</label>
           <select
             name="idRol"
             value={form.idRol}
             onChange={handleSelectChange}
-            className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[var(--color-turquoise)] outline-none"
             required
+            className="w-full border rounded-xl p-3"
           >
             <option value="">Seleccionar rol</option>
             {roles.map((r) => (
@@ -170,7 +167,7 @@ export function UserForm({
             name="activo"
             checked={form.activo}
             onChange={handleInputChange}
-            className="h-4 w-4 accent-[var(--color-turquoise)]"
+            className="h-4 w-4"
           />
           <label className="text-sm font-medium">Usuario activo</label>
         </div>
@@ -178,7 +175,7 @@ export function UserForm({
         {/* Botón */}
         <button
           type="submit"
-          className="bg-[var(--color-turquoise)] text-white py-2 px-4 rounded-xl hover:bg-[var(--color-coral)] transition flex items-center justify-center gap-2 font-semibold"
+          className="bg-teal-500 text-white py-2 px-4 rounded-xl"
         >
           <Icon name="save" /> Guardar Usuario
         </button>

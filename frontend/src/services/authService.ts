@@ -15,35 +15,30 @@ const normalizeRole = (rol?: string | number): "ADMIN" | "CLIENTE" => {
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    const backendResponse = await apiClient.post<any>(
-      ENDPOINTS.LOGIN,
-      credentials
-    );
-    console.log("Respuesta backend login:", backendResponse);
+  const backendResponse = await apiClient.post<any>(
+    ENDPOINTS.LOGIN,
+    credentials
+  );
+  console.log("Respuesta backend login:", backendResponse);
 
-    // Backend plano
-    if (
-      backendResponse.token &&
-      backendResponse.email &&
-      backendResponse.idUsuario
-    ) {
-      const adaptedResponse: AuthResponse = {
-        access_token: backendResponse.token,
-        token_type: "Bearer",
-        expires_in: 3600,
-        user: {
-          id:   Number(backendResponse.idUsuario), // ✅ ahora sí el idUsuario correcto
-          email: backendResponse.email,
-          idRol: backendResponse.rol,
-          role: normalizeRole(backendResponse.rol),
-        },
-      };
-      this.saveAuth(adaptedResponse);
-      return adaptedResponse;
-    }
+  if (backendResponse.token && backendResponse.email && backendResponse.idUsuario) {
+    const adaptedResponse: AuthResponse = {
+      access_token: backendResponse.token,
+      token_type: "Bearer",
+      expires_in: 3600,
+      user: {
+        id: Number(backendResponse.idUsuario),
+        email: backendResponse.email,
+        role: normalizeRole(backendResponse.rol), // 👈 usa directamente "rol"
+      },
+    };
+    this.saveAuth(adaptedResponse);
+    return adaptedResponse;
+  }
 
-    throw new Error("Respuesta de login inválida");
-  },
+  throw new Error("Respuesta de login inválida");
+}
+,
 
   async register(data: {
     email: string;
