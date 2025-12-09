@@ -3,7 +3,6 @@ package com.papeleria.autenticacion.application.usecase;
 import com.papeleria.autenticacion.domain.model.Usuario;
 import com.papeleria.autenticacion.infrastructure.adapter.SupabaseAuthAdapter;
 import com.papeleria.autenticacion.infrastructure.adapter.UsuarioPostgresAdapter;
-import com.papeleria.autenticacion.infrastructure.service.EmailService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,21 +10,16 @@ public class RegisterUseCase {
 
     private final SupabaseAuthAdapter supabaseAdapter;
     private final UsuarioPostgresAdapter usuarioPostgresAdapter;
-    private final EmailService emailService;
 
     public RegisterUseCase(
             SupabaseAuthAdapter supabaseAdapter,
-            UsuarioPostgresAdapter usuarioPostgresAdapter,
-            EmailService emailService
-    ) {
+            UsuarioPostgresAdapter usuarioPostgresAdapter) {
         this.supabaseAdapter = supabaseAdapter;
         this.usuarioPostgresAdapter = usuarioPostgresAdapter;
-        this.emailService = emailService;
     }
 
     /**
      * Registra un nuevo usuario en Supabase y en la base de datos interna.
-     * Envía correo de bienvenida de manera asíncrona para no bloquear la respuesta HTTP.
      */
     public void execute(Usuario usuario) {
         System.out.println("🟢 [AUTH] Iniciando registro de usuario...");
@@ -62,32 +56,18 @@ public class RegisterUseCase {
             usuarioPostgresAdapter.registerUsuario(usuario);
             System.out.println("✅ [DB] Usuario sincronizado con usuarios_service.usuarios");
 
-            // ✉️ Envío de correo de bienvenida (asíncrono)
-            try {
-                System.out.println("📨 [ASYNC EMAIL] Enviando correo de bienvenida en segundo plano...");
-                emailService.sendWelcomeEmail(usuario.getEmail(), usuario.getNombre());
-            } catch (Exception e) {
-                System.err.printf("⚠️ [ASYNC EMAIL ERROR] No se pudo iniciar el envío de correo a '%s': %s%n",
-                        usuario.getEmail(), e.getMessage());
-            }
-
             // 🎯 Confirmación final
             System.out.println("🎉 [REGISTER COMPLETE] Usuario registrado sin bloqueo: " + usuario.getEmail());
 
         } catch (IllegalArgumentException | IllegalStateException e) {
-            // Errores de validación o usuario existente
             throw e;
         } catch (Exception e) {
-            // Otros errores generales
             System.err.printf("⚠️ [AUTH] Error general en registro de '%s': %s%n",
                     usuario.getEmail(), e.getMessage());
             throw new RuntimeException("Error interno durante el registro del usuario");
         }
     }
 
-    /**
-     * Verifica si un usuario existe en la base de datos interna.
-     */
     public boolean existsByEmail(String email) {
         return usuarioPostgresAdapter.existsByEmail(email);
     }

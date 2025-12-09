@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -126,7 +125,7 @@ public class AuthController {
             System.out.println("✅ Usuario registrado correctamente: " + request.getEmail());
 
             return ResponseEntity.ok(
-                    new RegisterResponse("Usuario registrado correctamente. 📧 Revisa tu correo para activarlo."));
+                    new RegisterResponse("Usuario registrado correctamente."));
 
         } catch (Exception e) {
             System.err.println("❌ [AuthController] Error al registrar usuario: " + e.getMessage());
