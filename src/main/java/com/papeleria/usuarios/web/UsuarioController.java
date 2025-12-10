@@ -83,7 +83,7 @@ public class UsuarioController {
         return ResponseEntity.ok(new UsuarioResponse(usuario));
     }
 
-    // Actualizar usuario
+    // Actualizar usuario completo
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponse> update(
             @PathVariable Long id,
@@ -96,6 +96,7 @@ public class UsuarioController {
 
         boolean isAdmin = "ADMIN".equals(rolEjecutor);
 
+        // 👇 Seguridad: un cliente solo puede editarse a sí mismo
         if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -106,8 +107,7 @@ public class UsuarioController {
                 request.getEmail(),
                 request.getContrasena(),
                 request.getActivo(),
-                request.getIdRol(),   // 👈 ahora pasamos el nuevo rol
-                rolEjecutor           // 👈 rol del usuario que ejecuta la acción
+                request.getIdRol()
         );
         return ResponseEntity.ok(new UsuarioResponse(updated));
     }

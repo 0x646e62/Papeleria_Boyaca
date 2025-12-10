@@ -40,9 +40,10 @@ public class UsuarioService implements UsuarioUseCases {
     }
 
     @Override
-    public Usuario update(Long id, String nombre, String email, String contrasena, Boolean activo, Long nuevoIdRol, String rolEjecutor) {
-        return updateUseCase.execute(id, nombre, email, contrasena, activo, nuevoIdRol, rolEjecutor);
+    public Usuario update(Long id, String nombre, String email, String contrasena, Boolean activo, Long nuevoIdRol) {
+        return updateUseCase.execute(id, nombre, email, contrasena, activo, nuevoIdRol);
     }
+
 
     @Override
     public Usuario get(Long id) {

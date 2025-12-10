@@ -23,7 +23,7 @@ public interface UsuarioUseCases {
      * @param nuevoIdRol Nuevo rol (solo ADMIN)
      * @param rolEjecutor Rol del usuario que ejecuta la acción (CLIENTE o ADMIN)
      */
-    Usuario update(Long id, String nombre, String email, String contrasena, Boolean activo, Long nuevoIdRol, String rolEjecutor);
+    Usuario update(Long id, String nombre, String email, String contrasena, Boolean activo, Long nuevoIdRol);
 
     Usuario get(Long id);
 
