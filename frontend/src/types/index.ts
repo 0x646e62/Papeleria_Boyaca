@@ -14,6 +14,7 @@ export interface AuthResponse {
   expires_in: number;
   refresh_token?: string;
   user: User;
+  message?: string;
 }
 
 export interface User {

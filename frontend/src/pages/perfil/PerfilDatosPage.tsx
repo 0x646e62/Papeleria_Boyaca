@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import toast from "react-hot-toast";
 import { Icon } from "@/ui/icons";
@@ -9,9 +9,17 @@ export default function PerfilDatosPage() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
 
-  const [nombre, setNombre] = useState(user?.nombre ?? "");
-  const [email, setEmail] = useState(user?.email ?? "");
+  const [nombre, setNombre] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  // 👇 Autocompletar cuando el user esté disponible
+  useEffect(() => {
+    if (user) {
+      setNombre(user.nombre ?? "");
+      setEmail(user.email ?? "");
+    }
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,11 +28,13 @@ export default function PerfilDatosPage() {
     try {
       const actualizado = await updateUser(user.id, {
         nombre,
-        email,
-        ...(password ? { contrasena: password } : {}), // 👈 usa campo correcto
+        ...(password ? { contrasena: password } : {}), // solo si escribe nueva contraseña
       });
       setUser(actualizado);
+      setPassword(""); // limpiar campo contraseña
       toast.success("Datos actualizados ✅");
+      // 👇 redirigir después de un breve delay
+      setTimeout(() => navigate("/perfil/pedidos"), 1500);
     } catch {
       toast.error("Error al actualizar ❌");
     }
@@ -54,7 +64,7 @@ export default function PerfilDatosPage() {
         </h2>
 
         <form onSubmit={handleSubmit} className="grid gap-6 font-inter">
-          {/* Nombre */}
+          {/* Nombre editable */}
           <div>
             <label className="block text-sm font-semibold mb-1 text-charcoal">
               Nombre
@@ -68,7 +78,7 @@ export default function PerfilDatosPage() {
             />
           </div>
 
-          {/* Email */}
+          {/* Email bloqueado */}
           <div>
             <label className="block text-sm font-semibold mb-1 text-charcoal">
               Correo electrónico
@@ -76,13 +86,12 @@ export default function PerfilDatosPage() {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-turquoise outline-none"
-              required
+              disabled
+              className="w-full border border-gray-300 rounded-xl p-3 bg-gray-100 cursor-not-allowed"
             />
           </div>
 
-          {/* Contraseña */}
+          {/* Contraseña editable */}
           <div>
             <label className="block text-sm font-semibold mb-1 text-charcoal">
               Contraseña (opcional)

@@ -18,11 +18,9 @@ interface FormValues {
 export function UserForm({
   onSubmit,
   defaultValues,
-  isAdmin = false, // 👈 nueva prop
 }: {
   onSubmit: (data: FormValues) => void;
   defaultValues?: any;
-  isAdmin?: boolean;
 }) {
   const [form, setForm] = useState<FormValues>({
     nombre: "",
@@ -78,7 +76,7 @@ export function UserForm({
     e.preventDefault();
     const payload: any = { ...form, idRol: Number(form.idRol) };
     if (!payload.contrasena) {
-      delete payload.contrasena; // 👈 no enviar contraseña vacía en edición
+      delete payload.contrasena; // no enviar contraseña vacía en edición
     }
     delete payload.id; // nunca enviar id en creación
     onSubmit(payload);
@@ -128,7 +126,7 @@ export function UserForm({
               name="contrasena"
               value={form.contrasena}
               onChange={handleInputChange}
-              required={!defaultValues} // 👈 requerido solo en creación
+              required={!defaultValues} // requerido solo en creación
               className="w-full border rounded-xl p-3 pr-10"
             />
             <button

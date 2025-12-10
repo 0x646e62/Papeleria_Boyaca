@@ -5,8 +5,6 @@ import toast, { Toaster } from "react-hot-toast";
 import { Icon } from "@/ui/icons";
 import { authService } from "@/services/authService";
 import { useInvisibleRecaptcha } from "@/hooks/useInvisibleRecaptcha";
-import { getUsuarioByEmail } from "@/services/userService"; // 👈 nuevo import
-
 interface RegisterForm {
   name: string;
   email: string;
@@ -70,18 +68,11 @@ export function Register() {
         recaptchaToken: token,
       });
 
-      // 👇 Sincronizar con usuarios_service para obtener idUsuario
-      try {
-        const usuario = await getUsuarioByEmail(form.email);
-        localStorage.setItem("papeleria_user", JSON.stringify(usuario));
-      } catch (err) {
-        console.error("Error sincronizando usuario:", err);
-        toast.error("⚠️ No se pudo sincronizar el usuario con el servicio de usuarios");
-      }
-
       // 👇 Usar el mensaje que devuelve el backend
       toast.success("🎉 " + (res.message ?? "Cuenta creada correctamente"));
-      setTimeout(() => navigate("/login"), 1200);
+
+      // 👇 Redirigir al login después de unos segundos
+      setTimeout(() => navigate("/login"), 2500);
     } catch (err: any) {
       toast.error("❌ Error al registrar. " + err.message);
     } finally {

@@ -15,39 +15,48 @@ const normalizeRole = (rol?: string | number): "ADMIN" | "CLIENTE" => {
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-  const backendResponse = await apiClient.post<any>(
-    ENDPOINTS.LOGIN,
-    credentials
-  );
-  console.log("Respuesta backend login:", backendResponse);
+    const backendResponse = await apiClient.post<any>(
+      ENDPOINTS.LOGIN,
+      credentials
+    );
+    console.log("Respuesta backend login:", backendResponse);
 
-  if (backendResponse.token && backendResponse.email && backendResponse.idUsuario) {
-    const adaptedResponse: AuthResponse = {
-      access_token: backendResponse.token,
-      token_type: "Bearer",
-      expires_in: 3600,
-      user: {
-        id: Number(backendResponse.idUsuario),
-        email: backendResponse.email,
-        role: normalizeRole(backendResponse.rol), // 👈 usa directamente "rol"
-      },
-    };
-    this.saveAuth(adaptedResponse);
-    return adaptedResponse;
-  }
+    if (
+      backendResponse.token &&
+      backendResponse.email &&
+      backendResponse.idUsuario
+    ) {
+      const adaptedResponse: AuthResponse = {
+        access_token: backendResponse.token,
+        token_type: "Bearer",
+        expires_in: 3600,
+        user: {
+          id: Number(backendResponse.idUsuario),
+          email: backendResponse.email,
+          role: normalizeRole(backendResponse.rol), // 👈 usa directamente "rol"
+        },
+      };
+      this.saveAuth(adaptedResponse);
+      return adaptedResponse;
+    }
 
-  throw new Error("Respuesta de login inválida");
-}
-,
-
+    throw new Error("Respuesta de login inválida");
+  },
   async register(data: {
     email: string;
     password: string;
     nombre: string;
-  }): Promise<AuthResponse> {
+    recaptchaToken: string;
+  }): Promise<AuthResponse | { message: string }> {
     const response = await apiClient.post<any>(ENDPOINTS.REGISTER, data);
     console.log("Respuesta backend register:", response);
 
+    // 👉 Caso rápido: solo viene message
+    if (response.message) {
+      return { message: response.message };
+    }
+
+    // 👉 Caso normal: viene token y user
     const token = response.access_token ?? response.token;
     const email = response.user?.email ?? response.email;
     const rol = response.user?.rol ?? response.rol ?? response.idRol;

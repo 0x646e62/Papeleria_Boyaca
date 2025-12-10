@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 interface Categoria {
   id: number;
   nombre: string;
-  subcategorias?: string[];
 }
 
 export function CatalogMegaMenu({ trigger }: { trigger?: JSX.Element }) {
@@ -69,43 +67,20 @@ export function CatalogMegaMenu({ trigger }: { trigger?: JSX.Element }) {
         ) : (
           categorias.map((cat) => (
             <div key={cat.id} className="space-y-2">
-              {/* Nombre categoría */}
-              <h4 className="font-bold text-charcoal text-lg mb-3 capitalize">
+              <Link
+                to={`/catalogo/${cat.id}`}
+                className="
+                  block
+                  font-bold 
+                  text-charcoal 
+                  text-lg 
+                  capitalize 
+                  hover:text-turquoise 
+                  transition-colors
+                "
+              >
                 {cat.nombre}
-              </h4>
-
-              {/* Subcategorías */}
-              {cat.subcategorias && cat.subcategorias.length > 0 ? (
-                <ul className="space-y-1">
-                  {cat.subcategorias.map((sub, i) => (
-                    <li key={i}>
-                      <Link
-                        to={`/catalogo/${cat.id}?sub=${sub}`}
-                        className="
-                          text-sm 
-                          text-darkgray 
-                          hover:text-turquoise 
-                          transition-colors
-                        "
-                      >
-                        {sub}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Link
-                  to={`/catalogo/${cat.id}`}
-                  className="
-                    text-sm 
-                    text-muted-foreground 
-                    hover:text-turquoise 
-                    transition-colors
-                  "
-                >
-                  Ver productos →
-                </Link>
-              )}
+              </Link>
             </div>
           ))
         )}

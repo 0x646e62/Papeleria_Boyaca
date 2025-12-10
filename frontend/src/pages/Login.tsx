@@ -115,15 +115,6 @@ export function Login() {
             </button>
           </form>
 
-          <div className="flex justify-end mb-4">
-            <button
-              type="button"
-              onClick={() => navigate("/forgot-password")}
-              className="mt-4 w-full px-3 py-2 rounded-lg bg-lavender text-white hover:bg-[#8f9bdb] font-semibold transition"
-            >
-              Olvidé mi contraseña
-            </button>
-          </div>
 
           <p className="mt-6 text-center text-sm text-charcoal">
             ¿No tienes cuenta?{" "}

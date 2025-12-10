@@ -60,7 +60,6 @@ export async function createUser(data: Partial<Usuario>): Promise<Usuario> {
   if (!res.ok) throw new Error(await res.text());
   return normalizeUser(await res.json());
 }
-
 // 🔹 Actualizar usuario
 export async function updateUser(id: number, data: Partial<Usuario>): Promise<Usuario> {
   const payload: any = {
@@ -76,13 +75,14 @@ export async function updateUser(id: number, data: Partial<Usuario>): Promise<Us
   }
 
   const res = await fetch(`${API_URL}/${id}`, {
-    method: "PUT",
+    method: "PUT", 
     headers: getHeaders(),
     body: JSON.stringify(payload),
   });
   if (!res.ok) throw new Error(await res.text());
   return normalizeUser(await res.json());
 }
+
 
 // 🔹 Eliminar usuario
 export async function deleteUser(id: number): Promise<boolean> {
