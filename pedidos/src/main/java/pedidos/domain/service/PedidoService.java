@@ -7,7 +7,9 @@ import pedidos.domain.model.PedidoEnriquecido;
 import pedidos.domain.repository.DetallePedidoRepository;
 import pedidos.domain.repository.PedidoRepository;
 import pedidos.infrastructure.persistence.PedidoJpaRepository;
+import pedidos.infrastructure.client.N8nClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PedidoService {
@@ -26,6 +29,7 @@ public class PedidoService {
     private final PedidoRepository pedidoRepository;
     private final DetallePedidoRepository detallePedidoRepository;
     private final PedidoJpaRepository pedidoJpaRepository;
+    private final N8nClient n8nClient;
 
     @Transactional
     public Pedido crear(Pedido pedido) {
@@ -58,7 +62,20 @@ public class PedidoService {
             }
         }
         
-        return obtenerPorId(pedidoGuardado.getIdPedido());
+        Pedido pedidoCompleto = obtenerPorId(pedidoGuardado.getIdPedido());
+        
+        // Intentar enviar notificación a WhatsApp Business vía QA-n8n
+        try {
+            PedidoEnriquecido pedidoEnriquecido = obtenerPedidoEnriquecido(pedidoCompleto.getIdPedido());
+            n8nClient.notificar(pedidoEnriquecido);
+            log.info("✅ Notificación WhatsApp enviada para pedido #{}", pedidoCompleto.getIdPedido());
+        } catch (Exception e) {
+            log.warn("⚠️ No se pudo enviar notificación WhatsApp para pedido #{} - Usar dashboard: {}", 
+                     pedidoCompleto.getIdPedido(), e.getMessage());
+            // No fallar la creación del pedido, el encargado puede usar el dashboard
+        }
+        
+        return pedidoCompleto;
     }
 
     public Pedido obtenerPorId(Integer id) {
