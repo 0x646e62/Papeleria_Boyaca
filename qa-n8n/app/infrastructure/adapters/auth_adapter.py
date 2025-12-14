@@ -19,7 +19,7 @@ class AuthAdapter(AuthPort):
                 response = await client.post(
                     f"{self.auth_url}/login",
                     json={
-                        "username": self.username,
+                        "email": self.username,
                         "password": self.password
                     },
                     headers={'Content-Type': 'application/json'}
