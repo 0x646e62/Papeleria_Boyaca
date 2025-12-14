@@ -63,6 +63,7 @@ public class DetallePedidoRepositoryImpl implements DetallePedidoRepository {
             .idPedido(entity.getIdPedido())
             .idProducto(entity.getIdProducto())
             .cantidad(entity.getCantidad())
+            .precioUnitario(entity.getPrecioUnitario())
             .subtotal(entity.getSubtotal())
             .build();
     }
@@ -73,6 +74,7 @@ public class DetallePedidoRepositoryImpl implements DetallePedidoRepository {
             .idPedido(domain.getIdPedido())
             .idProducto(domain.getIdProducto())
             .cantidad(domain.getCantidad())
+            .precioUnitario(domain.getPrecioUnitario())
             .subtotal(domain.getSubtotal())
             .build();
     }

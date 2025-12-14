@@ -27,6 +27,19 @@ public class DetallePedido {
     @Schema(description = "Cantidad de productos", example = "2", required = true)
     private Integer cantidad;
 
-    @Schema(description = "Subtotal del detalle", example = "30000.00", required = true)
+    @Schema(description = "Precio unitario del producto", example = "15000.00", required = true)
+    private BigDecimal precioUnitario;
+
+    @Schema(description = "Subtotal del detalle (cantidad × precioUnitario)", example = "30000.00", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal subtotal;
+
+    /**
+     * Calcula el subtotal multiplicando cantidad por precioUnitario
+     */
+    public BigDecimal calcularSubtotal() {
+        if (cantidad != null && precioUnitario != null) {
+            return precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+        }
+        return BigDecimal.ZERO;
+    }
 }

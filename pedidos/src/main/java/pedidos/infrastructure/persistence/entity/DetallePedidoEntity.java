@@ -30,6 +30,9 @@ public class DetallePedidoEntity {
     @Column(nullable = false)
     private Integer cantidad;
 
+    @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precioUnitario;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 }

@@ -36,10 +36,15 @@ public class PedidoService {
         }
         pedido.setFechaCreacion(LocalDateTime.now());
         
-        // Calcular total desde los detalles
-        BigDecimal total = pedido.getDetalles().stream()
-            .map(DetallePedido::getSubtotal)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // Calcular subtotales y total
+        BigDecimal total = BigDecimal.ZERO;
+        if (pedido.getDetalles() != null && !pedido.getDetalles().isEmpty()) {
+            for (DetallePedido detalle : pedido.getDetalles()) {
+                BigDecimal subtotal = detalle.calcularSubtotal();
+                detalle.setSubtotal(subtotal);
+                total = total.add(subtotal);
+            }
+        }
         pedido.setTotal(total);
         
         // Guardar pedido
