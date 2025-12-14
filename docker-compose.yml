@@ -246,6 +246,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - JWT_SECRET=${JWT_SECRET}
       - INTERNAL_TOKEN=${INTERNAL_TOKEN}
       - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
@@ -315,8 +316,7 @@ services:
     environment:
       - PORT=8088
       - N8N_WEBHOOK_URL=https://n8n.646e62.online/webhook-test/
-      - ADMIN_USERNAME=${ADMIN_USERNAME}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - INTERNAL_TOKEN=${INTERNAL_TOKEN}
       - AUTH_API_URL=http://api-gateway:8080/api/auth
       - PEDIDOS_API_URL=http://api-gateway:8080/api/pedidos
     networks:
