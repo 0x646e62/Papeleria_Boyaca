@@ -80,7 +80,7 @@ async def actualizar_pedido(
     servicio: ActualizacionService = Depends(get_actualizacion_service)
 ) -> ActualizacionRespuesta:
     try:
-        resultado = await servicio.actualizar_estado_pedido(actualizacion)
+        resultado = await servicio.actualizar_estado(actualizacion)
         return resultado
 
     except ValueError as e:
