@@ -19,7 +19,7 @@ public class UsuarioEntity {
     @Column(name = "id_usuario")
     private Long idUsuario;
 
-    @Column(name = "supabase_id", unique = true)
+    @Column(name = "supabase_id", unique = true, nullable = false)
     private String supabaseId;
 
     @Column(nullable = false, length = 100)
@@ -28,8 +28,6 @@ public class UsuarioEntity {
     @Column(nullable = false, unique = true, length = 120)
     private String email;
 
-    @Column(nullable = false, length = 255)
-    private String contrasena;
 
     @Column(nullable = false)
     private boolean activo;

@@ -32,7 +32,6 @@ public class UsuarioController {
         Usuario created = usuarioService.create(
                 request.getNombre(),
                 request.getEmail(),
-                request.getContrasena(),
                 request.getIdRol() != null ? request.getIdRol() : 2L // 👈 rol por defecto CLIENTE
         );
 
@@ -105,7 +104,6 @@ public class UsuarioController {
                 id,
                 request.getNombre(),
                 request.getEmail(),
-                request.getContrasena(),
                 request.getActivo(),
                 request.getIdRol()
         );

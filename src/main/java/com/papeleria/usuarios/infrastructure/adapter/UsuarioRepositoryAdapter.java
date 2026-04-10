@@ -20,30 +20,28 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
     }
 
     private Usuario toDomain(UsuarioEntity e) {
-        return new Usuario(
-                e.getIdUsuario(),
-                e.getSupabaseId(),
-                e.getNombre(),
-                e.getEmail(),
-                e.getContrasena(),
-                e.isActivo(),
-                e.getFechaCreacion(),
-                e.getIdRol()   // 👈 mapeamos el rol
-        );
-    }
+    return new Usuario(
+            e.getIdUsuario(),
+            e.getSupabaseId(),
+            e.getNombre(),
+            e.getEmail(),
+            e.isActivo(),
+            e.getFechaCreacion(),
+            e.getIdRol()
+    );
+}
 
     private UsuarioEntity toEntity(Usuario u) {
-        return UsuarioEntity.builder()
-                .idUsuario(u.getId())
-                .supabaseId(u.getSupabaseId())
-                .nombre(u.getNombre())
-                .email(u.getEmail())
-                .contrasena(u.getContrasena())
-                .activo(u.isActivo())
-                .fechaCreacion(u.getFechaCreacion())
-                .idRol(u.getIdRol())   // 👈 mapeamos el rol
-                .build();
-    }
+    return UsuarioEntity.builder()
+            .idUsuario(u.getId())
+            .supabaseId(u.getSupabaseId())
+            .nombre(u.getNombre())
+            .email(u.getEmail())
+            .activo(u.isActivo())
+            .fechaCreacion(u.getFechaCreacion())
+            .idRol(u.getIdRol())
+            .build();
+}
 
     @Override
     public Usuario save(Usuario usuario) {
