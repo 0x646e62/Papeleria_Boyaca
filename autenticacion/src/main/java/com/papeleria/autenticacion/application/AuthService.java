@@ -1,32 +1,38 @@
 package com.papeleria.autenticacion.application;
 
+import com.papeleria.autenticacion.application.usecase.LoginUseCase;
+import com.papeleria.autenticacion.application.usecase.RegisterUseCase;
+import com.papeleria.autenticacion.application.usecase.ValidateTokenUseCase;
 import com.papeleria.autenticacion.domain.model.Usuario;
-import com.papeleria.autenticacion.domain.ports.AuthRepository;
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService implements AuthUseCases {
 
-    private final AuthRepository authRepository;
+    private final LoginUseCase loginUseCase;
+    private final RegisterUseCase registerUseCase;
+    private final ValidateTokenUseCase validateTokenUseCase;
 
-    public AuthService(AuthRepository authRepository) {
-        this.authRepository = authRepository;
+    public AuthService(LoginUseCase loginUseCase,
+                       RegisterUseCase registerUseCase,
+                       ValidateTokenUseCase validateTokenUseCase) {
+        this.loginUseCase = loginUseCase;
+        this.registerUseCase = registerUseCase;
+        this.validateTokenUseCase = validateTokenUseCase;
     }
 
     @Override
-    public Optional<String> login(String email, String password) {
-        return authRepository.login(email, password);
+    public String login(String email, String password) {
+        return loginUseCase.execute(email, password);
     }
 
     @Override
-    public Optional<Usuario> register(Usuario usuario) {
-        return authRepository.register(usuario);
+    public void register(Usuario usuario) {
+        registerUseCase.execute(usuario);
     }
 
     @Override
     public boolean validateToken(String token) {
-        return authRepository.validateToken(token);
+        return validateTokenUseCase.execute(token);
     }
 }

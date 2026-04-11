@@ -31,46 +31,41 @@ public class SupabaseAuthAdapter implements AuthRepository {
     // 🧩 REGISTRO (solo en Supabase)
     // ======================================
     @Override
-    public Optional<Usuario> register(Usuario usuario) {
-        boolean devMode = "dev".equalsIgnoreCase(System.getenv("SPRING_PROFILES_ACTIVE"));
+    public Optional<String> register(Usuario usuario) {
 
-        System.out.println("\n🟢 [AUTH] Iniciando registro de usuario...");
-        System.out.println("   Nombre: " + usuario.getNombre() + " | Email: " + usuario.getEmail() + " | Rol: " + usuario.getRol());
-        System.out.println("   Modo: " + (devMode ? "DESARROLLO 🧪" : "PRODUCCIÓN 🚀"));
+        boolean devMode = "dev".equalsIgnoreCase(System.getenv("SPRING_PROFILES_ACTIVE"));
 
         try {
             String response = client.post()
                     .uri("/signup")
-                    .bodyValue("{\"email\":\"" + usuario.getEmail() + "\",\"password\":\"" + usuario.getPassword() + "\"}")
+                    .bodyValue("""
+                                {
+                                    "email": "%s",
+                                    "password": "%s"
+                                }
+                            """.formatted(usuario.getEmail(), usuario.getPassword()))
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
 
-            System.out.println("✅ [REGISTER OK] Email: " + usuario.getEmail());
-            System.out.println("🔍 [REGISTER RESPONSE] " + response);
+            System.out.println("✅ [REGISTER OK] " + usuario.getEmail());
 
-            // ✅ Ya no sincronizamos aquí — lo hace RegisterUseCase
-            return Optional.of(usuario);
+            return Optional.ofNullable(response);
 
         } catch (WebClientResponseException e) {
-            if (devMode && e.getStatusCode().value() == 429) {
-                System.out.println("⚠️ [DEV MODE] Límite de correo en Supabase. Se continuará localmente sin verificación.");
-                return Optional.of(usuario);
+
+            int code = e.getStatusCode().value();
+
+            if (devMode && (code == 429 || code == 400)) {
+                System.out.println("⚠️ [DEV MODE] Supabase limitado o usuario existente → continuar");
+                return Optional.of("DEV_OK");
             }
 
-            if (devMode && e.getStatusCode().value() == 400 &&
-                    e.getResponseBodyAsString().contains("User already registered")) {
-                System.out.println("⚠️ [DEV MODE] Usuario ya existe en Supabase. Continuando registro local...");
-                return Optional.of(usuario);
-            }
-
-            System.out.println("❌ [REGISTER ERROR] " + e.getStatusCode());
-            System.out.println("🧾 [BODY] " + e.getResponseBodyAsString());
+            System.out.println("❌ [REGISTER ERROR] " + e.getResponseBodyAsString());
             return Optional.empty();
 
         } catch (Exception e) {
             System.out.println("⚠️ [REGISTER EXCEPTION] " + e.getMessage());
-            e.printStackTrace();
             return Optional.empty();
         }
     }

@@ -1,18 +1,23 @@
 package com.papeleria.autenticacion.application.usecase;
 
+import com.papeleria.autenticacion.infrastructure.security.JwtUtils;
 import org.springframework.stereotype.Service;
-
-import com.papeleria.autenticacion.application.AuthUseCases;
 
 @Service
 public class ValidateTokenUseCase {
-    private final AuthUseCases authService;
 
-    public ValidateTokenUseCase(AuthUseCases authService) {
-        this.authService = authService;
+    private final JwtUtils jwtUtils;
+
+    public ValidateTokenUseCase(JwtUtils jwtUtils) {
+        this.jwtUtils = jwtUtils;
     }
 
     public boolean execute(String token) {
-        return authService.validateToken(token);
+        try {
+            jwtUtils.validateJwtToken(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

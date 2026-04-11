@@ -8,10 +8,10 @@ public class SupabaseConfig {
     @Value("${supabase.url}")
     private String url;
 
-    @Value("${supabase.service-role-key}")
+    @Value("${supabase.service.role.key}")
     private String serviceRoleKey;
 
-    @Value("${supabase.anon-key}")
+    @Value("${supabase.anon.key}")
     private String anonKey;
 
     public String getUrl() { return url; }

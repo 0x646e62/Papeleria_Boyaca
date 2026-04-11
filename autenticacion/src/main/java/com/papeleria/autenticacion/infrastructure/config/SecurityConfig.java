@@ -27,24 +27,36 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Desactivar CSRF
+            // ❌ Desactivar CSRF (porque usamos JWT)
             .csrf(csrf -> csrf.disable())
 
-            // Sin sesiones (JWT stateless)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // ❌ No usar sesiones (stateless)
+            .sessionManagement(session -> 
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
 
-            // Definir accesos
+            // 🔐 Configuración de rutas
             .authorizeHttpRequests(auth -> auth
+                // ✅ Endpoints públicos
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/actuator/**").permitAll()
+
+                // ✅ Swagger / docs
+                .requestMatchers(
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/actuator/**"
+                ).permitAll()
+
+                // 🔒 Todo lo demás requiere autenticación
                 .anyRequest().authenticated()
             )
 
-            // Desactivar login básico
+            // ❌ Desactivar login por formulario
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
 
-            // Agregar filtro JWT
+            // 🔥 Filtro JWT
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

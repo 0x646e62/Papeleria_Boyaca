@@ -43,13 +43,11 @@ public class UsuarioPostgresAdapter {
                     {
                         "nombre": "%s",
                         "email": "%s",
-                        "contrasena": "%s",
                         "idRol": %d
                     }
                     """.formatted(
                     usuario.getNombre(),
                     usuario.getEmail(),
-                    usuario.getPassword(),
                     idRol);
 
             String response = client.post()
