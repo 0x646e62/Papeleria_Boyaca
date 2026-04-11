@@ -2,6 +2,7 @@ package com.papeleria.usuarios.application;
 
 import com.papeleria.usuarios.domain.model.Usuario;
 import com.papeleria.usuarios.application.usecase.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,11 +18,11 @@ public class UsuarioService implements UsuarioUseCases {
     private final DeleteUsuarioUseCase deleteUseCase;
 
     public UsuarioService(CreateUsuarioUseCase createUseCase,
-            UpdateUsuarioUseCase updateUseCase,
-            GetUsuarioUseCase getUseCase,
-            GetUsuarioByEmailUseCase getByEmailUseCase,
-            ListUsuariosUseCase listUseCase,
-            DeleteUsuarioUseCase deleteUseCase) {
+                          UpdateUsuarioUseCase updateUseCase,
+                          GetUsuarioUseCase getUseCase,
+                          GetUsuarioByEmailUseCase getByEmailUseCase,
+                          ListUsuariosUseCase listUseCase,
+                          DeleteUsuarioUseCase deleteUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.getUseCase = getUseCase;
@@ -32,15 +33,30 @@ public class UsuarioService implements UsuarioUseCases {
 
     @Override
     public Usuario create(String nombre, String email, Long idRol) {
-
         Usuario nuevoUsuario = Usuario.create(nombre, email, idRol);
-
         return createUseCase.execute(nuevoUsuario);
     }
 
     @Override
     public Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol) {
-        return updateUseCase.execute(id, nombre, email, activo, nuevoIdRol);
+
+        // 🔥 EXTRAER ROL DEL JWT (NO SE ENVÍA DESDE FRONTEND)
+        String rolEjecutor = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getAuthorities()
+                .stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("CLIENTE");
+
+        return updateUseCase.execute(
+                id,
+                nombre,
+                email,
+                activo,
+                nuevoIdRol,
+                rolEjecutor
+        );
     }
 
     @Override
