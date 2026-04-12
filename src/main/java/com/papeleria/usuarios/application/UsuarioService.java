@@ -18,11 +18,11 @@ public class UsuarioService implements UsuarioUseCases {
     private final DeleteUsuarioUseCase deleteUseCase;
 
     public UsuarioService(CreateUsuarioUseCase createUseCase,
-                          UpdateUsuarioUseCase updateUseCase,
-                          GetUsuarioUseCase getUseCase,
-                          GetUsuarioByEmailUseCase getByEmailUseCase,
-                          ListUsuariosUseCase listUseCase,
-                          DeleteUsuarioUseCase deleteUseCase) {
+            UpdateUsuarioUseCase updateUseCase,
+            GetUsuarioUseCase getUseCase,
+            GetUsuarioByEmailUseCase getByEmailUseCase,
+            ListUsuariosUseCase listUseCase,
+            DeleteUsuarioUseCase deleteUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.getUseCase = getUseCase;
@@ -32,8 +32,9 @@ public class UsuarioService implements UsuarioUseCases {
     }
 
     @Override
-    public Usuario create(String nombre, String email, Long idRol) {
+    public Usuario create(String nombre, String email, Long idRol, String supabaseId) {
         Usuario nuevoUsuario = Usuario.create(nombre, email, idRol);
+        nuevoUsuario.setSupabaseId(supabaseId);
         return createUseCase.execute(nuevoUsuario);
     }
 
@@ -55,8 +56,7 @@ public class UsuarioService implements UsuarioUseCases {
                 email,
                 activo,
                 nuevoIdRol,
-                rolEjecutor
-        );
+                rolEjecutor);
     }
 
     @Override

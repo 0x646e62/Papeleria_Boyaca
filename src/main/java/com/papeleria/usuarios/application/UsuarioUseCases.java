@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface UsuarioUseCases {
 
-    Usuario create(String nombre, String email, Long idRol);
+    Usuario create(String nombre, String email, Long idRol, String supabaseId);
 
     Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol);
 

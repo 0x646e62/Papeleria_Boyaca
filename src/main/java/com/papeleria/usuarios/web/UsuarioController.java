@@ -26,13 +26,13 @@ public class UsuarioController {
         this.jwtTokenValidator = jwtTokenValidator;
     }
 
-    // Crear un nuevo usuario
     @PostMapping
     public ResponseEntity<UsuarioResponse> create(@RequestBody UsuarioRequest request) {
         Usuario created = usuarioService.create(
                 request.getNombre(),
                 request.getEmail(),
-                request.getIdRol() != null ? request.getIdRol() : 2L // 👈 rol por defecto CLIENTE
+                request.getIdRol() != null ? request.getIdRol() : 2L,
+                request.getSupabaseId() // ✅ pasar supabaseId
         );
 
         URI location = ServletUriComponentsBuilder
@@ -45,7 +45,6 @@ public class UsuarioController {
                 .body(new UsuarioResponse(created));
     }
 
-    // Listar todos los usuarios
     @GetMapping
     public ResponseEntity<List<UsuarioResponse>> list() {
         List<UsuarioResponse> usuarios = usuarioService.list()
@@ -55,7 +54,6 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarios);
     }
 
-    // Obtener un usuario por ID
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponse> get(
             @PathVariable Long id,
@@ -75,14 +73,12 @@ public class UsuarioController {
         return ResponseEntity.ok(new UsuarioResponse(usuario));
     }
 
-    // Obtener un usuario por email
     @GetMapping("/email/{email}")
     public ResponseEntity<UsuarioResponse> getByEmail(@PathVariable String email) {
         Usuario usuario = usuarioService.getByEmail(email);
         return ResponseEntity.ok(new UsuarioResponse(usuario));
     }
 
-    // Actualizar usuario completo
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponse> update(
             @PathVariable Long id,
@@ -95,7 +91,6 @@ public class UsuarioController {
 
         boolean isAdmin = "ADMIN".equals(rolEjecutor);
 
-        // 👇 Seguridad: un cliente solo puede editarse a sí mismo
         if (!isAdmin && !idUsuarioAutenticado.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -110,7 +105,6 @@ public class UsuarioController {
         return ResponseEntity.ok(new UsuarioResponse(updated));
     }
 
-    // Eliminar usuario
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
