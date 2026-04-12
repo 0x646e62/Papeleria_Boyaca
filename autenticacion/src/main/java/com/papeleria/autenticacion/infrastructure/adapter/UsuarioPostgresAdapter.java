@@ -22,7 +22,7 @@ public class UsuarioPostgresAdapter {
         System.out.printf("🔧 [UsuarioPostgresAdapter] Configurando WebClient%n");
         System.out.printf("   URL: %s%n", usuariosApiUrl);
         System.out.printf("   Token (primeros 20 chars): %s...%n",
-            internalToken != null && internalToken.length() > 20 ? internalToken.substring(0, 20) : internalToken);
+                internalToken != null && internalToken.length() > 20 ? internalToken.substring(0, 20) : internalToken);
 
         this.client = WebClient.builder()
                 .baseUrl(usuariosApiUrl)
@@ -39,16 +39,19 @@ public class UsuarioPostgresAdapter {
 
             long idRol = 2L; // CLIENTE default
 
+            // ✅ Incluir supabaseId en el body
             String body = """
                     {
                         "nombre": "%s",
                         "email": "%s",
-                        "idRol": %d
+                        "idRol": %d,
+                        "supabaseId": "%s"
                     }
                     """.formatted(
                     usuario.getNombre(),
                     usuario.getEmail(),
-                    idRol);
+                    idRol,
+                    usuario.getSupabaseId() != null ? usuario.getSupabaseId() : "");
 
             String response = client.post()
                     .uri("")
@@ -57,20 +60,17 @@ public class UsuarioPostgresAdapter {
                     .bodyToMono(String.class)
                     .block();
 
-            System.out.printf("✅ [SYNC OK] Usuario '%s' sincronizado con QA-Usuarios%n", usuario.getEmail());
-            System.out.println("🔍 [RESPONSE] " + response);
+            System.out.printf("✅ [SYNC OK] Usuario '%s' sincronizado%n", usuario.getEmail());
 
         } catch (WebClientResponseException e) {
-
             int code = e.getStatusCode().value();
 
             if (code == 409) {
                 System.out.printf("⚠️ [SYNC WARNING] Usuario '%s' ya existe%n", usuario.getEmail());
                 return;
             }
-
             if (code == 401) {
-                System.err.printf("❌ [SYNC ERROR] Token interno no válido para '%s'%n", usuario.getEmail());
+                System.err.printf("❌ [SYNC ERROR] Token interno no válido%n");
                 System.err.println("🧾 [BODY] " + e.getResponseBodyAsString());
                 return;
             }

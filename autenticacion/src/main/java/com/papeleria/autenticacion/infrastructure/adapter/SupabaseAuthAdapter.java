@@ -6,6 +6,7 @@ import com.papeleria.autenticacion.infrastructure.config.SupabaseConfig;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.json.JSONObject;
 
 import java.util.Optional;
 
@@ -32,7 +33,6 @@ public class SupabaseAuthAdapter implements AuthRepository {
     // ======================================
     @Override
     public Optional<String> register(Usuario usuario) {
-
         boolean devMode = "dev".equalsIgnoreCase(System.getenv("SPRING_PROFILES_ACTIVE"));
 
         try {
@@ -50,14 +50,21 @@ public class SupabaseAuthAdapter implements AuthRepository {
 
             System.out.println("✅ [REGISTER OK] " + usuario.getEmail());
 
-            return Optional.ofNullable(response);
+            // ✅ Extraer el supabaseId (UUID) de la respuesta
+            if (response != null) {
+                JSONObject json = new JSONObject(response);
+                String supabaseId = json.optString("id", null);
+                System.out.println("🔑 [SUPABASE ID] " + supabaseId);
+                return Optional.ofNullable(supabaseId);
+            }
+
+            return Optional.empty();
 
         } catch (WebClientResponseException e) {
-
             int code = e.getStatusCode().value();
 
             if (devMode && (code == 429 || code == 400)) {
-                System.out.println("⚠️ [DEV MODE] Supabase limitado o usuario existente → continuar");
+                System.out.println("⚠️ [DEV MODE] Supabase limitado → continuar");
                 return Optional.of("DEV_OK");
             }
 

@@ -46,7 +46,7 @@ public class RegisterUseCase {
         }
 
         try {
-            // 🔥 1. Registrar en Supabase
+            // 🔥 1. Registrar en Supabase y obtener supabaseId
             var result = supabaseAdapter.register(usuario);
 
             if (result.isEmpty()) {
@@ -55,7 +55,13 @@ public class RegisterUseCase {
 
             log.info("✅ Usuario creado en Supabase");
 
-            // 🔥 2. Registrar en usuarios_service
+            // ✅ Guardar el supabaseId en el objeto usuario
+            String supabaseId = result.get();
+            if (!"DEV_OK".equals(supabaseId)) {
+                usuario.setSupabaseId(supabaseId);
+            }
+
+            // 🔥 2. Sincronizar en usuarios_service con supabaseId
             usuarioPostgresAdapter.registerUsuario(usuario);
 
             log.info("💾 Usuario sincronizado en usuarios_service");

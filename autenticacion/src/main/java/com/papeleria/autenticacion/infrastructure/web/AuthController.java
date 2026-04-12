@@ -27,8 +27,8 @@ public class AuthController {
     private final RecaptchaValidator recaptchaValidator;
 
     public AuthController(LoginUseCase loginUseCase,
-                          RegisterUseCase registerUseCase,
-                          RecaptchaValidator recaptchaValidator) {
+            RegisterUseCase registerUseCase,
+            RecaptchaValidator recaptchaValidator) {
         this.loginUseCase = loginUseCase;
         this.registerUseCase = registerUseCase;
         this.recaptchaValidator = recaptchaValidator;
@@ -52,8 +52,7 @@ public class AuthController {
             // 🔥 TODA la lógica está en el use case
             String token = loginUseCase.execute(
                     request.getEmail(),
-                    request.getPassword()
-            );
+                    request.getPassword());
 
             log.info("✅ Login exitoso: {}", request.getEmail());
 
@@ -104,7 +103,8 @@ public class AuthController {
                     request.getEmail(),
                     request.getPassword(),
                     request.getNombre(),
-                    "CLIENTE"
+                    "CLIENTE",
+                    null // supabaseId se llena en RegisterUseCase después de registrar en Supabase
             );
 
             // 🔥 Lógica delegada
@@ -113,8 +113,7 @@ public class AuthController {
             log.info("🎉 Usuario registrado: {}", request.getEmail());
 
             return ResponseEntity.ok(
-                    new RegisterResponse("Usuario registrado correctamente")
-            );
+                    new RegisterResponse("Usuario registrado correctamente"));
 
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
