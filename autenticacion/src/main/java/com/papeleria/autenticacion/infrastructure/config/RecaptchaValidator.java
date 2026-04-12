@@ -20,6 +20,12 @@ public class RecaptchaValidator {
     private String verifyUrl;
 
     public boolean validateToken(String token) {
+        // ✅ Bypass para el panel de administración
+        if ("ADMIN_BYPASS".equals(token)) {
+            System.out.println("⚠️ [reCAPTCHA] ADMIN_BYPASS - creación desde admin");
+            return true;
+        }
+
         System.out.println("🧠 [reCAPTCHA] Validando token invisible...");
         if (token == null || token.isEmpty()) {
             System.err.println("⚠️ Token vacío o nulo recibido desde el frontend.");
@@ -30,7 +36,7 @@ public class RecaptchaValidator {
             // ✅ Configurar RestTemplate con timeout (previene bloqueos)
             SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
             factory.setConnectTimeout(5000); // 5 segundos
-            factory.setReadTimeout(5000);    // 5 segundos
+            factory.setReadTimeout(5000); // 5 segundos
             RestTemplate restTemplate = new RestTemplate(factory);
 
             // 🔹 Cuerpo de la petición
@@ -60,7 +66,8 @@ public class RecaptchaValidator {
 
             if (!success) {
                 System.err.println("⚠️ [reCAPTCHA] Falló la validación: " + errors);
-                // 🔸 Si fue timeout-or-duplicate, simplemente rechazamos sin bloquear el backend
+                // 🔸 Si fue timeout-or-duplicate, simplemente rechazamos sin bloquear el
+                // backend
                 return false;
             }
 
