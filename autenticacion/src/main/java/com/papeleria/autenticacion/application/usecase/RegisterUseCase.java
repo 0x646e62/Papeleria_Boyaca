@@ -27,15 +27,12 @@ public class RegisterUseCase {
         if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email obligatorio");
         }
-
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             throw new IllegalArgumentException("Contraseña obligatoria");
         }
-
         if (usuario.getPassword().length() < 6) {
             throw new IllegalArgumentException("La contraseña debe tener mínimo 6 caracteres");
         }
-
         if (usuario.getNombre() == null || usuario.getNombre().isBlank()) {
             throw new IllegalArgumentException("Nombre obligatorio");
         }
@@ -55,10 +52,14 @@ public class RegisterUseCase {
 
             log.info("✅ Usuario creado en Supabase");
 
-            // ✅ Guardar el supabaseId en el objeto usuario
             String supabaseId = result.get();
-            if (!"DEV_OK".equals(supabaseId)) {
+
+            // ✅ Setear supabaseId si es válido
+            if (supabaseId != null && !supabaseId.isBlank() && !"DEV_OK".equals(supabaseId)) {
                 usuario.setSupabaseId(supabaseId);
+                log.info("🔑 supabaseId asignado: {}", supabaseId);
+            } else if ("DEV_OK".equals(supabaseId)) {
+                log.warn("⚠️ DEV MODE - supabaseId no disponible");
             }
 
             // 🔥 2. Sincronizar en usuarios_service con supabaseId
