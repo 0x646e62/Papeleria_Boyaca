@@ -3,6 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { Icon } from "@/ui/icons";
 import { authService } from "../services/authService";
+import { useInvisibleRecaptcha } from "../hooks/useInvisibleRecaptcha";
+import {
+  loginAttempts,
+  MAX_ATTEMPTS,
+  LOCKOUT_MINUTES,
+} from "../services/apiClient";
 
 interface LoginForm {
   email: string;
@@ -16,46 +22,74 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
 
+  const { execute } = useInvisibleRecaptcha({
+    containerId: "recaptcha-container",
+  });
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // ✅ Verificar bloqueo DENTRO del handler, no fuera
+    if (loginAttempts.isLocked()) {
+      toast.error(
+        `Demasiados intentos. Espera ${loginAttempts.minutesRemaining()} minuto(s).`,
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // 🔹 Login contra backend real
+      const recaptchaToken = await execute();
+
+      if (!recaptchaToken) {
+        toast.error("Error validando reCAPTCHA");
+        return;
+      }
+
       const response = await authService.login({
         email: form.email,
         password: form.password,
+        recaptchaToken,
       });
 
-      console.log("✅ Respuesta adaptada del login:", response);
+      const user = response.user;
 
-      toast.success("🎉 Inicio de sesión exitoso");
-
-      // Limpiar formulario
+      // ✅ Reset intentos al login exitoso
+      loginAttempts.reset();
       setForm({ email: "", password: "" });
 
-      // 🔹 Obtener usuario desde localStorage
-      const user = authService.getCurrentUser();
-
-      console.log("🔐 Usuario guardado en localStorage:", user);
-      console.log("👉 Campo role:", user?.role);
-      console.log("👉 Campo rol:", (user as any)?.rol);
-
-      // 🔹 Navegar según rol
-      if (user?.role === "ADMIN" || (user as any)?.rol === "ADMIN") {
-        console.log("➡️ Navegando al panel ADMIN");
+      if (user?.role === "ADMIN") {
         navigate("/admin");
       } else {
-        console.log("➡️ Navegando al perfil CLIENTE");
         navigate("/perfil");
       }
+
+      toast.success("🎉 Inicio de sesión exitoso");
     } catch (err: any) {
       console.error("❌ Error login:", err);
-      toast.error("Credenciales incorrectas o error del servidor.");
+
+      // ✅ Incrementar intentos fallidos
+      const attempts = loginAttempts.increment();
+      const remaining = MAX_ATTEMPTS - attempts;
+
+      const data = err?.response?.data;
+      const msg =
+        typeof data === "string"
+          ? data
+          : data?.message || data?.error || "Credenciales incorrectas";
+
+      if (loginAttempts.isLocked()) {
+        toast.error(
+          `Demasiados intentos fallidos. Bloqueado por ${LOCKOUT_MINUTES} minutos.`,
+        );
+      } else {
+        toast.error(`${msg}. Intentos restantes: ${remaining}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -64,11 +98,15 @@ export function Login() {
   return (
     <>
       <Toaster position="top-center" />
+
+      <div id="recaptcha-container"></div>
+
       <main className="flex-1 min-h-[85vh] flex items-center justify-center bg-lightgray px-4 sm:px-6 lg:px-8">
         <div className="bg-whitepure rounded-2xl shadow-card w-full max-w-md sm:max-w-lg md:max-w-xl px-6 py-6 sm:px-10 sm:py-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-center text-turquoise mb-2">
             Iniciar Sesión
           </h2>
+
           <p className="text-center text-xs sm:text-sm text-charcoal mb-6 sm:mb-8">
             Ingresa con tu correo y contraseña
           </p>
@@ -83,6 +121,7 @@ export function Login() {
               required
               className="w-full px-4 py-3 border rounded-lg focus:border-turquoise focus:ring-2 focus:ring-lavender outline-none"
             />
+
             <div className="relative">
               <input
                 name="password"
@@ -93,6 +132,7 @@ export function Login() {
                 required
                 className="w-full px-4 py-3 border rounded-lg pr-10 focus:border-turquoise focus:ring-2 focus:ring-lavender outline-none"
               />
+
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
@@ -101,7 +141,14 @@ export function Login() {
                 <Icon name={showPass ? "eyeOff" : "eye"} size={20} />
               </button>
             </div>
-
+            <div className="text-right -mt-2">
+              <Link
+                to="/forgot-password"
+                className="text-sm text-turquoise hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
             <button
               type="submit"
               disabled={loading}
@@ -114,7 +161,6 @@ export function Login() {
               {loading ? "Iniciando..." : "Ingresar"}
             </button>
           </form>
-
 
           <p className="mt-6 text-center text-sm text-charcoal">
             ¿No tienes cuenta?{" "}

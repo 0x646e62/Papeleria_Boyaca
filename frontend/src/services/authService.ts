@@ -17,25 +17,27 @@ export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     const backendResponse = await apiClient.post<any>(
       ENDPOINTS.LOGIN,
-      credentials
+      credentials,
     );
     console.log("Respuesta backend login:", backendResponse);
 
-    if (
-      backendResponse.token &&
-      backendResponse.email &&
-      backendResponse.idUsuario
-    ) {
+    // ✅ Solo necesitamos que venga el token
+    if (backendResponse.token) {
+      // ✅ Decodificar el JWT para sacar idUsuario, email y rol
+      const payload = JSON.parse(atob(backendResponse.token.split(".")[1]));
+      console.log("🔍 JWT payload:", payload);
+
       const adaptedResponse: AuthResponse = {
         access_token: backendResponse.token,
         token_type: "Bearer",
         expires_in: 3600,
         user: {
-          id: Number(backendResponse.idUsuario),
-          email: backendResponse.email,
-          role: normalizeRole(backendResponse.rol), // 👈 usa directamente "rol"
+          id: Number(payload.idUsuario),
+          email: payload.sub ?? payload.email ?? credentials.email,
+          role: normalizeRole(payload.rol),
         },
       };
+
       this.saveAuth(adaptedResponse);
       return adaptedResponse;
     }
@@ -93,14 +95,14 @@ export const authService = {
     localStorage.setItem(AUTH_CONFIG.TOKEN_KEY, authResponse.access_token);
     localStorage.setItem(
       AUTH_CONFIG.USER_KEY,
-      JSON.stringify(authResponse.user)
+      JSON.stringify(authResponse.user),
     );
 
     const expiryDate = new Date();
     expiryDate.setSeconds(expiryDate.getSeconds() + authResponse.expires_in);
     localStorage.setItem(
       AUTH_CONFIG.TOKEN_EXPIRY_KEY,
-      expiryDate.toISOString()
+      expiryDate.toISOString(),
     );
 
     window.dispatchEvent(new Event("auth-changed"));

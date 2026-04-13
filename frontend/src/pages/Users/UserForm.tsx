@@ -10,7 +10,7 @@ interface Role {
 interface FormValues {
   nombre: string;
   email: string;
-  contrasena?: string;
+  password?: string;
   idRol: number | string;
   activo: boolean;
 }
@@ -18,14 +18,16 @@ interface FormValues {
 export function UserForm({
   onSubmit,
   defaultValues,
+  isEdit = false,
 }: {
   onSubmit: (data: FormValues) => void;
   defaultValues?: any;
+  isEdit?: boolean;
 }) {
   const [form, setForm] = useState<FormValues>({
     nombre: "",
     email: "",
-    contrasena: "",
+    password: "",
     idRol: "",
     activo: true,
   });
@@ -44,17 +46,9 @@ export function UserForm({
       setForm({
         nombre: defaultValues.nombre ?? "",
         email: defaultValues.email ?? "",
-        contrasena: "", // nunca traemos la contraseña
+        password: "",
         idRol: String(defaultValues.idRol ?? ""),
         activo: Boolean(defaultValues.activo),
-      });
-    } else {
-      setForm({
-        nombre: "",
-        email: "",
-        contrasena: "",
-        idRol: "",
-        activo: true,
       });
     }
   }, [defaultValues]);
@@ -68,116 +62,136 @@ export function UserForm({
   };
 
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const payload: any = { ...form, idRol: Number(form.idRol) };
-    if (!payload.contrasena) {
-      delete payload.contrasena; // no enviar contraseña vacía en edición
-    }
-    delete payload.id; // nunca enviar id en creación
+    if (!payload.password) delete payload.password;
     onSubmit(payload);
   };
 
   return (
-    <section className="w-full">
-      <form onSubmit={handleSubmit} className="grid gap-6">
-        {/* Nombre */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">
-            Nombre completo
-          </label>
-          <input
-            type="text"
-            name="nombre"
-            value={form.nombre}
-            onChange={handleInputChange}
-            required
-            className="w-full border rounded-xl p-3"
-          />
-        </div>
+    <form onSubmit={handleSubmit} className="grid gap-5">
 
-        {/* Email */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">
-            Correo electrónico
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleInputChange}
-            required
-            className="w-full border rounded-xl p-3"
-          />
-        </div>
+      {/* Nombre */}
+      <div>
+        <label className="block text-sm font-semibold mb-1 text-charcoal">
+          Nombre completo
+        </label>
+        <input
+          type="text"
+          name="nombre"
+          value={form.nombre}
+          onChange={handleInputChange}
+          required
+          placeholder="Ej: Juan Pérez"
+          className="w-full border rounded-xl p-3 focus:border-turquoise focus:ring-2 focus:ring-lavender outline-none"
+        />
+      </div>
 
-        {/* Contraseña */}
+      {/* Email */}
+      <div>
+        <label className="block text-sm font-semibold mb-1 text-charcoal">
+          Correo electrónico
+        </label>
+        <input
+          type="email"
+          name="email"
+          value={form.email}
+          onChange={handleInputChange}
+          required
+          placeholder="correo@ejemplo.com"
+          disabled={isEdit} // ✅ no permitir cambiar email en edición
+          className={`w-full border rounded-xl p-3 focus:border-turquoise focus:ring-2 focus:ring-lavender outline-none ${
+            isEdit ? "bg-gray-100 cursor-not-allowed text-gray-500" : ""
+          }`}
+        />
+        {isEdit && (
+          <p className="text-xs text-gray-400 mt-1">
+            El correo no se puede modificar
+          </p>
+        )}
+      </div>
+
+      {/* Contraseña — solo en creación */}
+      {!isEdit && (
         <div>
-          <label className="block text-sm font-semibold mb-1">
-            Contraseña {defaultValues ? "(opcional)" : ""}
+          <label className="block text-sm font-semibold mb-1 text-charcoal">
+            Contraseña
           </label>
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              name="contrasena"
-              value={form.contrasena}
+              name="password"
+              value={form.password}
               onChange={handleInputChange}
-              required={!defaultValues} // requerido solo en creación
-              className="w-full border rounded-xl p-3 pr-10"
+              required
+              placeholder="Mínimo 6 caracteres"
+              className="w-full border rounded-xl p-3 pr-10 focus:border-turquoise focus:ring-2 focus:ring-lavender outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal hover:text-turquoise"
             >
               <Icon name={showPassword ? "eyeOff" : "eye"} />
             </button>
           </div>
+          <p className="text-xs text-gray-400 mt-1">
+            El usuario podrá cambiarla desde "Olvidé mi contraseña"
+          </p>
         </div>
+      )}
 
-        {/* Rol */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">Rol</label>
-          <select
-            name="idRol"
-            value={form.idRol}
-            onChange={handleSelectChange}
-            required
-            className="w-full border rounded-xl p-3"
-          >
-            <option value="">Seleccionar rol</option>
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Rol */}
+      <div>
+        <label className="block text-sm font-semibold mb-1 text-charcoal">
+          Rol
+        </label>
+        <select
+          name="idRol"
+          value={form.idRol}
+          onChange={handleSelectChange}
+          required
+          className="w-full border rounded-xl p-3 focus:border-turquoise outline-none"
+        >
+          <option value="">Seleccionar rol</option>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
 
-        {/* Activo */}
-        <div className="flex items-center gap-2">
+      {/* Activo — solo en edición */}
+      {isEdit && (
+        <div className="flex items-center gap-3 p-3 border rounded-xl">
           <input
             type="checkbox"
             name="activo"
+            id="activo"
             checked={form.activo}
             onChange={handleInputChange}
-            className="h-4 w-4"
+            className="h-4 w-4 accent-turquoise"
           />
-          <label className="text-sm font-medium">Usuario activo</label>
+          <label htmlFor="activo" className="text-sm font-medium text-charcoal cursor-pointer">
+            Usuario activo
+          </label>
         </div>
+      )}
 
-        {/* Botón */}
-        <button
-          type="submit"
-          className="bg-teal-500 text-white py-2 px-4 rounded-xl"
-        >
-          <Icon name="save" /> Guardar Usuario
-        </button>
-      </form>
-    </section>
+      {/* Botón */}
+      <button
+        type="submit"
+        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-turquoise text-white py-3 px-6 rounded-xl hover:bg-coral transition font-semibold"
+      >
+        <Icon name="save" />
+        {isEdit ? "Guardar cambios" : "Crear usuario"}
+      </button>
+
+    </form>
   );
 }

@@ -11,6 +11,8 @@ import UserFormPage from "./pages/users/UserFormPage";
 import { MainLayout } from "./layouts/MainLayout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
+import { ForgotPassword } from "./pages/ForgotPassword";
+import { ResetPassword } from "./pages/ResetPassword"; 
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import "./styles/globals.css";
 import { AdminLayout } from "./layouts/AdminLayout";
@@ -46,6 +48,8 @@ function App() {
           <Route index element={<Home />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+           <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} /> 
           <Route path="unauthorized" element={<Unauthorized />} />
 
           {/* 📦 Catálogo público */}

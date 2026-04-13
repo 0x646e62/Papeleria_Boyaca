@@ -6,6 +6,7 @@
 export interface LoginCredentials {
   email: string;
   password: string;
+  recaptchaToken: string;
 }
 
 export interface AuthResponse {
