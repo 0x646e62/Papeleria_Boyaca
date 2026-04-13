@@ -2,7 +2,6 @@ package com.papeleria.usuarios.application;
 
 import com.papeleria.usuarios.domain.model.Usuario;
 import com.papeleria.usuarios.application.usecase.*;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,24 +38,9 @@ public class UsuarioService implements UsuarioUseCases {
     }
 
     @Override
-    public Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol) {
-
-        // 🔥 EXTRAER ROL DEL JWT (NO SE ENVÍA DESDE FRONTEND)
-        String rolEjecutor = SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getAuthorities()
-                .stream()
-                .findFirst()
-                .map(a -> a.getAuthority().replace("ROLE_", ""))
-                .orElse("CLIENTE");
-
-        return updateUseCase.execute(
-                id,
-                nombre,
-                email,
-                activo,
-                nuevoIdRol,
-                rolEjecutor);
+    public Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol, String rolEjecutor) {
+        // ✅ Usar el rol que viene del controller, no del SecurityContext
+        return updateUseCase.execute(id, nombre, email, activo, nuevoIdRol, rolEjecutor);
     }
 
     @Override

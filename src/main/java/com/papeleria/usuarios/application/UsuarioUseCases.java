@@ -7,7 +7,7 @@ public interface UsuarioUseCases {
 
     Usuario create(String nombre, String email, Long idRol, String supabaseId);
 
-    Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol);
+    Usuario update(Long id, String nombre, String email, Boolean activo, Long nuevoIdRol, String rolEjecutor);
 
     Usuario get(Long id);
 

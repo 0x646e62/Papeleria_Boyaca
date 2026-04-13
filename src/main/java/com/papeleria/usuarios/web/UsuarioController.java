@@ -100,7 +100,8 @@ public class UsuarioController {
                 request.getNombre(),
                 request.getEmail(),
                 request.getActivo(),
-                request.getIdRol()
+                request.getIdRol(),
+                rolEjecutor
         );
         return ResponseEntity.ok(new UsuarioResponse(updated));
     }

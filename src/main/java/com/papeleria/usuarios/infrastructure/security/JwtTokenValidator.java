@@ -19,22 +19,22 @@ public class JwtTokenValidator {
     private static final Logger logger = LoggerFactory.getLogger(JwtTokenValidator.class);
 
     private final SecretKey supabaseKey;
-    private final SecretKey backendKey; // ✅ clave del backend de autenticacion
+    private final SecretKey backendKey;
 
     public JwtTokenValidator(JwtConfig jwtConfig) {
         // Clave Supabase
-        SecretKey key;
+        SecretKey sKey;
         try {
             byte[] decoded = Base64.getDecoder().decode(jwtConfig.getJwtSecret().trim());
-            key = Keys.hmacShaKeyFor(decoded);
+            sKey = Keys.hmacShaKeyFor(decoded);
         } catch (IllegalArgumentException e) {
-            key = Keys.hmacShaKeyFor(jwtConfig.getJwtSecret().getBytes(StandardCharsets.UTF_8));
+            sKey = Keys.hmacShaKeyFor(jwtConfig.getJwtSecret().getBytes(StandardCharsets.UTF_8));
         }
-        this.supabaseKey = key;
+        this.supabaseKey = sKey;
 
-        // ✅ Clave JWT interna
+        // Clave JWT interna del backend
         SecretKey bKey = null;
-        if (jwtConfig.getJwtBackendSecret() != null) {
+        if (jwtConfig.getJwtBackendSecret() != null && !jwtConfig.getJwtBackendSecret().isBlank()) {
             try {
                 byte[] decoded = Base64.getDecoder().decode(jwtConfig.getJwtBackendSecret().trim());
                 bKey = Keys.hmacShaKeyFor(decoded);
@@ -45,28 +45,37 @@ public class JwtTokenValidator {
         this.backendKey = bKey;
     }
 
-    // ✅ Intenta validar con ambas claves
+    /**
+     * ✅ Intenta PRIMERO con la clave del backend (tiene claim "rol" correcto: ADMIN/CLIENTE).
+     * Fallback a Supabase (no tiene claim "rol", solo "role": "authenticated").
+     */
     private Claims parseClaims(String token) {
-        // Primero intenta con clave Supabase
-        try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(supabaseKey)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-        } catch (Exception ignored) {
-        }
-
-        // Luego intenta con clave del backend
+        // 1️⃣ Backend primero — tiene "rol": "ADMIN" o "CLIENTE"
         if (backendKey != null) {
             try {
-                return Jwts.parserBuilder()
+                Claims claims = Jwts.parserBuilder()
                         .setSigningKey(backendKey)
                         .build()
                         .parseClaimsJws(token)
                         .getBody();
+                logger.debug("🔑 Token validado con clave BACKEND");
+                return claims;
             } catch (Exception ignored) {
+                logger.debug("🔄 Token no es del backend, intentando con Supabase...");
             }
+        }
+
+        // 2️⃣ Fallback Supabase — no tiene claim "rol"
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(supabaseKey)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            logger.debug("🔑 Token validado con clave SUPABASE");
+            return claims;
+        } catch (Exception ignored) {
+            logger.debug("❌ Token inválido con ambas claves");
         }
 
         return null;
@@ -99,13 +108,19 @@ public class JwtTokenValidator {
 
     public String getRoleFromToken(String token) {
         Claims claims = parseClaims(token);
-        return claims != null ? claims.get("rol", String.class) : null;
+        if (claims == null) return null;
+
+        // Token del backend usa "rol"
+        String rol = claims.get("rol", String.class);
+        if (rol != null) return rol.toUpperCase();
+
+        // Token de Supabase usa "role" (ej: "authenticated") — no es útil como rol de negocio
+        return null;
     }
 
     public Long getIdUsuarioClaimFromToken(String token) {
         Claims claims = parseClaims(token);
-        if (claims == null)
-            return null;
+        if (claims == null) return null;
         Integer idUsuario = claims.get("idUsuario", Integer.class);
         return idUsuario != null ? idUsuario.longValue() : null;
     }
