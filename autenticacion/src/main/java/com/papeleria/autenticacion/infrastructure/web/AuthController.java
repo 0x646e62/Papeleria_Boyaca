@@ -97,16 +97,15 @@ public class AuthController {
             if (request.getNombre() == null || request.getNombre().isBlank())
                 return ResponseEntity.badRequest()
                         .body(new RegisterResponse("Nombre obligatorio"));
-
-            // 🔹 Mapear DTO → Dominio
+                        
             Usuario usuario = new Usuario(
                     request.getEmail(),
                     request.getPassword(),
                     request.getNombre(),
                     "CLIENTE",
-                    null // supabaseId se llena en RegisterUseCase después de registrar en Supabase
+                    null, // supabaseId
+                    request.getIdRol() != null ? request.getIdRol() : 2L
             );
-
             // 🔥 Lógica delegada
             registerUseCase.execute(usuario);
 

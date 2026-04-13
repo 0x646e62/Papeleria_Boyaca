@@ -18,4 +18,7 @@ public class RegisterRequest {
 
     @Schema(description = "Token de verificación reCAPTCHA", example = "03AFcWeA8...", required = true)
     private String recaptchaToken;
+
+    @Schema(description = "ID del rol (1=ADMIN, 2=CLIENTE). Por defecto CLIENTE.", example = "2")
+    private Long idRol;
 }

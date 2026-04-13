@@ -34,52 +34,50 @@ public class UsuarioPostgresAdapter {
     }
 
     public void registerUsuario(Usuario usuario) {
-        try {
-            System.out.printf("🌐 [SYNC] Enviando usuario '%s' a QA-Usuarios...%n", usuario.getEmail());
+    try {
+        System.out.printf("🌐 [SYNC] Enviando usuario '%s' a QA-Usuarios...%n", usuario.getEmail());
 
-            long idRol = 2L; // CLIENTE default
+        // ✅ Usar idRol del usuario, CLIENTE (2) solo si no viene
+        long idRol = usuario.getIdRol() != null ? usuario.getIdRol() : 2L;
 
-            // ✅ Incluir supabaseId en el body
-            String body = """
-                    {
-                        "nombre": "%s",
-                        "email": "%s",
-                        "idRol": %d,
-                        "supabaseId": "%s"
-                    }
-                    """.formatted(
-                    usuario.getNombre(),
-                    usuario.getEmail(),
-                    idRol,
-                    usuario.getSupabaseId() != null ? usuario.getSupabaseId() : "");
+        String body = """
+                {
+                    "nombre": "%s",
+                    "email": "%s",
+                    "idRol": %d,
+                    "supabaseId": "%s"
+                }
+                """.formatted(
+                usuario.getNombre(),
+                usuario.getEmail(),
+                idRol,
+                usuario.getSupabaseId() != null ? usuario.getSupabaseId() : "");
 
-            String response = client.post()
-                    .uri("")
-                    .bodyValue(body)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .block();
+        String response = client.post()
+                .uri("")
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
 
-            System.out.printf("✅ [SYNC OK] Usuario '%s' sincronizado%n", usuario.getEmail());
+        System.out.printf("✅ [SYNC OK] Usuario '%s' sincronizado con idRol=%d%n", 
+                          usuario.getEmail(), idRol);
 
-        } catch (WebClientResponseException e) {
-            int code = e.getStatusCode().value();
-
-            if (code == 409) {
-                System.out.printf("⚠️ [SYNC WARNING] Usuario '%s' ya existe%n", usuario.getEmail());
-                return;
-            }
-            if (code == 401) {
-                System.err.printf("❌ [SYNC ERROR] Token interno no válido%n");
-                System.err.println("🧾 [BODY] " + e.getResponseBodyAsString());
-                return;
-            }
-
-            System.err.printf("❌ [SYNC ERROR] %s - Código %s%n", e.getMessage(), e.getStatusCode());
-            System.err.println("🧾 [BODY] " + e.getResponseBodyAsString());
+    } catch (WebClientResponseException e) {
+        int code = e.getStatusCode().value();
+        if (code == 409) {
+            System.out.printf("⚠️ [SYNC WARNING] Usuario '%s' ya existe%n", usuario.getEmail());
+            return;
         }
+        if (code == 401) {
+            System.err.printf("❌ [SYNC ERROR] Token interno no válido%n");
+            System.err.println("🧾 [BODY] " + e.getResponseBodyAsString());
+            return;
+        }
+        System.err.printf("❌ [SYNC ERROR] %s - Código %s%n", e.getMessage(), e.getStatusCode());
+        System.err.println("🧾 [BODY] " + e.getResponseBodyAsString());
     }
-
+}
     public boolean existsByEmail(String email) {
         try {
             System.out.printf("🔍 [CHECK] Verificando '%s'...%n", email);
