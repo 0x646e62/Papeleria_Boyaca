@@ -3,6 +3,8 @@ package com.papeleria.autenticacion.application.usecase;
 import com.papeleria.autenticacion.domain.ports.AuthRepository;
 import com.papeleria.autenticacion.infrastructure.adapter.UsuarioPostgresAdapter;
 import com.papeleria.autenticacion.infrastructure.security.JwtUtils;
+import com.papeleria.autenticacion.infrastructure.web.dto.LoginResponse;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +27,7 @@ public class LoginUseCase {
         this.usuarioPostgresAdapter = usuarioPostgresAdapter;
     }
 
-    public String execute(String email, String password) {
+    public LoginResponse execute(String email, String password) {
 
         log.info("🔐 Intento de login: {}", email);
 
@@ -35,6 +37,15 @@ public class LoginUseCase {
         if (loginResult.isEmpty()) {
             log.warn("❌ Credenciales inválidas para {}", email);
             throw new RuntimeException("Credenciales inválidas");
+        }
+
+        // 🔹 Extraer supabaseToken de la respuesta
+        String supabaseToken = null;
+        try {
+            org.json.JSONObject json = new org.json.JSONObject(loginResult.get());
+            supabaseToken = json.optString("access_token", null);
+        } catch (Exception e) {
+            log.warn("⚠️ No se pudo extraer supabaseToken");
         }
 
         Long idUsuario = usuarioPostgresAdapter.getIdUsuarioByEmail(email)
@@ -47,7 +58,6 @@ public class LoginUseCase {
 
         String nombreRol = idRol == 1 ? "ADMIN" : "CLIENTE";
 
-        // 🔹 Crear claims del JWT
         Map<String, Object> claims = new HashMap<>();
         claims.put("idUsuario", idUsuario);
         claims.put("rol", nombreRol);
@@ -57,7 +67,7 @@ public class LoginUseCase {
 
         log.info("✅ Login exitoso: {} (rol: {})", email, nombreRol);
 
-        return token;
+        return new LoginResponse(token, supabaseToken); // 👈 ahora devuelve ambos
     }
 
     public boolean validateToken(String token) {

@@ -17,4 +17,7 @@ public class LoginResponse {
     
     @Schema(description = "Token JWT para autenticación", example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
     private String token;
+
+    @Schema(description = "Token JWT de Supabase para operaciones directas", example = "eyJhbGciOiJIUzI1NiJ9...")
+    private String supabaseToken;
 }

@@ -50,13 +50,8 @@ public class AuthController {
 
         try {
             // 🔥 TODA la lógica está en el use case
-            String token = loginUseCase.execute(
-                    request.getEmail(),
-                    request.getPassword());
-
-            log.info("✅ Login exitoso: {}", request.getEmail());
-
-            return ResponseEntity.ok(new LoginResponse(token));
+            LoginResponse loginResponse = loginUseCase.execute(request.getEmail(), request.getPassword());
+            return ResponseEntity.ok(loginResponse);
 
         } catch (RuntimeException e) {
             log.warn("❌ Error en login: {}", e.getMessage());
@@ -97,15 +92,14 @@ public class AuthController {
             if (request.getNombre() == null || request.getNombre().isBlank())
                 return ResponseEntity.badRequest()
                         .body(new RegisterResponse("Nombre obligatorio"));
-                        
+
             Usuario usuario = new Usuario(
                     request.getEmail(),
                     request.getPassword(),
                     request.getNombre(),
                     "CLIENTE",
                     null, // supabaseId
-                    request.getIdRol() != null ? request.getIdRol() : 2L
-            );
+                    request.getIdRol() != null ? request.getIdRol() : 2L);
             // 🔥 Lógica delegada
             registerUseCase.execute(usuario);
 

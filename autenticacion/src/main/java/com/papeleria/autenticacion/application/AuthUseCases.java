@@ -1,10 +1,11 @@
 package com.papeleria.autenticacion.application;
 
 import com.papeleria.autenticacion.domain.model.Usuario;
+import com.papeleria.autenticacion.infrastructure.web.dto.LoginResponse;
 
 public interface AuthUseCases {
 
-    String login(String email, String password);
+    LoginResponse login(String email, String password);
 
     void register(Usuario usuario);
 

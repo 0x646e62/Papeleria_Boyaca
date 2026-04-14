@@ -90,17 +90,22 @@ public class SupabaseAuthAdapter implements AuthRepository {
                     .block();
 
             System.out.println("✅ [LOGIN OK] Email: " + email);
-            System.out.println("🔍 [LOGIN RESPONSE] " + response);
-            return Optional.ofNullable(response);
+
+            // ← Extraer access_token de Supabase y devolverlo
+            if (response != null) {
+                JSONObject json = new JSONObject(response);
+                String supabaseAccessToken = json.optString("access_token", null);
+                System.out.println("🔑 [SUPABASE TOKEN] " + supabaseAccessToken);
+                return Optional.ofNullable(supabaseAccessToken);
+            }
+
+            return Optional.empty();
 
         } catch (WebClientResponseException e) {
             System.out.println("❌ [LOGIN ERROR] " + e.getStatusCode());
-            System.out.println("🧾 [BODY] " + e.getResponseBodyAsString());
             return Optional.empty();
-
         } catch (Exception e) {
             System.out.println("⚠️ [LOGIN EXCEPTION] " + e.getMessage());
-            e.printStackTrace();
             return Optional.empty();
         }
     }
