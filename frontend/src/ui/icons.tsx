@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   Eye,
   EyeOff,
@@ -59,6 +58,7 @@ import {
   Map,
   Navigation,
   Locate,
+  Image,
 } from "lucide-react";
 
 // 1. Diccionario de íconos
@@ -133,6 +133,8 @@ export const Icons = {
   addressMap: Map,
   addressNavigate: Navigation,
   addressLocate: Locate,
+
+  image: Image,
 
   refresh: RefreshCw,
 } as const;

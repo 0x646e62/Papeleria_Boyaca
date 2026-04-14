@@ -16,6 +16,7 @@ import { ResetPassword } from "./pages/ResetPassword";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import "./styles/globals.css";
 import { AdminLayout } from "./layouts/AdminLayout";
+import BannersPage from "./pages/banners/BannersPage";
 import RolesList from "./pages/role/RolesList";
 import RoleFormPage from "./pages/role/RoleFormPage";
 import CategoriesList from "./pages/categories/CategoriesList";
@@ -49,7 +50,7 @@ function App() {
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
            <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="reset-password" element={<ResetPassword />} /> 
+          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="unauthorized" element={<Unauthorized />} />
 
           {/* 📦 Catálogo público */}
@@ -86,6 +87,9 @@ function App() {
           }
         >
           <Route index element={<DashboardHome />} />
+
+          {/* Banners */}
+          <Route path="banners" element={<BannersPage />} />
 
           {/* Usuarios */}
           <Route path="usuarios" element={<UsersList />} />

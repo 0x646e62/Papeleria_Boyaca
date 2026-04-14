@@ -40,7 +40,7 @@ const Home = () => {
   return (
     <main className="flex-1">
       {/* BANNER PRINCIPAL */}
-      <section className="py-8">
+      <section className="py-4">
         <div className="container mx-auto px-4">
           <PromoBanner />
         </div>

@@ -15,7 +15,7 @@ const adminLinks = [
   { label: "Productos", path: "/admin/productos", icon: "products" },
   { label: "Pedidos", path: "/admin/pedidos", icon: "orders" },         // microservicio pedidos
   { label: "Direcciones de envío", path: "/admin/direccionesenvio", icon: "shipping" }, // microservicio direcciones/envíos
-
+  { label: "Banners", path: "/admin/banners", icon: "image" },
 ];
 
 export const AdminLayout = ({ children }: AdminLayoutProps) => {
