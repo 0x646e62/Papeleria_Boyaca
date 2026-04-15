@@ -1,4 +1,3 @@
-// src/pages/role/RolesList.tsx
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
@@ -15,10 +14,8 @@ interface Role {
 export default function RolesList() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // UI controls
   const [search, setSearch] = useState("");
-  const [orderBy, setOrderBy] = useState<"nombre" | "id">("id"); // "id" se usa como código
+  const [orderBy, setOrderBy] = useState<"nombre" | "id">("id");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -32,8 +29,8 @@ export default function RolesList() {
 
   const handleDelete = (id: number) => {
     toast((t) => (
-      <div className="flex flex-col items-start">
-        <p className="font-medium text-charcoal mb-2">¿Eliminar este rol?</p>
+      <div className="flex flex-col items-start gap-2">
+        <p className="font-medium">¿Eliminar este rol?</p>
         <div className="flex gap-3">
           <button
             className="bg-turquoise text-white px-3 py-1 rounded hover:opacity-90"
@@ -41,7 +38,7 @@ export default function RolesList() {
               toast.dismiss(t.id);
               try {
                 await deleteRole(id);
-                setRoles((prev) => prev.filter((r) => r.id !== id));
+                setRoles((p) => p.filter((r) => r.id !== id));
                 toast.success("Rol eliminado 🗑️");
               } catch {
                 toast.error("Error al eliminar ❌");
@@ -61,112 +58,102 @@ export default function RolesList() {
     ));
   };
 
-  // Filter
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     if (!q) return roles;
     return roles.filter(
-      (r) =>
-        r.nombre.toLowerCase().includes(q) ||
-        String(r.id).toLowerCase().includes(q)
+      (r) => r.nombre.toLowerCase().includes(q) || String(r.id).includes(q),
     );
   }, [roles, search]);
 
-  // Sort
-  const sorted = useMemo(() => {
-    const arr = [...filtered];
-    arr.sort((a, b) => {
-      const fieldA = orderBy === "nombre" ? a.nombre : String(a.id);
-      const fieldB = orderBy === "nombre" ? b.nombre : String(b.id);
-      const cmp = fieldA.localeCompare(fieldB, undefined, { numeric: true });
-      return orderDir === "asc" ? cmp : -cmp;
-    });
-    return arr;
-  }, [filtered, orderBy, orderDir]);
+  const sorted = useMemo(
+    () =>
+      [...filtered].sort((a, b) => {
+        const fa = orderBy === "nombre" ? a.nombre : String(a.id);
+        const fb = orderBy === "nombre" ? b.nombre : String(b.id);
+        return orderDir === "asc"
+          ? fa.localeCompare(fb, undefined, { numeric: true })
+          : fb.localeCompare(fa, undefined, { numeric: true });
+      }),
+    [filtered, orderBy, orderDir],
+  );
 
-  // Reset page when search/sort changes
-  useEffect(() => {
-    setPage(1);
-  }, [search, orderBy, orderDir]);
-
-  // Pagination
+  useEffect(() => setPage(1), [search, orderBy, orderDir]);
   const totalPages = Math.ceil(sorted.length / pageSize) || 1;
   const paginated = useMemo(
     () => sorted.slice((page - 1) * pageSize, page * pageSize),
-    [sorted, page, pageSize]
+    [sorted, page, pageSize],
   );
 
   if (loading)
     return (
       <div className="flex justify-center items-center h-64 text-gray-500">
-        <Icon name="spinner" className="animate-spin mr-2" /> Cargando roles...
+        <Icon name="spinner" className="animate-spin mr-2" />
+        Cargando roles...
       </div>
     );
 
   return (
-    <div className="bg-whitepure rounded-2xl shadow-card p-6 font-inter">
+    <div className="bg-white rounded-2xl shadow-md p-4 sm:p-6">
       <Toaster position="top-right" />
-
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-turquoise">Lista de roles</h1>
-        {/* Page size selector */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Filas por página:</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-turquoise">
+          Lista de Roles
+        </h1>
+        <div className="flex items-center gap-3">
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
             className="px-3 py-2 border rounded-lg"
           >
-            <option value={5}>5</option>
-            <option value={10}>10</option>
-            <option value={20}>20</option>
+            <option value={5}>5 filas</option>
+            <option value={10}>10 filas</option>
+            <option value={20}>20 filas</option>
           </select>
+          <Link
+            to="/admin/roles/nuevo"
+            className="flex items-center gap-2 bg-turquoise text-white px-4 py-2 rounded-lg hover:bg-coral transition font-medium whitespace-nowrap"
+          >
+            <Icon name="add" size={18} />
+            <span className="hidden sm:inline">Nuevo Rol</span>
+            <span className="sm:hidden">Nuevo</span>
+          </Link>
         </div>
-        <Link
-          to="/admin/roles/nuevo"
-          className="flex items-center gap-2 bg-turquoise text-white px-4 py-2 rounded-lg hover:bg-coral transition"
-        >
-          <Icon name="add" size={18} /> Nuevo rol
-        </Link>
       </div>
 
-      {/* Filters and sort */}
-      <div className="flex flex-wrap gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row gap-3 mb-5">
         <input
           type="text"
-          placeholder="Buscar por nombre o código (ID)…"
+          placeholder="Buscar por nombre o ID..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="px-4 py-2 border rounded-lg flex-1"
         />
-
         <select
           value={orderBy}
           onChange={(e) => setOrderBy(e.target.value as "nombre" | "id")}
           className="px-3 py-2 border rounded-lg"
         >
-          <option value="nombre">Ordenar por nombre</option>
-          <option value="id">Ordenar por código (ID)</option>
+          <option value="nombre">Por Nombre</option>
+          <option value="id">Por ID</option>
         </select>
-
         <button
           onClick={() => setOrderDir(orderDir === "asc" ? "desc" : "asc")}
-          className="px-3 py-2 border rounded-lg bg-lightgray hover:bg-gray-300"
+          className="px-3 py-2 border rounded-lg bg-gray-100 hover:bg-gray-200"
         >
-          {orderDir === "asc" ? "Ascendente ↑" : "Descendente ↓"}
+          {orderDir === "asc" ? "↑ Asc" : "↓ Desc"}
         </button>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Tabla desktop */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden">
           <thead className="bg-turquoise text-white">
             <tr>
-              <th className="py-3 px-4 text-left">Código (ID)</th>
+              <th className="py-3 px-4 text-left">ID</th>
               <th className="py-3 px-4 text-left">Nombre</th>
               <th className="py-3 px-4 text-left">Descripción</th>
-              <th className="py-3 px-4 text-left">Activo</th>
+              <th className="py-3 px-4 text-left">Estado</th>
               <th className="py-3 px-4 text-center">Acciones</th>
             </tr>
           </thead>
@@ -175,7 +162,7 @@ export default function RolesList() {
               <tr>
                 <td
                   colSpan={5}
-                  className="text-center py-4 text-gray-500 italic"
+                  className="text-center py-6 text-gray-400 italic"
                 >
                   No hay roles registrados.
                 </td>
@@ -184,37 +171,41 @@ export default function RolesList() {
               paginated.map((r, idx) => (
                 <tr
                   key={r.id}
-                  className={`border-t transition ${
-                    idx % 2 === 0 ? "bg-lightgray" : "bg-whitepure"
-                  } hover:bg-lavender/20`}
+                  className={`border-t transition ${idx % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-lavender/10`}
                 >
-                  <td className="py-3 px-4">{r.id}</td>
+                  <td className="py-3 px-4 text-gray-500">{r.id}</td>
                   <td className="py-3 px-4 font-medium">{r.nombre}</td>
-                  <td className="py-3 px-4">{r.descripcion ?? "-"}</td>
+                  <td className="py-3 px-4 text-gray-600">
+                    {r.descripcion ?? "-"}
+                  </td>
                   <td className="py-3 px-4">
                     {r.activo ? (
-                      <span className="text-green-600 font-semibold">
+                      <span className="inline-flex items-center gap-1 text-green-600 font-semibold">
+                        <Icon name="success" size={14} />
                         Activo
                       </span>
                     ) : (
-                      <span className="text-red-600 font-semibold">
+                      <span className="inline-flex items-center gap-1 text-red-500 font-semibold">
+                        <Icon name="error" size={14} />
                         Inactivo
                       </span>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-center">
-                    <div className="flex justify-center gap-3">
+                  <td className="py-3 px-4">
+                    <div className="flex justify-center gap-2">
                       <Link
                         to={`/admin/roles/${r.id}/editar`}
                         className="flex items-center gap-1 px-3 py-1 rounded-md bg-turquoise text-white hover:bg-coral transition"
                       >
-                        <Icon name="edit" size={16} /> Editar
+                        <Icon name="edit" size={16} />
+                        Editar
                       </Link>
                       <button
                         onClick={() => handleDelete(r.id)}
                         className="flex items-center gap-1 px-3 py-1 rounded-md bg-coral text-white hover:bg-red-600 transition"
                       >
-                        <Icon name="delete" size={16} /> Eliminar
+                        <Icon name="delete" size={16} />
+                        Eliminar
                       </button>
                     </div>
                   </td>
@@ -225,26 +216,76 @@ export default function RolesList() {
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Cards móvil */}
+      <div className="sm:hidden flex flex-col gap-3">
+        {paginated.length === 0 ? (
+          <p className="text-center text-gray-400 italic py-6">
+            No hay roles registrados.
+          </p>
+        ) : (
+          paginated.map((r) => (
+            <div
+              key={r.id}
+              className="border rounded-xl p-4 bg-gray-50 flex flex-col gap-2"
+            >
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="font-semibold">{r.nombre}</p>
+                  <p className="text-sm text-gray-500">
+                    {r.descripcion ?? "-"}
+                  </p>
+                </div>
+                {r.activo ? (
+                  <span className="text-sm text-green-600 font-semibold">
+                    ● Activo
+                  </span>
+                ) : (
+                  <span className="text-sm text-red-500 font-semibold">
+                    ● Inactivo
+                  </span>
+                )}
+              </div>
+              <span className="text-sm text-gray-400">ID: {r.id}</span>
+              <div className="flex gap-2 mt-1">
+                <Link
+                  to={`/admin/roles/${r.id}/editar`}
+                  className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-turquoise text-white hover:bg-coral transition"
+                >
+                  <Icon name="edit" size={16} />
+                  Editar
+                </Link>
+                <button
+                  onClick={() => handleDelete(r.id)}
+                  className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-coral text-white hover:bg-red-600 transition"
+                >
+                  <Icon name="delete" size={16} />
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
       <div className="flex justify-center items-center gap-4 mt-6">
         <button
           disabled={page === 1}
           onClick={() => setPage((p) => Math.max(1, p - 1))}
-          className="px-3 py-2 border rounded disabled:opacity-50"
+          className="flex items-center gap-1 px-3 py-2 border rounded-lg disabled:opacity-40 hover:bg-gray-100"
         >
-          <Icon name="chevronLeft" /> Anterior
+          <Icon name="chevronLeft" size={16} />
+          Anterior
         </button>
-
-        <span className="text-charcoal">
+        <span className="text-gray-600">
           Página {page} de {totalPages}
         </span>
-
         <button
           disabled={page >= totalPages}
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          className="px-3 py-2 border rounded disabled:opacity-50"
+          className="flex items-center gap-1 px-3 py-2 border rounded-lg disabled:opacity-40 hover:bg-gray-100"
         >
-          Siguiente <Icon name="chevronRight" />
+          Siguiente
+          <Icon name="chevronRight" size={16} />
         </button>
       </div>
     </div>

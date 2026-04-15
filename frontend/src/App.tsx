@@ -23,7 +23,7 @@ import CategoriesList from "./pages/categories/CategoriesList";
 import CategoryFormPage from "./pages/categories/CategoryFormPage";
 import ProductsList from "./pages/products/ProductsList";
 import ProductFormPage from "./pages/products/ProductFormPage";
-import PedidosList from "./pages/pedidos/PedidosList";
+import PedidosList from "./pages/pedidos/PedidoList";
 import PedidoFormPage from "./pages/pedidos/PedidoFormPage";
 import PedidoDetail from "./pages/pedidos/PedidoDetail";
 import DireccionEnvioList from "./pages/direcciones/DireccionEnvioList";

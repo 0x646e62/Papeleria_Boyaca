@@ -18,35 +18,42 @@ export default function DashboardHome() {
   const [bannerCount, setBannerCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [users, roles, categories, products, pedidos, direcciones, banners] =
-          await Promise.all([
-            getUsers(),
-            getRoles(),
-            getCategories(),
-            getProducts(),
-            getPedidos(),
-            getDirecciones(),
-            getBanners(),
-          ]);
-        setUserCount(users.length);
-        setRoleCount(roles.length);
-        setCategoryCount(categories.length);
-        setProductCount(products.length);
-        setPedidoscount(pedidos.length);
-        setDireccionescount(direcciones.length);
-        setBannerCount(banners.length);
-      } catch (err) {
-        console.error("Error al cargar dashboard:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+ useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const results = await Promise.allSettled([
+        getUsers(),
+        getRoles(),
+        getCategories(),
+        getProducts(),
+        getPedidos(),
+        getDirecciones(),
+        getBanners(),
+      ]);
 
+      const [users, roles, categories, products, pedidos, direcciones, banners] = results;
+
+      if (users.status === "fulfilled") setUserCount(users.value.length);
+      if (roles.status === "fulfilled") setRoleCount(roles.value.length);
+      if (categories.status === "fulfilled") setCategoryCount(categories.value.length);
+      if (products.status === "fulfilled") setProductCount(products.value.length);
+      if (pedidos.status === "fulfilled") setPedidoscount(pedidos.value.length);
+      if (direcciones.status === "fulfilled") setDireccionescount(direcciones.value.length);
+      if (banners.status === "fulfilled") setBannerCount(banners.value.length);
+
+      // Ver cuáles fallan
+      results.forEach((r, i) => {
+        if (r.status === "rejected") {
+          console.error(`❌ Servicio [${i}] falló:`, r.reason);
+        }
+      });
+
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchData();
+}, []);
   const cards = [
     {
       label: "Usuarios",

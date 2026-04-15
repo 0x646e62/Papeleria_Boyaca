@@ -20,6 +20,11 @@ export const authService = {
       credentials,
     );
     console.log("Respuesta backend login:", backendResponse);
+    console.log(
+      "🔍 backendResponse completo:",
+      JSON.stringify(backendResponse),
+    );
+    console.log("🔑 supabaseToken:", backendResponse.supabaseToken);
 
     // ✅ Solo necesitamos que venga el token
     if (backendResponse.token) {
@@ -39,6 +44,10 @@ export const authService = {
       };
 
       this.saveAuth(adaptedResponse);
+      // Guardar supabaseToken si viene del backend
+      if (backendResponse.supabaseToken) {
+        localStorage.setItem("supabase_token", backendResponse.supabaseToken);
+      }
       return adaptedResponse;
     }
 
@@ -88,6 +97,7 @@ export const authService = {
     localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
     localStorage.removeItem(AUTH_CONFIG.USER_KEY);
     localStorage.removeItem(AUTH_CONFIG.TOKEN_EXPIRY_KEY);
+    localStorage.removeItem("supabase_token");
     window.dispatchEvent(new Event("auth-changed"));
   },
 

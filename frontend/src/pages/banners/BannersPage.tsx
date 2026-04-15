@@ -4,6 +4,7 @@ import toast, { Toaster } from "react-hot-toast";
 import {
   getBanners,
   createBanner,
+  updateBanner,
   deleteBanner,
   toggleBanner,
   uploadBannerImage,
@@ -25,6 +26,14 @@ export default function BannersPage() {
   const [deleting, setDeleting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // ── Estado edición ──
+  const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
+  const [editForm, setEditForm] = useState({ titulo: "", subtitulo: "" });
+  const [editFile, setEditFile] = useState<File | null>(null);
+  const [editPreviewUrl, setEditPreviewUrl] = useState("");
+  const [editUploading, setEditUploading] = useState(false);
+  const editInputRef = useRef<HTMLInputElement>(null);
+
   const load = async () => {
     setLoading(true);
     try {
@@ -34,9 +43,7 @@ export default function BannersPage() {
     }
   };
 
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => { load(); }, []);
 
   const handleFile = (file: File) => {
     if (!file.type.startsWith("image/")) return;
@@ -68,9 +75,55 @@ export default function BannersPage() {
       await load();
       toast.success("Banner guardado correctamente ✅");
     } catch {
-      toast.error("Error subiendo el banner. Intenta de nuevo ❌");
+      toast.error("Error subiendo el banner ❌");
     } finally {
       setUploading(false);
+    }
+  };
+
+  // ── Abrir modal edición ──
+  const handleEdit = (banner: Banner) => {
+    setEditingBanner(banner);
+    setEditForm({ titulo: banner.titulo, subtitulo: banner.subtitulo ?? "" });
+    setEditFile(null);
+    setEditPreviewUrl(banner.imagen_url);
+  };
+
+  const handleEditFile = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    setEditFile(file);
+    setEditPreviewUrl(URL.createObjectURL(file));
+  };
+
+  // ── Guardar edición ──
+  const handleEditSubmit = async () => {
+    if (!editingBanner || !editForm.titulo.trim()) return;
+    setEditUploading(true);
+    try {
+      let imagen_url: string | undefined;
+
+      // Solo subir si cambió la imagen
+      if (editFile) {
+        imagen_url = await uploadBannerImage(editFile);
+      }
+
+      await updateBanner(
+        editingBanner.id,
+        {
+          titulo: editForm.titulo,
+          subtitulo: editForm.subtitulo,
+          ...(imagen_url ? { imagen_url } : {}),
+        },
+        imagen_url ? editingBanner.imagen_url : undefined, // borrar imagen vieja
+      );
+
+      await load();
+      toast.success("Banner actualizado ✅");
+      setEditingBanner(null);
+    } catch {
+      toast.error("Error actualizando el banner ❌");
+    } finally {
+      setEditUploading(false);
     }
   };
 
@@ -120,32 +173,23 @@ export default function BannersPage() {
         </p>
       </div>
 
-      {/* Formulario */}
+      {/* Formulario crear */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-4">
         <h2 className="font-semibold text-gray-700">Agregar nuevo banner</h2>
 
-        {/* Zona drag & drop */}
         <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           onClick={() => inputRef.current?.click()}
           className={`border-2 border-dashed rounded-xl cursor-pointer transition-all flex flex-col items-center justify-center gap-2 overflow-hidden
-            ${
-              dragging
-                ? "border-[var(--color-turquoise)] bg-[var(--color-turquoise)]/5"
-                : "border-gray-200 hover:border-[var(--color-turquoise)]"
+            ${dragging
+              ? "border-[var(--color-turquoise)] bg-[var(--color-turquoise)]/5"
+              : "border-gray-200 hover:border-[var(--color-turquoise)]"
             } ${previewUrl ? "h-48" : "h-32"}`}
         >
           {previewUrl ? (
-            <img
-              src={previewUrl}
-              className="w-full h-full object-cover"
-              alt="preview"
-            />
+            <img src={previewUrl} className="w-full h-full object-cover" alt="preview" />
           ) : (
             <>
               <Icon name="upload" size={28} className="text-gray-400" />
@@ -159,51 +203,28 @@ export default function BannersPage() {
 
         {previewUrl && (
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setPreviewFile(null);
-              setPreviewUrl("");
-            }}
+            onClick={(e) => { e.stopPropagation(); setPreviewFile(null); setPreviewUrl(""); }}
             className="text-xs text-red-400 hover:text-red-600 transition"
           >
             × Quitar imagen
           </button>
         )}
 
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-        />
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp"
+          className="hidden" onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
 
-        <input
-          type="text"
-          placeholder="Título del banner *"
-          value={form.titulo}
+        <input type="text" placeholder="Título del banner *" value={form.titulo}
           onChange={(e) => setForm((p) => ({ ...p, titulo: e.target.value }))}
-          className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]"
-        />
-        <input
-          type="text"
-          placeholder="Subtítulo (opcional)"
-          value={form.subtitulo}
-          onChange={(e) =>
-            setForm((p) => ({ ...p, subtitulo: e.target.value }))
-          }
-          className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]"
-        />
+          className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]" />
+        <input type="text" placeholder="Subtítulo (opcional)" value={form.subtitulo}
+          onChange={(e) => setForm((p) => ({ ...p, subtitulo: e.target.value }))}
+          className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]" />
 
-        <button
-          onClick={handleSubmit}
+        <button onClick={handleSubmit}
           disabled={uploading || !previewFile || !form.titulo.trim()}
           className="flex items-center gap-2 bg-[var(--color-turquoise)] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-[var(--color-coral)] transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Icon
-            name={uploading ? "spinner" : "save"}
-            className={uploading ? "animate-spin" : ""}
-          />
+          <Icon name={uploading ? "spinner" : "save"} className={uploading ? "animate-spin" : ""} />
           {uploading ? "Subiendo..." : "Guardar banner"}
         </button>
       </div>
@@ -218,51 +239,35 @@ export default function BannersPage() {
       ) : (
         <div className="grid gap-3">
           {banners.map((b) => (
-            <div
-              key={b.id}
+            <div key={b.id}
               className="bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-4 p-4 items-start sm:items-center"
             >
-              <img
-                src={b.imagen_url}
-                alt={b.titulo}
-                className="w-full sm:w-40 h-24 object-cover rounded-lg shrink-0"
-              />
+              <img src={b.imagen_url} alt={b.titulo}
+                className="w-full sm:w-40 h-24 object-cover rounded-lg shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-gray-700 truncate">
-                  {b.titulo}
-                </p>
+                <p className="font-semibold text-gray-700 truncate">{b.titulo}</p>
                 {b.subtitulo && (
-                  <p className="text-sm text-gray-400 truncate">
-                    {b.subtitulo}
-                  </p>
+                  <p className="text-sm text-gray-400 truncate">{b.subtitulo}</p>
                 )}
-                <span
-                  className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium ${
-                    b.activo
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-100 text-gray-500"
-                  }`}
-                >
+                <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium ${
+                  b.activo ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+                }`}>
                   {b.activo ? "Activo" : "Inactivo"}
                 </span>
               </div>
               <div className="flex gap-2 shrink-0">
-                <button
-                  onClick={() => handleToggle(b.id, b.activo)}
-                  title={b.activo ? "Desactivar" : "Activar"}
-                  className="p-2 rounded-lg border hover:bg-gray-50 transition"
-                >
-                  <Icon
-                    name={b.activo ? "eyeOff" : "eye"}
-                    size={18}
-                    className="text-gray-500"
-                  />
+                {/* ✏️ Botón editar */}
+                <button onClick={() => handleEdit(b)} title="Editar"
+                  className="p-2 rounded-lg border hover:bg-blue-50 transition">
+                  <Icon name="edit" size={18} className="text-blue-400" />
                 </button>
-                <button
-                  onClick={() => handleDelete(b.id, b.imagen_url)}
-                  title="Eliminar"
-                  className="p-2 rounded-lg border hover:bg-red-50 transition"
-                >
+                <button onClick={() => handleToggle(b.id, b.activo)}
+                  title={b.activo ? "Desactivar" : "Activar"}
+                  className="p-2 rounded-lg border hover:bg-gray-50 transition">
+                  <Icon name={b.activo ? "eyeOff" : "eye"} size={18} className="text-gray-500" />
+                </button>
+                <button onClick={() => handleDelete(b.id, b.imagen_url)} title="Eliminar"
+                  className="p-2 rounded-lg border hover:bg-red-50 transition">
                   <Icon name="delete" size={18} className="text-red-400" />
                 </button>
               </div>
@@ -270,6 +275,56 @@ export default function BannersPage() {
           ))}
         </div>
       )}
+
+      {/* ── Modal Editar ── */}
+      {editingBanner && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <h2 className="font-bold text-lg text-gray-700">Editar banner</h2>
+
+            {/* Preview imagen actual o nueva */}
+            <div
+              onClick={() => editInputRef.current?.click()}
+              className="border-2 border-dashed border-gray-200 hover:border-[var(--color-turquoise)] rounded-xl cursor-pointer overflow-hidden h-40 flex items-center justify-center transition"
+            >
+              {editPreviewUrl ? (
+                <img src={editPreviewUrl} className="w-full h-full object-cover" alt="preview" />
+              ) : (
+                <p className="text-sm text-gray-400">Clic para cambiar imagen</p>
+              )}
+            </div>
+            {editFile && (
+              <button onClick={() => { setEditFile(null); setEditPreviewUrl(editingBanner.imagen_url); }}
+                className="text-xs text-red-400 hover:text-red-600 transition">
+                × Restaurar imagen original
+              </button>
+            )}
+            <input ref={editInputRef} type="file" accept="image/jpeg,image/png,image/webp"
+              className="hidden" onChange={(e) => e.target.files?.[0] && handleEditFile(e.target.files[0])} />
+
+            <input type="text" placeholder="Título *" value={editForm.titulo}
+              onChange={(e) => setEditForm((p) => ({ ...p, titulo: e.target.value }))}
+              className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]" />
+            <input type="text" placeholder="Subtítulo (opcional)" value={editForm.subtitulo}
+              onChange={(e) => setEditForm((p) => ({ ...p, subtitulo: e.target.value }))}
+              className="w-full border rounded-xl p-3 text-sm outline-none focus:border-[var(--color-turquoise)] focus:ring-1 focus:ring-[var(--color-turquoise)]" />
+
+            <div className="flex gap-3 pt-1">
+              <button onClick={() => setEditingBanner(null)}
+                className="flex-1 border rounded-xl py-2.5 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition">
+                Cancelar
+              </button>
+              <button onClick={handleEditSubmit}
+                disabled={editUploading || !editForm.titulo.trim()}
+                className="flex-1 flex items-center justify-center gap-2 bg-[var(--color-turquoise)] text-white rounded-xl py-2.5 text-sm font-semibold hover:bg-[var(--color-coral)] transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <Icon name={editUploading ? "spinner" : "save"} className={editUploading ? "animate-spin" : ""} />
+                {editUploading ? "Guardando..." : "Guardar cambios"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <ConfirmModal
         open={confirmOpen}
         title="Eliminar banner"

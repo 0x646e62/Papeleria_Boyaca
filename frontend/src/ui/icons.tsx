@@ -59,6 +59,7 @@ import {
   Navigation,
   Locate,
   Image,
+  X,
 } from "lucide-react";
 
 // 1. Diccionario de íconos
@@ -135,6 +136,7 @@ export const Icons = {
   addressLocate: Locate,
 
   image: Image,
+  close: X,
 
   refresh: RefreshCw,
 } as const;
