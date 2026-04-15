@@ -91,14 +91,14 @@ docker-compose.override.yml
 .temp-*/
 
 # Microservice folders that shouldn't live on the FrontEnd branch
-Categorias/
-direccionesenvio/
-productos/
-pedidos/
-api-gateway/
-autenticacion/
-usuarios/
-roles/
+/Categorias/
+/direccionesenvio/
+/productos/
+/pedidos/
+/api-gateway/
+/autenticacion/
+/usuarios/
+/roles/
 
 # Root maven artifacts sometimes left by worktrees
 pom.xml
