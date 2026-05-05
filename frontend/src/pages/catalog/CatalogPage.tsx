@@ -19,7 +19,7 @@ export default function CatalogPage() {
   const [products, setProducts] = useState<Producto[]>([]);
   const [categories, setCategories] = useState<Categoria[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");          // ← estaba faltando
+  const [search, setSearch] = useState(""); // ← estaba faltando
   const [fromHeader, setFromHeader] = useState(false);
   const [orderBy, setOrderBy] = useState<"nombre" | "precio">("nombre");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("asc");
@@ -39,6 +39,9 @@ export default function CatalogPage() {
     }
   }, [location.state]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+ }, [idCategoria]);
   // Cargar productos y categorías
   useEffect(() => {
     setLoading(true);
@@ -57,7 +60,9 @@ export default function CatalogPage() {
   }, [search, idCategoria, orderBy, orderDir]);
 
   const categoriaActiva = idCategoria ? Number(idCategoria) : null;
-  const categoriaNombre = categories.find((c) => c.id === categoriaActiva)?.nombre;
+  const categoriaNombre = categories.find(
+    (c) => c.id === categoriaActiva,
+  )?.nombre;
 
   const filtered = useMemo(() => {
     let result = products;
@@ -69,7 +74,7 @@ export default function CatalogPage() {
       result = result.filter(
         (p) =>
           p.nombre.toLowerCase().includes(q) ||
-          (p.descripcion ?? "").toLowerCase().includes(q)
+          (p.descripcion ?? "").toLowerCase().includes(q),
       );
     }
     return result;
@@ -96,7 +101,6 @@ export default function CatalogPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="flex gap-6">
-
         {/* SIDEBAR IZQUIERDO */}
         <aside className="hidden md:flex flex-col w-56 shrink-0 gap-2">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1">
@@ -123,7 +127,10 @@ export default function CatalogPage() {
               }`}
             >
               <img
-                src={categoryImages[c.id] || "/assets/categorias/DefaultCategoria.png"}
+                src={
+                  categoryImages[c.id] ||
+                  "/assets/categorias/DefaultCategoria.png"
+                }
                 alt={c.nombre}
                 className="w-6 h-6 object-cover rounded"
               />
@@ -134,7 +141,6 @@ export default function CatalogPage() {
 
         {/* CONTENIDO DERECHO */}
         <div className="flex-1 min-w-0 space-y-5">
-
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h1 className="text-xl font-bold text-gray-800">
@@ -150,7 +156,10 @@ export default function CatalogPage() {
           {/* Barra de búsqueda — solo si NO viene del Header */}
           {!fromHeader && (
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
               <input
                 type="text"
                 placeholder="Buscar productos..."
@@ -160,7 +169,10 @@ export default function CatalogPage() {
               />
               {search && (
                 <button
-                  onClick={() => { setSearch(""); setFromHeader(false); }}
+                  onClick={() => {
+                    setSearch("");
+                    setFromHeader(false);
+                  }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   <X size={16} />
@@ -173,7 +185,9 @@ export default function CatalogPage() {
           <div className="flex gap-3">
             <select
               value={orderBy}
-              onChange={(e) => setOrderBy(e.target.value as "nombre" | "precio")}
+              onChange={(e) =>
+                setOrderBy(e.target.value as "nombre" | "precio")
+              }
               className="px-3 py-2 border rounded-lg text-sm outline-none focus:border-[var(--color-turquoise)]"
             >
               <option value="nombre">Nombre</option>
@@ -198,7 +212,10 @@ export default function CatalogPage() {
               <p className="text-sm">No se encontraron productos.</p>
               {search && (
                 <button
-                  onClick={() => { setSearch(""); setFromHeader(false); }}
+                  onClick={() => {
+                    setSearch("");
+                    setFromHeader(false);
+                  }}
                   className="text-xs text-[var(--color-turquoise)] hover:underline"
                 >
                   Limpiar búsqueda

@@ -26,7 +26,6 @@ export default function BannersPage() {
   const [deleting, setDeleting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ── Estado edición ──
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [editForm, setEditForm] = useState({ titulo: "", subtitulo: "" });
   const [editFile, setEditFile] = useState<File | null>(null);
@@ -81,7 +80,6 @@ export default function BannersPage() {
     }
   };
 
-  // ── Abrir modal edición ──
   const handleEdit = (banner: Banner) => {
     setEditingBanner(banner);
     setEditForm({ titulo: banner.titulo, subtitulo: banner.subtitulo ?? "" });
@@ -95,18 +93,14 @@ export default function BannersPage() {
     setEditPreviewUrl(URL.createObjectURL(file));
   };
 
-  // ── Guardar edición ──
   const handleEditSubmit = async () => {
     if (!editingBanner || !editForm.titulo.trim()) return;
     setEditUploading(true);
     try {
       let imagen_url: string | undefined;
-
-      // Solo subir si cambió la imagen
       if (editFile) {
         imagen_url = await uploadBannerImage(editFile);
       }
-
       await updateBanner(
         editingBanner.id,
         {
@@ -114,9 +108,8 @@ export default function BannersPage() {
           subtitulo: editForm.subtitulo,
           ...(imagen_url ? { imagen_url } : {}),
         },
-        imagen_url ? editingBanner.imagen_url : undefined, // borrar imagen vieja
+        imagen_url ? editingBanner.imagen_url : undefined,
       );
-
       await load();
       toast.success("Banner actualizado ✅");
       setEditingBanner(null);
@@ -243,7 +236,8 @@ export default function BannersPage() {
               className="bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-4 p-4 items-start sm:items-center"
             >
               <img src={b.imagen_url} alt={b.titulo}
-                className="w-full sm:w-40 h-24 object-cover rounded-lg shrink-0" />
+                className="w-full sm:w-40 h-32 sm:h-24 object-cover rounded-lg shrink-0" />
+
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-gray-700 truncate">{b.titulo}</p>
                 {b.subtitulo && (
@@ -255,20 +249,26 @@ export default function BannersPage() {
                   {b.activo ? "Activo" : "Inactivo"}
                 </span>
               </div>
-              <div className="flex gap-2 shrink-0">
-                {/* ✏️ Botón editar */}
+
+              {/* Botones — labels en móvil, solo íconos en desktop */}
+              <div className="flex gap-2 shrink-0 w-full sm:w-auto">
                 <button onClick={() => handleEdit(b)} title="Editar"
-                  className="p-2 rounded-lg border hover:bg-blue-50 transition">
-                  <Icon name="edit" size={18} className="text-blue-400" />
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1 p-2 rounded-lg border hover:bg-blue-50 transition">
+                  <Icon name="edit" size={16} className="text-blue-400" />
+                  <span className="sm:hidden text-blue-400 text-xs font-medium">Editar</span>
                 </button>
                 <button onClick={() => handleToggle(b.id, b.activo)}
                   title={b.activo ? "Desactivar" : "Activar"}
-                  className="p-2 rounded-lg border hover:bg-gray-50 transition">
-                  <Icon name={b.activo ? "eyeOff" : "eye"} size={18} className="text-gray-500" />
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1 p-2 rounded-lg border hover:bg-gray-50 transition">
+                  <Icon name={b.activo ? "eyeOff" : "eye"} size={16} className="text-gray-500" />
+                  <span className="sm:hidden text-gray-500 text-xs font-medium">
+                    {b.activo ? "Desactivar" : "Activar"}
+                  </span>
                 </button>
                 <button onClick={() => handleDelete(b.id, b.imagen_url)} title="Eliminar"
-                  className="p-2 rounded-lg border hover:bg-red-50 transition">
-                  <Icon name="delete" size={18} className="text-red-400" />
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1 p-2 rounded-lg border hover:bg-red-50 transition">
+                  <Icon name="delete" size={16} className="text-red-400" />
+                  <span className="sm:hidden text-red-400 text-xs font-medium">Eliminar</span>
                 </button>
               </div>
             </div>
@@ -276,13 +276,12 @@ export default function BannersPage() {
         </div>
       )}
 
-      {/* ── Modal Editar ── */}
+      {/* Modal Editar */}
       {editingBanner && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
             <h2 className="font-bold text-lg text-gray-700">Editar banner</h2>
 
-            {/* Preview imagen actual o nueva */}
             <div
               onClick={() => editInputRef.current?.click()}
               className="border-2 border-dashed border-gray-200 hover:border-[var(--color-turquoise)] rounded-xl cursor-pointer overflow-hidden h-40 flex items-center justify-center transition"
@@ -293,12 +292,14 @@ export default function BannersPage() {
                 <p className="text-sm text-gray-400">Clic para cambiar imagen</p>
               )}
             </div>
+
             {editFile && (
               <button onClick={() => { setEditFile(null); setEditPreviewUrl(editingBanner.imagen_url); }}
                 className="text-xs text-red-400 hover:text-red-600 transition">
                 × Restaurar imagen original
               </button>
             )}
+
             <input ref={editInputRef} type="file" accept="image/jpeg,image/png,image/webp"
               className="hidden" onChange={(e) => e.target.files?.[0] && handleEditFile(e.target.files[0])} />
 

@@ -34,7 +34,6 @@ import CatalogPage from "./pages/catalog/CatalogPage";
 import CartPage from "./pages/CartPage"; // 🛒 Carrito
 import CheckoutPage from "./pages/CheckoutPage"; // 💳 Checkout (opcional)
 import PerfilClientePage from "./pages/perfil/PerfilClientePage";
-import CatalogPageComplet from "./pages/catalog/CatalogPageComplet";
 import PerfilLayout from "./layouts/PerfilLayout";
 import PerfilDireccionesPage from "./pages/perfil/PerfilDireccionesPage";
 import PerfilDatosPage from "./pages/perfil/PerfilDatosPage";
@@ -56,7 +55,6 @@ function App() {
           {/* 📦 Catálogo público */}
           <Route path="catalogo" element={<CatalogPage />} />
           <Route path="catalogo/:idCategoria" element={<CatalogPage />} />
-          <Route path="catalogoCompleto" element={<CatalogPageComplet />} />
 
           {/* 🛒 Carrito */}
           <Route path="carrito" element={<CartPage />} />
